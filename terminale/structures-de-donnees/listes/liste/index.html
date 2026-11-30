@@ -9988,8 +9988,8 @@
 </details>
 </div>
 <h3 id="22-ce-quon-ecrit">2.2 Ce qu'on écrit</h3>
-<p>Crée <code>structures/lineaires/liste.py</code> :</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># structures/lineaires/liste.py</span>
+<p>Crée <code>structures/lineaires/liste_poo.py</code> :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># structures/lineaires/liste_poo.py</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">structures.lineaires.maillon</span><span class="w"> </span><span class="kn">import</span> <span class="n">Maillon</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
@@ -10088,12 +10088,12 @@
 </details>
 </div>
 <h2 id="3-le-fichier-de-tests">3 Le fichier de tests</h2>
-<p>Crée <code>structures/lineaires/liste_test.py</code>, <strong>à côté</strong> de <code>liste.py</code>, et mets-y ceci. Chaque test que la suite te donne se colle à la fin du fichier.</p>
+<p>Crée <code>structures/lineaires/liste_poo_test.py</code>, <strong>à côté</strong> de <code>liste_poo.py</code>, et mets-y ceci. Chaque test que la suite te donne se colle à la fin du fichier.</p>
 <details class="info">
-<summary>Le fichier <code>liste_test.py</code>, à créer</summary>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># structures/lineaires/liste_test.py</span>
+<summary>Le fichier <code>liste_poo_test.py</code>, à créer</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># structures/lineaires/liste_poo_test.py</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">structures.lineaires.liste</span><span class="w"> </span><span class="kn">import</span> <span class="n">Liste</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">structures.lineaires.liste_poo</span><span class="w"> </span><span class="kn">import</span> <span class="n">Liste</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">structures.lineaires.maillon</span><span class="w"> </span><span class="kn">import</span> <span class="n">Maillon</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
@@ -10232,7 +10232,7 @@
 </code></pre></div>
 <p>Pas de <code>if</code>, pas de parcours, pas de compteur. Relis le tableau des trois réflexes de la section 2.</p>
 <details class="info">
-<summary>Test à recopier dans <code>liste_test.py</code></summary>
+<summary>Test à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_est_vide</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="k">assert</span> <span class="n">L</span><span class="p">()</span><span class="o">.</span><span class="n">est_vide</span><span class="p">()</span> <span class="o">==</span> <span class="kc">True</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="k">assert</span> <span class="n">L</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">est_vide</span><span class="p">()</span> <span class="o">==</span> <span class="kc">False</span>
@@ -10253,7 +10253,7 @@
 </code></pre></div>
 <p>C'est le parcours type, celui que tu vas réécrire une dizaine de fois : une référence qui part du premier élément et qui avance tant qu'elle n'est pas revenue sur <code>self</code>.</p>
 <details class="info">
-<summary>Test à recopier dans <code>liste_test.py</code></summary>
+<summary>Test à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_taille</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="k">assert</span> <span class="n">L</span><span class="p">()</span><span class="o">.</span><span class="n">taille</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="k">assert</span> <span class="n">L</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">taille</span><span class="p">()</span> <span class="o">==</span> <span class="mi">3</span>
@@ -10277,7 +10277,7 @@
 </code></pre></div>
 <p>Une ligne, et deux façons de l'écrire : en fabriquant le maillon avec le bon suivant du premier coup, ou en le fabriquant n'importe comment et en laissant <code>insere_apres</code> le brancher. Les deux sont justes. Écris celle que ton dessin te dicte.</p>
 <details class="info">
-<summary>Test à recopier dans <code>liste_test.py</code></summary>
+<summary>Test à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_ajouter_debut</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="n">lst</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    <span class="n">lst</span><span class="o">.</span><span class="n">ajouter_debut</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
@@ -10301,7 +10301,7 @@
 </code></pre></div>
 <p>Elle renvoie une <strong>donnée</strong>, pas un maillon. Sur une liste vide, elle n'a aucune réponse possible : c'est une précondition, et elle se refuse par <code>assert</code>, comme <code>depiler</code> sur une pile vide.</p>
 <details class="info">
-<summary>Tests à recopier dans <code>liste_test.py</code></summary>
+<summary>Tests à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_premier</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>    <span class="k">assert</span> <span class="n">L</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span><span class="o">.</span><span class="n">premier</span><span class="p">()</span> <span class="o">==</span> <span class="mi">7</span>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
@@ -10333,7 +10333,7 @@
 </code></pre></div>
 <p><code>append</code> tient en une ligne et n'invente rien : trouver le dernier maillon, et insérer après lui. Écris <code>Maillon(data, self)</code> pour le maillon neuf, jamais <code>None</code>.</p>
 <details class="info">
-<summary>Tests à recopier dans <code>liste_test.py</code></summary>
+<summary>Tests à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_dernier_maillon</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    <span class="n">lst</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="n">d</span> <span class="o">=</span> <span class="n">lst</span><span class="o">.</span><span class="n">dernier_maillon</span><span class="p">()</span>
@@ -10371,7 +10371,7 @@
 </code></pre></div>
 <p>Deux lignes, et aucune n'est neuve : c'est <code>premier</code> avec une autre méthode au milieu.</p>
 <details class="info">
-<summary>Tests à recopier dans <code>liste_test.py</code></summary>
+<summary>Tests à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_dernier</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>    <span class="k">assert</span> <span class="n">L</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span><span class="o">.</span><span class="n">dernier</span><span class="p">()</span> <span class="o">==</span> <span class="mi">9</span>
 <a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
@@ -10400,7 +10400,7 @@
 <a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>    <span class="k">return</span> <span class="o">...</span>
 </code></pre></div>
 <details class="info">
-<summary>Tests à recopier dans <code>liste_test.py</code></summary>
+<summary>Tests à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_get</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>    <span class="n">lst</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>    <span class="k">assert</span> <span class="n">lst</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
@@ -10442,7 +10442,7 @@
 </code></pre></div>
 <p>Deux références avancent en parallèle, une par liste. La dernière ligne décide de deux choses d'un coup : la boucle s'arrête dès que <strong>l'une</strong> des deux listes est épuisée, et deux listes de longueurs différentes ne doivent pas être tenues pour égales.</p>
 <details class="info">
-<summary>Test à recopier dans <code>liste_test.py</code></summary>
+<summary>Test à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_est_egale</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>    <span class="k">assert</span> <span class="n">L</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">est_egale</span><span class="p">(</span><span class="n">L</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span> <span class="o">==</span> <span class="kc">True</span>
 <a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>    <span class="k">assert</span> <span class="n">L</span><span class="p">()</span><span class="o">.</span><span class="n">est_egale</span><span class="p">(</span><span class="n">L</span><span class="p">())</span> <span class="o">==</span> <span class="kc">True</span>
@@ -10484,7 +10484,7 @@
 </code></pre></div>
 <p>Deux références avancent en même temps, et les commentaires disent dans quel ordre : on tricote un maillon neuf après <code>refcopie</code>, puis on avance les deux.</p>
 <details class="info">
-<summary>Test à recopier dans <code>liste_test.py</code></summary>
+<summary>Test à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_copie</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>    <span class="n">lst</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>    <span class="n">c</span> <span class="o">=</span> <span class="n">lst</span><span class="o">.</span><span class="n">copie</span><span class="p">()</span>
@@ -10585,7 +10585,7 @@
 <p><strong>Trois flèches ont changé</strong>, et trois seulement. Celle du <code>9</code>, qui va maintenant vers ce que <code>m</code> suivait. Celle du <code>1</code>, c'est-à-dire de <code>m</code>, qui va vers le premier maillon déménagé. Et celle de <code>self</code>, qui revient sur elle-même, puisque la liste est vide. Les flèches de la sentinelle d'accueil, du <code>2</code> et du <code>8</code> n'ont pas bougé.</p>
 <p>Compare les deux dessins et tu as tes trois affectations. <strong>Leur ordre n'est pas libre</strong> : chaque flèche qu'on écrit écrase la précédente, donc une flèche se lit <strong>avant</strong> d'être écrasée. Des six ordres possibles, un seul marche.</p>
 <details class="info">
-<summary>Test à recopier dans <code>liste_test.py</code></summary>
+<summary>Test à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_greffer_apres</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>    <span class="n">lst</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>    <span class="n">g</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
@@ -10633,7 +10633,7 @@
 </code></pre></div>
 <p>Une ligne, qui n'utilise que des méthodes déjà écrites. <code>greffer_apres</code> <strong>vide</strong> la liste qu'elle déplace, il ne faut donc surtout pas lui donner <code>lst</code>.</p>
 <details class="info">
-<summary>Test à recopier dans <code>liste_test.py</code></summary>
+<summary>Test à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_extend</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>    <span class="n">lst</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>    <span class="n">m</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
@@ -10851,7 +10851,7 @@
 <a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a>    <span class="k">return</span> <span class="n">tortue</span>
 </code></pre></div>
 <details class="info">
-<summary>Test à recopier dans <code>liste_test.py</code></summary>
+<summary>Test à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_milieu</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>    <span class="n">attendus</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>     <span class="c1"># pour n = 1 à 8</span>
 <a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">9</span><span class="p">):</span>
@@ -10904,7 +10904,7 @@
 </code></pre></div>
 <p>Trois flèches à poser, et aucun <code>Maillon(...)</code>. Les deux maillons de la frontière sont déjà nommés.</p>
 <details class="info">
-<summary>Test à recopier dans <code>liste_test.py</code></summary>
+<summary>Test à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_couper</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>    <span class="n">lst</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
 <a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>    <span class="n">gauche</span> <span class="o">=</span> <span class="n">lst</span><span class="o">.</span><span class="n">couper</span><span class="p">()</span>
@@ -10940,7 +10940,7 @@
 <h3 id="63-fusion">6.3 <code>fusion</code></h3>
 <p>Les deux dernières ne sont <strong>pas des méthodes</strong>, alors que tout le reste de la page en est une. Voici pourquoi.</p>
 <p>Une liste contient n'importe quoi : des entiers, des chaînes, des élèves, des dictionnaires. Ni <code>est_vide</code>, ni <code>append</code>, ni <code>copie</code> ne demandent jamais de comparer deux éléments. Trier, si : il faut <code>&lt;</code>. Exiger ce <code>&lt;</code> de la classe entière interdirait <code>Liste[dict]</code>, qui n'a pourtant aucune raison d'être interdite. On l'exige donc des deux seules opérations qui en ont besoin, et elles sortent de la classe pour cela.</p>
-<p>Ajoute tout en haut de <code>liste.py</code> :</p>
+<p>Ajoute tout en haut de <code>liste_poo.py</code> :</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span>
 </code></pre></div>
 <p>Puis ceci <strong>après</strong> la classe, à la fin du fichier :</p>
@@ -10952,8 +10952,8 @@
 <a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__lt__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span> <span class="o">...</span>
 </code></pre></div>
 <p>Un <code>Protocol</code> ne range pas les types par leur ancêtre, mais par ce qu'ils <strong>savent faire</strong> : est <code>Comparable</code> tout ce qui a une méthode <code>__lt__</code>, sans rien avoir à hériter. <code>int</code>, <code>str</code> et <code>float</code> le sont déjà. La notation <code>[T: Comparable]</code> des deux signatures qui suivent se lit « pour tout type <code>T</code> comparable ».</p>
-<p>Enfin, complète la première ligne de <code>liste_test.py</code>, qui va se servir des deux fonctions :</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">structures.lineaires.liste</span><span class="w"> </span><span class="kn">import</span> <span class="n">Liste</span><span class="p">,</span> <span class="n">fusion</span><span class="p">,</span> <span class="n">tri_fusion</span>
+<p>Enfin, complète la première ligne de <code>liste_poo_test.py</code>, qui va se servir des deux fonctions :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">structures.lineaires.liste_poo</span><span class="w"> </span><span class="kn">import</span> <span class="n">Liste</span><span class="p">,</span> <span class="n">fusion</span><span class="p">,</span> <span class="n">tri_fusion</span>
 </code></pre></div>
 <div class="admonition question">
 <p class="admonition-title">Fusionner deux listes triées (obligatoire)</p>
@@ -10981,7 +10981,7 @@
 <p>Les deux références désignent le maillon <strong>d'avant</strong>, et ce n'est pas un détail de confort : c'est la seule position depuis laquelle on peut déplacer un maillon.</p>
 <p>Les deux listes ne jouent pas le même rôle, et l'ordre des paramètres le dit : <code>lst1</code> reçoit, <code>lst2</code> se vide.</p>
 <details class="info">
-<summary>Test à recopier dans <code>liste_test.py</code></summary>
+<summary>Test à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_fusion</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>    <span class="n">lst</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
 <a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>    <span class="n">m</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
@@ -11039,7 +11039,7 @@
 </code></pre></div>
 <p>Deux cas de base, puis quatre lignes, et tu as déjà tout écrit.</p>
 <details class="info">
-<summary>Test à recopier dans <code>liste_test.py</code></summary>
+<summary>Test à recopier dans <code>liste_poo_test.py</code></summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_tri_fusion</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>    <span class="n">lst</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a>    <span class="n">tri_fusion</span><span class="p">(</span><span class="n">lst</span><span class="p">)</span>
@@ -11112,7 +11112,7 @@
 </div>
 <div class="admonition info">
 <p class="admonition-title">Pour finir</p>
-<p>Lance <code>uv run pytest</code> une dernière fois : les quatre tests de <code>maillon_test.py</code> et les vingt de <code>liste_test.py</code> doivent passer. Tes quatre fichiers tiennent maintenant une structure de données entière, ses tests, et un tri en <code>O(n log n)</code> qui n'a créé aucun maillon : il n'a fait que déplacer des flèches, du début à la fin.</p>
+<p>Lance <code>uv run pytest</code> une dernière fois : les quatre tests de <code>maillon_test.py</code> et les vingt de <code>liste_poo_test.py</code> doivent passer. Tes quatre fichiers tiennent maintenant une structure de données entière, ses tests, et un tri en <code>O(n log n)</code> qui n'a créé aucun maillon : il n'a fait que déplacer des flèches, du début à la fin.</p>
 </div>
 
 
@@ -11134,7 +11134,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 08:55:51 UTC">November 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 10:27:02 UTC">November 30, 2026</span>
   </span>
 
     
