@@ -63,27 +63,16 @@ Cinq montages sont possibles, et ils sont tous employés dans de vrais programme
 
 On prend le **(d)**, et la réponse à la question tient en une phrase : on ne range la sentinelle nulle part, **la liste est la sentinelle**. Un seul objet remplit les deux rôles.
 
-Cela s'écrit en deux lignes. Crée `structures/lineaires/liste.py` :
+### 2.1 La première idée, et ce qu'elle cache
+
+Une liste est une sentinelle, et `Sentinelle` existe déjà. L'écriture qui vient d'abord est donc celle-ci, et elle marche.
 
 ```python
-# structures/lineaires/liste.py
-
-from structures.lineaires.maillon import Maillon, Sentinelle
-
-
 class Liste[T](Sentinelle[T]):
-    """
-    Une liste simplement chaînée circulaire, qui est sa propre sentinelle.
-    Le premier élément est self.suivant, et le dernier maillon pointe de nouveau
-    sur la liste : une liste vide pointe donc sur elle-même.
-    """
-
-    def __init__(self) -> None:
-        # Sentinelle() fait déjà pointer la liste vide sur elle-même
-        super().__init__()
+    ...
 ```
 
-Le constructeur n'a rien à faire. `Sentinelle.__init__` fait déjà pointer l'objet sur lui-même, et c'est exactement ce qu'est une liste vide.
+Le constructeur n'aurait même rien à faire : `Sentinelle.__init__` fait déjà pointer l'objet sur lui-même, et c'est exactement ce qu'est une liste vide. Voici ce que cela donne.
 
 ```mermaid
 classDiagram
@@ -97,7 +86,57 @@ classDiagram
   Sentinelle <|-- Liste
 ```
 
-Une liste **est** une sentinelle, qui **est** un maillon. Les deux opérations de la page précédente marchent donc dessus sans une ligne de changement.
+!!! question "Lire le diagramme (obligatoire)"
+    Regarde la classe du milieu. Qu'est-ce que `Sentinelle` apporte **entre** `Liste` et `Maillon` ?
+
+    Réponds en une phrase sur ton cahier avant de dérouler.
+
+    ??? success "Correction"
+        Rien, sauf un constructeur d'une ligne. Tout ce dont `Liste` se sert vraiment, `data`, `suivant`, `insere_apres` et `deplacer_prochain_apres`, vient de `Maillon`. `Sentinelle` se contente de **passer le plat**.
+
+        Une classe intermédiaire qui ne fait que transmettre n'a pas de raison de rester dans une hiérarchie. On la retire du chemin, et on écrit à sa place la ligne qu'elle portait.
+
+### 2.2 Ce qu'on écrit
+
+Crée `structures/lineaires/liste.py` :
+
+```python
+# structures/lineaires/liste.py
+
+from structures.lineaires.maillon import Maillon
+
+
+class Liste[T](Maillon[T]):
+    """
+    Une liste simplement chaînée circulaire, qui est sa propre sentinelle.
+    Le premier élément est self.suivant, et le dernier maillon pointe de nouveau
+    sur la liste : une liste vide pointe donc sur elle-même.
+    """
+
+    def __init__(self) -> None:
+        # une liste vide est un maillon sans donnée qui pointe sur lui-même
+        super().__init__(None, self)  # type: ignore
+```
+
+Une seule ligne, et elle dit les deux particularités : pas de donnée, et soi-même comme suivant. C'est **mot pour mot** celle de `Sentinelle`, et c'est normal : une fin de chaîne et une liste vide sont le même objet, un maillon qui se pointe lui-même, employé à deux endroits.
+
+Le `# type: ignore` est là parce que `data` est déclaré de type `T` et reçoit `None`. C'est le seul endroit de la liste où cela arrive, et c'est la contrepartie du choix de la page précédente : la sentinelle ne porte pas de donnée.
+
+```mermaid
+classDiagram
+  class Maillon {
+    data : T
+    suivant : Maillon
+  }
+  class Sentinelle
+  class Liste
+  Maillon <|-- Sentinelle
+  Maillon <|-- Liste
+```
+
+`Sentinelle` ne disparaît pas pour autant, et elle reste indispensable : la page précédente en a besoin pour finir une chaîne, et c'est là qu'elle sert. Ce qu'on vient de retirer, ce n'est pas la classe, c'est le **passage par** elle.
+
+Une liste **est** un maillon. Les deux opérations de la page précédente marchent donc dessus sans une ligne de changement.
 
 !!! info "Ce que cela change dans tous les parcours"
     Trois réflexes, et ils vont revenir dans presque chaque méthode.
