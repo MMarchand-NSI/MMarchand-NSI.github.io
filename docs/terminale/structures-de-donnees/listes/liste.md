@@ -98,10 +98,10 @@ classDiagram
 
 ### 2.2 Ce qu'on écrit
 
-Crée `structures/lineaires/liste.py` :
+Crée `structures/lineaires/liste_poo.py` :
 
 ```python
-# structures/lineaires/liste.py
+# structures/lineaires/liste_poo.py
 
 from structures.lineaires.maillon import Maillon
 
@@ -198,13 +198,13 @@ Une liste **est** un maillon. Les deux opérations de la page précédente march
 
 ## 3 Le fichier de tests
 
-Crée `structures/lineaires/liste_test.py`, **à côté** de `liste.py`, et mets-y ceci. Chaque test que la suite te donne se colle à la fin du fichier.
+Crée `structures/lineaires/liste_poo_test.py`, **à côté** de `liste_poo.py`, et mets-y ceci. Chaque test que la suite te donne se colle à la fin du fichier.
 
-??? info "Le fichier `liste_test.py`, à créer"
+??? info "Le fichier `liste_poo_test.py`, à créer"
     ```python
-    # structures/lineaires/liste_test.py
+    # structures/lineaires/liste_poo_test.py
 
-    from structures.lineaires.liste import Liste
+    from structures.lineaires.liste_poo import Liste
     from structures.lineaires.maillon import Maillon
 
 
@@ -296,7 +296,7 @@ Et comme à la page précédente, `...` marque ce que tu as à écrire.
 
     Pas de `if`, pas de parcours, pas de compteur. Relis le tableau des trois réflexes de la section 2.
 
-    ??? info "Test à recopier dans `liste_test.py`"
+    ??? info "Test à recopier dans `liste_poo_test.py`"
         ```python
         def test_est_vide() -> None:
             assert L().est_vide() == True
@@ -319,7 +319,7 @@ Et comme à la page précédente, `...` marque ce que tu as à écrire.
 
     C'est le parcours type, celui que tu vas réécrire une dizaine de fois : une référence qui part du premier élément et qui avance tant qu'elle n'est pas revenue sur `self`.
 
-    ??? info "Test à recopier dans `liste_test.py`"
+    ??? info "Test à recopier dans `liste_poo_test.py`"
         ```python
         def test_taille() -> None:
             assert L().taille() == 0
@@ -358,7 +358,7 @@ Et comme à la page précédente, `...` marque ce que tu as à écrire.
 
     Une ligne, et deux façons de l'écrire : en fabriquant le maillon avec le bon suivant du premier coup, ou en le fabriquant n'importe comment et en laissant `insere_apres` le brancher. Les deux sont justes. Écris celle que ton dessin te dicte.
 
-    ??? info "Test à recopier dans `liste_test.py`"
+    ??? info "Test à recopier dans `liste_poo_test.py`"
         ```python
         def test_ajouter_debut() -> None:
             lst = L(1, 2)
@@ -385,7 +385,7 @@ Et comme à la page précédente, `...` marque ce que tu as à écrire.
 
     Elle renvoie une **donnée**, pas un maillon. Sur une liste vide, elle n'a aucune réponse possible : c'est une précondition, et elle se refuse par `assert`, comme `depiler` sur une pile vide.
 
-    ??? info "Tests à recopier dans `liste_test.py`"
+    ??? info "Tests à recopier dans `liste_poo_test.py`"
         ```python
         def test_premier() -> None:
             assert L(7, 8, 9).premier() == 7
@@ -422,7 +422,7 @@ Et comme à la page précédente, `...` marque ce que tu as à écrire.
 
     `append` tient en une ligne et n'invente rien : trouver le dernier maillon, et insérer après lui. Écris `Maillon(data, self)` pour le maillon neuf, jamais `None`.
 
-    ??? info "Tests à recopier dans `liste_test.py`"
+    ??? info "Tests à recopier dans `liste_poo_test.py`"
         ```python
         def test_dernier_maillon() -> None:
             lst = L(1, 2, 3)
@@ -461,7 +461,7 @@ Et comme à la page précédente, `...` marque ce que tu as à écrire.
 
     Deux lignes, et aucune n'est neuve : c'est `premier` avec une autre méthode au milieu.
 
-    ??? info "Tests à recopier dans `liste_test.py`"
+    ??? info "Tests à recopier dans `liste_poo_test.py`"
         ```python
         def test_dernier() -> None:
             assert L(7, 8, 9).dernier() == 9
@@ -491,7 +491,7 @@ Et comme à la page précédente, `...` marque ce que tu as à écrire.
         return ...
     ```
 
-    ??? info "Tests à recopier dans `liste_test.py`"
+    ??? info "Tests à recopier dans `liste_poo_test.py`"
         ```python
         def test_get() -> None:
             lst = L(1, 2, 3)
@@ -545,7 +545,7 @@ Et comme à la page précédente, `...` marque ce que tu as à écrire.
 
     Deux références avancent en parallèle, une par liste. La dernière ligne décide de deux choses d'un coup : la boucle s'arrête dès que **l'une** des deux listes est épuisée, et deux listes de longueurs différentes ne doivent pas être tenues pour égales.
 
-    ??? info "Test à recopier dans `liste_test.py`"
+    ??? info "Test à recopier dans `liste_poo_test.py`"
         ```python
         def test_est_egale() -> None:
             assert L(1, 2).est_egale(L(1, 2)) == True
@@ -603,7 +603,7 @@ Et comme à la page précédente, `...` marque ce que tu as à écrire.
 
     Deux références avancent en même temps, et les commentaires disent dans quel ordre : on tricote un maillon neuf après `refcopie`, puis on avance les deux.
 
-    ??? info "Test à recopier dans `liste_test.py`"
+    ??? info "Test à recopier dans `liste_poo_test.py`"
         ```python
         def test_copie() -> None:
             lst = L(1, 2, 3)
@@ -728,7 +728,7 @@ Et comme à la page précédente, `...` marque ce que tu as à écrire.
 
     Compare les deux dessins et tu as tes trois affectations. **Leur ordre n'est pas libre** : chaque flèche qu'on écrit écrase la précédente, donc une flèche se lit **avant** d'être écrasée. Des six ordres possibles, un seul marche.
 
-    ??? info "Test à recopier dans `liste_test.py`"
+    ??? info "Test à recopier dans `liste_poo_test.py`"
         ```python
         def test_greffer_apres() -> None:
             lst = L(1, 2)
@@ -792,7 +792,7 @@ Et comme à la page précédente, `...` marque ce que tu as à écrire.
 
     Une ligne, qui n'utilise que des méthodes déjà écrites. `greffer_apres` **vide** la liste qu'elle déplace, il ne faut donc surtout pas lui donner `lst`.
 
-    ??? info "Test à recopier dans `liste_test.py`"
+    ??? info "Test à recopier dans `liste_poo_test.py`"
         ```python
         def test_extend() -> None:
             lst = L(1, 2)
@@ -976,7 +976,7 @@ Le tri sera **stable** : à donnée égale, deux maillons gardent leur ordre d'o
         return tortue
     ```
 
-    ??? info "Test à recopier dans `liste_test.py`"
+    ??? info "Test à recopier dans `liste_poo_test.py`"
         ```python
         def test_milieu() -> None:
             attendus = [1, 1, 2, 2, 3, 3, 4, 4]     # pour n = 1 à 8
@@ -1043,7 +1043,7 @@ Le tri sera **stable** : à donnée égale, deux maillons gardent leur ordre d'o
 
     Trois flèches à poser, et aucun `Maillon(...)`. Les deux maillons de la frontière sont déjà nommés.
 
-    ??? info "Test à recopier dans `liste_test.py`"
+    ??? info "Test à recopier dans `liste_poo_test.py`"
         ```python
         def test_couper() -> None:
             lst = L(1, 2, 3, 4, 5)
@@ -1093,7 +1093,7 @@ Les deux dernières ne sont **pas des méthodes**, alors que tout le reste de la
 
 Une liste contient n'importe quoi : des entiers, des chaînes, des élèves, des dictionnaires. Ni `est_vide`, ni `append`, ni `copie` ne demandent jamais de comparer deux éléments. Trier, si : il faut `<`. Exiger ce `<` de la classe entière interdirait `Liste[dict]`, qui n'a pourtant aucune raison d'être interdite. On l'exige donc des deux seules opérations qui en ont besoin, et elles sortent de la classe pour cela.
 
-Ajoute tout en haut de `liste.py` :
+Ajoute tout en haut de `liste_poo.py` :
 
 ```python
 from typing import Protocol
@@ -1112,10 +1112,10 @@ class Comparable(Protocol):
 
 Un `Protocol` ne range pas les types par leur ancêtre, mais par ce qu'ils **savent faire** : est `Comparable` tout ce qui a une méthode `__lt__`, sans rien avoir à hériter. `int`, `str` et `float` le sont déjà. La notation `[T: Comparable]` des deux signatures qui suivent se lit « pour tout type `T` comparable ».
 
-Enfin, complète la première ligne de `liste_test.py`, qui va se servir des deux fonctions :
+Enfin, complète la première ligne de `liste_poo_test.py`, qui va se servir des deux fonctions :
 
 ```python
-from structures.lineaires.liste import Liste, fusion, tri_fusion
+from structures.lineaires.liste_poo import Liste, fusion, tri_fusion
 ```
 
 !!! question "Fusionner deux listes triées (obligatoire)"
@@ -1146,7 +1146,7 @@ from structures.lineaires.liste import Liste, fusion, tri_fusion
 
     Les deux listes ne jouent pas le même rôle, et l'ordre des paramètres le dit : `lst1` reçoit, `lst2` se vide.
 
-    ??? info "Test à recopier dans `liste_test.py`"
+    ??? info "Test à recopier dans `liste_poo_test.py`"
         ```python
         def test_fusion() -> None:
             lst = L(1, 4, 6)
@@ -1222,7 +1222,7 @@ from structures.lineaires.liste import Liste, fusion, tri_fusion
 
     Deux cas de base, puis quatre lignes, et tu as déjà tout écrit.
 
-    ??? info "Test à recopier dans `liste_test.py`"
+    ??? info "Test à recopier dans `liste_poo_test.py`"
         ```python
         def test_tri_fusion() -> None:
             lst = L(5, 2, 8, 1, 9, 3)
@@ -1304,4 +1304,4 @@ from structures.lineaires.liste import Liste, fusion, tri_fusion
         3. Rien sur le coût en temps, et tout sur le coût en **mémoire**. Un tri de tableau doit déplacer des cases, ou recopier dans un second tableau. Ici, on n'a déplacé que des flèches.
 
 !!! info "Pour finir"
-    Lance `uv run pytest` une dernière fois : les quatre tests de `maillon_test.py` et les vingt de `liste_test.py` doivent passer. Tes quatre fichiers tiennent maintenant une structure de données entière, ses tests, et un tri en `O(n log n)` qui n'a créé aucun maillon : il n'a fait que déplacer des flèches, du début à la fin.
+    Lance `uv run pytest` une dernière fois : les quatre tests de `maillon_test.py` et les vingt de `liste_poo_test.py` doivent passer. Tes quatre fichiers tiennent maintenant une structure de données entière, ses tests, et un tri en `O(n log n)` qui n'a créé aucun maillon : il n'a fait que déplacer des flèches, du début à la fin.
