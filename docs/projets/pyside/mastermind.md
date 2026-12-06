@@ -382,7 +382,7 @@ C'est toute la méthode, et elle se résume en une phrase : pour chaque couleur,
     ??? tip "Indice plus précis"
         `min(a, b)` renvoie le plus petit de deux nombres. Pour chaque couleur `c`, ajoute `min(occurrences(combinaison, c), occurrences(proposition, c))` à ton accumulateur. Puis renvoie cet accumulateur moins `bien_places(combinaison, proposition)`.
 
-    ??? note "Avant d'ouvrir la correction"
+    ??? question "Avant d'ouvrir la correction"
         Écris une phrase sur ton cahier : pourquoi `min` et pas `+` ? Qu'est-ce qui serait compté deux fois si on additionnait ?
 
         Une phrase suffit, et elle doit parler de ton code. C'est ce geste qui fait la différence entre finir l'exercice et savoir le refaire seul.
@@ -428,7 +428,7 @@ C'est la première fonction qui touche l'interface. Elle ne calcule presque rien
     ??? tip "Indice plus précis"
         La victoire se teste par `bien == TAILLE`, la défaite par `essai == ESSAIS` **après** avoir incrémenté `essai`. Dans les deux cas, on dévoile la combinaison avec `secret.setProperty("combinaison", combinaison)` puis `secret.setProperty("cachee", False)`, et on met `finie` à `True`.
 
-    ??? note "Avant d'ouvrir la correction"
+    ??? question "Avant d'ouvrir la correction"
         Écris sur ton cahier ce qui se passerait sans le `if finie: return` de la première ligne, si le joueur cliquait encore sur **Valider** après avoir perdu. Quelle ligne du plateau serait visée ?
 
     ??? warning "Correction"
@@ -522,7 +522,7 @@ Les deux `clicked.connect(...)` sont déjà dans le squelette. Reprends maintena
 3. `valider` déclare `global essai, finie` mais pas `global combinaison`, alors qu'elle s'en sert. Pourquoi est-ce correct ?
 4. Donne un `objectName` du QML que ton Python n'utilise jamais, et dis qui s'en occupe.
 
-??? warning "Réponses"
+??? warning "Correction"
     1. `VVRJ` contre `RVVV` : bien placés, la position 1 (`V`), soit **1**. Les couleurs qui comptent : `V` apparaît 2 fois dans la combinaison et 3 fois dans la proposition, donc 2 comptent. `R` apparaît 1 fois et 1 fois, donc 1 compte. `J` apparaît 1 fois et 0 fois, donc 0. Total des pions qui comptent : 3. Moins le bien placé : **2 mal placés**.
     2. La somme des `min` compte **tous** les pions de la bonne couleur, sans distinguer ceux qui sont à la bonne place. Sans la soustraction, on compterait les bien placés une seconde fois comme mal placés, ce qui est contradictoire.
     3. Parce que `valider` ne fait que **lire** `combinaison`, et lire une variable globale ne demande rien. `global` n'est nécessaire que pour **affecter** une nouvelle valeur, ce que `valider` fait sur `essai` et `finie` et ne fait pas sur `combinaison`.
