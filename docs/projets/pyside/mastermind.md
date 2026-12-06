@@ -2,7 +2,7 @@
 
 L'ordinateur cache une combinaison de quatre pions colorés. À chaque proposition, il répond combien de pions sont de la bonne couleur **à la bonne place**, et combien sont de la bonne couleur **à la mauvaise place**. Dix essais pour trouver.
 
-Dans ce projet, l'interface est **entièrement fournie** : tu n'écris pas une ligne de QML. Tout ton travail est en Python, et il tient dans six fonctions, dont quatre se testent sans même ouvrir la fenêtre.
+Dans ce projet, l'interface est **entièrement fournie** : tu n'écris pas une ligne de QML. Tout ton travail est en Python, et il tient dans six fonctions. Quatre calculent, dans un fichier qui ignore jusqu'à l'existence d'une fenêtre, et se vérifient donc sans en ouvrir aucune. Les deux dernières réagissent aux clics.
 
 !!! tip "Pré-requis"
     Ce projet fait suite à [Devine le nombre](devine-nombre.md), dont il reprend le squelette (un secret tiré au hasard, retenu entre les clics, et une réponse qui dépend d'une comparaison) et [Décoder un numéro de sécurité sociale](secu.md), dont il reprend le parcours de chaîne caractère par caractère.
@@ -12,7 +12,8 @@ Dans ce projet, l'interface est **entièrement fournie** : tu n'écris pas une l
     - les **boucles** `for` avec `range(0, n)` et le parcours d'une chaîne ([boucle-for.md](../../premiere/prog/boucle-for.md))
     - les **fonctions qui renvoient une valeur**, et leurs tests ([specification-tests.md](../../premiere/prog/specification-tests.md))
     - la portée des variables et `global` ([scope.md](../../premiere/prog/scope.md))
-    - le module `random` ([modules.md](../../premiere/prog/modules.md)).
+    - le module `random` ([modules.md](../../premiere/prog/modules.md))
+    - le partage en deux fichiers, `from <fichier> import <fonction>` ([modules.md](../../premiere/prog/modules.md)).
 
 ## Les règles, et la seule chose à bien comprendre
 
@@ -124,15 +125,114 @@ Et voici le contrat exact, c'est-à-dire tout ce que ton Python peut dire à l'i
 !!! note "`active`, et à quoi il sert"
     Mettre `active` à `True` sur une ligne l'entoure d'un liseré clair : c'est ainsi que le joueur voit où sa prochaine proposition va s'écrire. Une seule ligne doit être active à la fois, ce qui veut dire qu'il faut penser à **éteindre** l'ancienne.
 
-## Le squelette Python
+## Les quatre fichiers
 
-Crée `app.py` **à côté** de `mastermind.qml`. Tout ce qui suit est fourni, sauf le corps des six fonctions.
+Un projet PySide6 tient déjà en deux fichiers, l'interface et le programme. Celui-ci en a **quatre**, et la raison tient en une phrase : tes fonctions de calcul doivent pouvoir être testées **sans ouvrir de fenêtre**, donc elles ne peuvent pas habiter le fichier qui en ouvre une.
+
+| fichier | ce qu'il contient | qui l'écrit |
+|---|---|---|
+| `mastermind.qml` | l'interface | fourni, tu n'y touches pas |
+| `mastermind.py` | les quatre fonctions de calcul, sans aucune interface | **toi** |
+| `mastermind_test.py` | les tests de trois de ces fonctions | fourni |
+| `app.py` | l'interface branchée, et les deux fonctions qui réagissent aux clics | **toi**, pour ces deux fonctions |
+
+Les quatre sont dans le même répertoire.
+
+!!! abstract "C'est la convention de l'année, pas une invention du projet"
+    Les tests vivent dans un fichier `<module>_test.py` posé à côté du module, une fonction par test, nommée `test_` suivi du nom testé, et `pytest` les joue. Relis [Spécification et tests](../../premiere/prog/specification-tests.md) si cette forme ne te dit rien encore.
+
+### `mastermind.py`, les calculs
+
+Aucune ligne de PySide6 ici. Ce fichier ne sait pas qu'une interface existe, et c'est exactement ce qui le rend testable.
+
+```python title="mastermind.py"
+"""Les calculs du Mastermind, sans interface."""
+
+from random import choice
+
+
+def genere_combinaison(n: int, couleurs: str) -> str:
+    """Renvoie une combinaison de n lettres tirées au hasard dans couleurs."""
+    pass  # à compléter
+
+
+def occurrences(mot: str, lettre: str) -> int:
+    """Compte le nombre de fois que lettre apparaît dans mot."""
+    pass  # à compléter
+
+
+def bien_places(combinaison: str, proposition: str) -> int:
+    """Compte les pions de la bonne couleur à la bonne place.
+
+    Les deux chaînes ont la même longueur.
+    """
+    pass  # à compléter
+
+
+def mal_places(combinaison: str, proposition: str, couleurs: str) -> int:
+    """Compte les pions de la bonne couleur à la mauvaise place.
+
+    couleurs est la chaîne des couleurs jouables, par exemple "RVBJOM".
+    """
+    pass  # à compléter
+```
+
+!!! note "Pourquoi `mal_places` prend les couleurs en paramètre"
+    Pour compter, cette fonction doit passer en revue les six couleurs jouables. Elle pourrait aller les chercher dans l'interface, mais elle cesserait alors d'être testable toute seule. Une fonction qui reçoit **tout ce dont elle a besoin** par ses paramètres ne dépend de rien, et c'est ce qui permet de la vérifier sans rien lancer.
+
+### `mastermind_test.py`, le contrat
+
+Ce fichier est **fourni, et complet**. Lis-le avant d'écrire la moindre ligne : il dit exactement ce que tes fonctions doivent rendre, sur des cas choisis. Tu peux lui ajouter tes propres cas, pas en retirer.
+
+```python title="mastermind_test.py"
+"""Tests de mastermind.py."""
+
+from mastermind import occurrences, bien_places, mal_places
+
+
+def test_occurrences() -> None:
+    assert occurrences("RVBJ", "V") == 1
+    assert occurrences("RRVR", "R") == 3
+    assert occurrences("RVBJ", "M") == 0
+
+
+def test_bien_places() -> None:
+    assert bien_places("OVJB", "VOJA") == 1
+    assert bien_places("RVBJ", "RVBJ") == 4
+    assert bien_places("RVBJ", "JBVR") == 0
+
+
+def test_mal_places() -> None:
+    assert mal_places("OVJB", "VOJA", "RVBJOM") == 2
+    assert mal_places("RVBJ", "RVBJ", "RVBJOM") == 0
+    assert mal_places("RRVB", "VRRR", "RVBJOM") == 2
+```
+
+Pour les jouer, depuis la racine de ton dépôt :
+
+```bash
+uv run pytest
+```
+
+!!! question "Avant de commencer, fais échouer les tests"
+    Lance `uv run pytest` tout de suite, alors que les quatre fonctions ne font encore rien. Tu dois obtenir trois échecs. Lis le premier en entier et réponds sur ton cahier : quelle valeur le test attendait-il, et laquelle a-t-il obtenue ?
+
+    ??? warning "Correction"
+        Les trois tests échouent, et le premier affiche une ligne du genre `assert None == 1`, avec la ligne du fichier de test fautive. `None` est ce que renvoie une fonction dont le corps est `pass`, c'est-à-dire une fonction qui ne renvoie rien. C'est le message que tu reverras le plus souvent cette année, et il dit toujours la même chose : il manque un `return`.
+
+!!! note "`genere_combinaison` n'a pas de test, et c'est normal"
+    Elle tire au hasard, donc deux appels ne donnent pas le même résultat et aucun `assert` ne peut la décrire. Tu la vérifieras autrement, en l'appelant une dizaine de fois et en regardant ce qui sort.
+
+### `app.py`, l'interface
+
+Crée `app.py` à côté des trois autres. Tout ce qui suit est fourni, sauf le corps des deux fonctions.
 
 ```python title="app.py"
 import sys
-from random import choice
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
+
+from mastermind import genere_combinaison, bien_places, mal_places
 
 app = QGuiApplication(sys.argv)
 engine = QQmlApplicationEngine()
@@ -160,50 +260,6 @@ essai = 0
 finie = False
 
 
-def genere_combinaison(n: int, couleurs: str) -> str:
-    """Renvoie une combinaison de n lettres tirées au hasard dans couleurs."""
-    pass  # à compléter
-
-
-def occurrences(mot: str, lettre: str) -> int:
-    """Compte le nombre de fois que lettre apparaît dans mot.
-
-    >>> occurrences("RVBJ", "V")
-    1
-    >>> occurrences("RRVR", "R")
-    3
-    >>> occurrences("RVBJ", "M")
-    0
-    """
-    pass  # à compléter
-
-
-def bien_places(combinaison: str, proposition: str) -> int:
-    """Compte les pions de la bonne couleur à la bonne place.
-
-    >>> bien_places("OVJB", "VOJA")
-    1
-    >>> bien_places("RVBJ", "RVBJ")
-    4
-    >>> bien_places("RVBJ", "JBVR")
-    0
-    """
-    pass  # à compléter
-
-
-def mal_places(combinaison: str, proposition: str) -> int:
-    """Compte les pions de la bonne couleur à la mauvaise place.
-
-    >>> mal_places("OVJB", "VOJA")
-    2
-    >>> mal_places("RVBJ", "RVBJ")
-    0
-    >>> mal_places("RRVB", "VRRR")
-    2
-    """
-    pass  # à compléter
-
-
 def valider() -> None:
     """Callback du bouton Valider : juge la proposition et avance d'une ligne."""
     pass  # à compléter
@@ -219,18 +275,13 @@ btn_nouvelle.clicked.connect(nouvelle_partie)
 
 nouvelle_partie()
 
-if __name__ == "__main__":
-    import doctest
-    doctest.testmod()
-    sys.exit(app.exec())
+sys.exit(app.exec())
 ```
 
-!!! note "Les doctests tournent avant la fenêtre"
-    Le bloc `if __name__ == "__main__":` lance les doctests **puis** ouvre la fenêtre. Les quatre premières fonctions ne touchent à aucun composant graphique : tu peux les écrire et les vérifier en lançant le fichier et en lisant la console, sans jamais cliquer sur quoi que ce soit.
+!!! warning "L'ordre de travail n'est pas négociable"
+    Les quatre fonctions de `mastermind.py` d'abord, jusqu'à ce que `uv run pytest` soit vert. Les deux de `app.py` ensuite. Dans l'autre sens, tu chercherais une erreur d'affichage qui serait en réalité une erreur de calcul, et tu la chercherais au mauvais endroit.
 
-    Attention à la façon de lire cette console : `doctest.testmod()` **n'affiche rien du tout quand tout passe**. Une console muette est donc une bonne nouvelle. S'il y a un échec, il s'affiche avec la valeur attendue et la valeur obtenue.
-
-## Étape 1 - `genere_combinaison`
+## Étape 1 (`mastermind.py`) - `genere_combinaison`
 
 !!! question "Tirer la combinaison"
     Complète `genere_combinaison` pour qu'elle renvoie une chaîne de `n` lettres, chacune tirée au hasard dans `couleurs`. Les répétitions sont permises et même souhaitables : `"RRVR"` est une combinaison valable.
@@ -251,9 +302,9 @@ if __name__ == "__main__":
             return resultat
         ```
 
-    Cette fonction tire au hasard, donc elle ne peut pas avoir de doctest : deux appels ne donnent pas le même résultat. Vérifie-la autrement, en l'appelant une dizaine de fois dans la console et en regardant si tu obtiens bien quatre lettres prises dans `"RVBJOM"`.
+    Vérifie-la en l'appelant une dizaine de fois dans la console, et en regardant si tu obtiens bien quatre lettres prises dans `"RVBJOM"`. C'est la seule des quatre qu'aucun test ne couvre.
 
-## Étape 2 - `occurrences`
+## Étape 2 (`mastermind.py`) - `occurrences`
 
 !!! question "Compter une lettre dans une chaîne"
     Complète `occurrences` pour qu'elle renvoie le nombre de fois que `lettre` apparaît dans `mot`.
@@ -264,15 +315,7 @@ if __name__ == "__main__":
     ??? warning "Correction"
         ```python
         def occurrences(mot: str, lettre: str) -> int:
-            """Compte le nombre de fois que lettre apparaît dans mot.
-
-            >>> occurrences("RVBJ", "V")
-            1
-            >>> occurrences("RRVR", "R")
-            3
-            >>> occurrences("RVBJ", "M")
-            0
-            """
+            """Compte le nombre de fois que lettre apparaît dans mot."""
             n = 0
             for c in mot:
                 if c == lettre:
@@ -280,12 +323,12 @@ if __name__ == "__main__":
             return n
         ```
 
-    Lance le fichier et regarde la console : si elle reste muette, les trois doctests d'`occurrences` sont passés.
+    Lance `uv run pytest`. Tu dois passer de trois échecs à deux : `test_occurrences` est vert, les deux autres restent rouges.
 
 !!! info "Python sait déjà le faire"
-    La méthode `"RRVR".count("R")` renvoie `3` directement. On écrit quand même `occurrences` à la main, parce que c'est le même geste que tu auras à refaire sur des données où aucune méthode toute faite n'existe. Une fois le projet fini, remplace `occurrences` par `.count` et vérifie que les doctests des fonctions suivantes passent toujours.
+    La méthode `"RRVR".count("R")` renvoie `3` directement. On écrit quand même `occurrences` à la main, parce que c'est le même geste que tu auras à refaire sur des données où aucune méthode toute faite n'existe. Une fois le projet fini, remplace son corps par `return mot.count(lettre)` et relance `uv run pytest` : rien ne doit bouger, ni dans son test, ni dans celui de `mal_places` qui l'appelle.
 
-## Étape 3 - `bien_places`
+## Étape 3 (`mastermind.py`) - `bien_places`
 
 !!! question "Les pions à la bonne place"
     Complète `bien_places` pour qu'elle renvoie le nombre de positions où les deux chaînes portent la même lettre.
@@ -301,12 +344,7 @@ if __name__ == "__main__":
         def bien_places(combinaison: str, proposition: str) -> int:
             """Compte les pions de la bonne couleur à la bonne place.
 
-            >>> bien_places("OVJB", "VOJA")
-            1
-            >>> bien_places("RVBJ", "RVBJ")
-            4
-            >>> bien_places("RVBJ", "JBVR")
-            0
+            Les deux chaînes ont la même longueur.
             """
             n = 0
             for i in range(0, len(combinaison)):
@@ -315,9 +353,9 @@ if __name__ == "__main__":
             return n
         ```
 
-    Console muette, donc les trois doctests sont passés, dont `bien_places("OVJB", "VOJA")` qui vaut `1`, le chiffre de l'exemple du début de page.
+    Un échec de moins. `test_bien_places` vérifie entre autres que `bien_places("OVJB", "VOJA")` vaut `1`, le chiffre de l'exemple du début de page.
 
-## Étape 4 - `mal_places`
+## Étape 4 (`mastermind.py`) - `mal_places`
 
 Avant d'écrire quoi que ce soit, prends un cas et regarde ce qui se passe.
 
@@ -336,10 +374,10 @@ Avant d'écrire quoi que ce soit, prends un cas et regarde ce qui se passe.
 C'est toute la méthode, et elle se résume en une phrase : pour chaque couleur, le nombre de pions qui **comptent** est le plus petit des deux nombres d'apparitions. En les additionnant sur les six couleurs, on obtient le total des pions qui comptent, bien placés **et** mal placés mélangés. Il ne reste qu'à retirer les bien placés, qu'on sait déjà compter.
 
 !!! question "Écrire `mal_places`"
-    Complète `mal_places` en suivant cette méthode. Tu as déjà tout ce qu'il faut : `occurrences`, `bien_places`, et la constante `COULEURS`.
+    Complète `mal_places` en suivant cette méthode. Tu as déjà tout ce qu'il faut : `occurrences`, `bien_places`, et le paramètre `couleurs`.
 
     ??? tip "Indice léger"
-        Un accumulateur, un parcours des six lettres de `COULEURS`, et une soustraction tout à la fin.
+        Un accumulateur, un parcours des six lettres de `couleurs`, et une soustraction tout à la fin.
 
     ??? tip "Indice plus précis"
         `min(a, b)` renvoie le plus petit de deux nombres. Pour chaque couleur `c`, ajoute `min(occurrences(combinaison, c), occurrences(proposition, c))` à ton accumulateur. Puis renvoie cet accumulateur moins `bien_places(combinaison, proposition)`.
@@ -351,30 +389,25 @@ C'est toute la méthode, et elle se résume en une phrase : pour chaque couleur,
 
     ??? warning "Correction"
         ```python
-        def mal_places(combinaison: str, proposition: str) -> int:
+        def mal_places(combinaison: str, proposition: str, couleurs: str) -> int:
             """Compte les pions de la bonne couleur à la mauvaise place.
 
-            >>> mal_places("OVJB", "VOJA")
-            2
-            >>> mal_places("RVBJ", "RVBJ")
-            0
-            >>> mal_places("RRVB", "VRRR")
-            2
+            couleurs est la chaîne des couleurs jouables, par exemple "RVBJOM".
             """
             communs = 0
-            for c in COULEURS:
+            for c in couleurs:
                 communs = communs + min(occurrences(combinaison, c),
                                         occurrences(proposition, c))
             return communs - bien_places(combinaison, proposition)
         ```
         Remarque que `mal_places` **appelle** `bien_places`. Les quatre premières fonctions ne sont pas quatre travaux séparés : chacune se sert des précédentes, et c'est pour cela qu'on les a écrites dans cet ordre.
 
-    Console toujours muette, donc les trois doctests sont passés, dont le cas `("RRVB", "VRRR")` que tu viens de traiter à la main.
+    `uv run pytest` doit maintenant être entièrement vert, y compris sur le cas `("RRVB", "VRRR")` que tu viens de traiter à la main. `mastermind.py` est fini, tu peux passer à `app.py`.
 
 !!! danger "Le piège à ne pas écrire"
-    Une méthode qui vient naturellement est : pour chaque lettre de la proposition, regarder si elle est présente dans la combinaison, et compter. Elle donne le bon résultat tant qu'aucune couleur n'est répétée, et **se trompe dès qu'il y a un doublon**. Sur `("RRVB", "VRRR")`, elle compte 4 pions présents (le `V`, puis les trois `R`, alors que la combinaison n'en contient que deux), et donc 3 mal placés après soustraction au lieu de 2. Un programme qui réussit tous tes essais à la main peut être faux sur un cas que tu n'as pas essayé : c'est précisément à cela que servent les doctests fournis.
+    Une méthode qui vient naturellement est : pour chaque lettre de la proposition, regarder si elle est présente dans la combinaison, et compter. Elle donne le bon résultat tant qu'aucune couleur n'est répétée, et **se trompe dès qu'il y a un doublon**. Sur `("RRVB", "VRRR")`, elle compte 4 pions présents (le `V`, puis les trois `R`, alors que la combinaison n'en contient que deux), et donc 3 mal placés après soustraction au lieu de 2. Un programme qui réussit tous tes essais à la main peut être faux sur un cas que tu n'as pas essayé : c'est précisément à cela que sert le fichier de test fourni.
 
-## Étape 5 - `valider`
+## Étape 5 (`app.py`) - `valider`
 
 C'est la première fonction qui touche l'interface. Elle ne calcule presque rien, elle **orchestre** : elle demande le verdict aux fonctions précédentes, l'écrit au bon endroit, et décide de la suite.
 
@@ -383,7 +416,7 @@ C'est la première fonction qui touche l'interface. Elle ne calcule presque rien
 
     1. si la partie est `finie`, ne rien faire du tout (`return`)
     2. lire la proposition dans la fenêtre avec `fenetre.property("proposition")`
-    3. calculer `bien` et `mal` avec les deux fonctions de l'étape précédente
+    3. calculer `bien` et `mal` avec les deux fonctions de `mastermind.py`, en passant `COULEURS` à `mal_places`
     4. écrire sur `lignes[essai]` la proposition, `bienPlaces`, `malPlaces`, et éteindre son `active`
     5. vider la proposition de la fenêtre pour que le joueur reparte d'une rangée vide
     6. passer à l'essai suivant
@@ -407,7 +440,7 @@ C'est la première fonction qui touche l'interface. Elle ne calcule presque rien
                 return
             proposition = fenetre.property("proposition")
             bien = bien_places(combinaison, proposition)
-            mal = mal_places(combinaison, proposition)
+            mal = mal_places(combinaison, proposition, COULEURS)
 
             lignes[essai].setProperty("proposition", proposition)
             lignes[essai].setProperty("bienPlaces", bien)
@@ -432,7 +465,7 @@ C'est la première fonction qui touche l'interface. Elle ne calcule presque rien
         ```
         Sans `if finie: return`, le onzième clic viserait `lignes[10]`, qui n'existe pas : le programme s'arrêterait sur une erreur d'indice.
 
-## Étape 6 - `nouvelle_partie`
+## Étape 6 (`app.py`) - `nouvelle_partie`
 
 !!! question "Tout remettre à zéro"
     Complète `nouvelle_partie`. Attention, remettre à zéro veut dire **tout** : les trois variables d'état, les dix lignes du plateau, la combinaison cachée, la proposition en cours et le message.
@@ -469,7 +502,7 @@ C'est la première fonction qui touche l'interface. Elle ne calcule presque rien
 Les deux `clicked.connect(...)` sont déjà dans le squelette. Reprends maintenant le cahier des charges point par point.
 
 !!! question "Les huit vérifications"
-    1. Au lancement, la console reste muette (les 9 doctests passent), puis la fenêtre s'ouvre avec le plateau vide, la première ligne entourée, et « Essai 1 sur 10 ».
+    1. `uv run pytest` est vert. `app.py` ouvre une fenêtre avec le plateau vide, la première ligne entourée, et « Essai 1 sur 10 ».
     2. Clique quatre couleurs, puis **Valider** : la proposition s'écrit sur la première ligne, avec son verdict, et la deuxième ligne s'allume.
     3. **Effacer** retire bien le dernier pion, et **Valider** reste grisé tant qu'il n'y a pas quatre pions.
     4. En trichant avec `print(combinaison)`, propose une combinaison dont tu sais qu'elle a un doublon, et vérifie le verdict à la main.
@@ -499,7 +532,7 @@ Les deux `clicked.connect(...)` sont déjà dans le squelette. Reprends maintena
 
 - Une interface fournie n'est pas une interface qu'on ignore : on la **lit**, parce qu'elle fixe le contrat (les `objectName`, les noms de propriétés, et ce qu'elle fait déjà toute seule).
 - Un réglage se **lit** à un seul endroit. Recopier `4` dans le Python alors que le QML le déclare, c'est préparer deux versions de la même information qui finiront par se contredire.
-- Une fonction qui ne touche à aucun composant graphique se teste **seule**, par doctest, avant même d'ouvrir la fenêtre. Ici, quatre fonctions sur six sont dans ce cas.
+- Une fonction qui ne touche à aucun composant graphique se teste **seule**, avant même d'ouvrir la fenêtre. C'est pour cela qu'elle vit dans son propre fichier : `mastermind.py` ne sait pas qu'une interface existe, et c'est ce qui permet à `pytest` de l'importer.
 - Un comptage où le même élément risque d'être compté deux fois se traite en comptant **tout**, puis en **retirant** ce qui a été compté en trop. C'est plus simple et plus sûr que d'essayer de ne compter que ce qu'il faut du premier coup.
 - Les cas qui font tomber un programme de comptage sont les **doublons** et les **bords** (zéro, ou le maximum). Ce sont ceux à écrire en test en premier.
 
