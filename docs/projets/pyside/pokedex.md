@@ -227,6 +227,8 @@ import csv
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 
+from recherche import trouver_index
+
 app = QGuiApplication(sys.argv)
 engine = QQmlApplicationEngine()
 engine.load("pokedex.qml")
@@ -287,20 +289,6 @@ def precedent() -> None:
 
 # --- Rôle B : recherche ------------------------------------------------------
 
-def trouver_index(requete: str) -> int | None:
-    """Cherche un pokémon par numéro exact ou par début de nom (insensible à la casse).
-
-    Renvoie son indice dans `pokedex`, ou None si rien ne correspond.
-
-    >>> trouver_index("4")
-    3
-    >>> trouver_index("saLA")
-    3
-    >>> trouver_index("zzzzz")
-    """
-    pass  # à compléter
-
-
 def rechercher() -> None:
     """Callback du bouton Chercher : lit le champ recherche, saute au pokémon trouvé."""
     pass  # à compléter
@@ -312,14 +300,46 @@ btn_rechercher.clicked.connect(rechercher)
 
 afficher()
 
-if __name__ == "__main__":
-    import doctest
-    doctest.testmod()
-    sys.exit(app.exec())
+sys.exit(app.exec())
 ```
 
-!!! note "`if __name__ == \"__main__\":` en bas du fichier"
-    Ce bloc lance les doctests de `trouver_index` **avant** d'ouvrir la fenêtre. C'est pratique pour le rôle B (étape 3) : on peut vérifier `trouver_index` sans jamais lancer l'interface graphique.
+### `recherche.py` et `recherche_test.py`, la part du rôle B
+
+`trouver_index` ne touche à aucun composant graphique. Elle vit donc dans son propre module, que le fichier de test peut importer sans ouvrir de fenêtre. Elle reçoit la table en paramètre au lieu d'aller la chercher autour d'elle, et c'est ce qui permet de la tester sur une table de quatre lignes écrite à la main.
+
+```python title="recherche.py"
+"""La recherche dans le pokédex, sans interface."""
+
+
+def trouver_index(pokedex: list, requete: str) -> int | None:
+    """Cherche un pokémon par numéro exact ou par début de nom (insensible à la casse).
+
+    Renvoie son indice dans pokedex, ou None si rien ne correspond.
+    """
+    pass  # à compléter
+```
+
+Le fichier de test est **fourni**. Il n'ouvre pas `pokedex.csv` : une table de quatre lignes suffit, et elle a l'avantage de tenir sous les yeux.
+
+```python title="recherche_test.py"
+"""Tests de recherche.py."""
+
+from recherche import trouver_index
+
+TABLE = [
+    {"numero": "1", "nom": "Bulbizarre"},
+    {"numero": "2", "nom": "Herbizarre"},
+    {"numero": "3", "nom": "Florizarre"},
+    {"numero": "4", "nom": "Salamèche"},
+]
+
+
+def test_trouver_index() -> None:
+    assert trouver_index(TABLE, "4") == 3
+    assert trouver_index(TABLE, "saLA") == 3
+    assert trouver_index(TABLE, "Bulbi") == 0
+    assert trouver_index(TABLE, "zzzzz") is None
+```
 
 ## Étape 1 (Rôle A pilote) - `afficher`
 
@@ -398,7 +418,7 @@ Rôle B prend le clavier. Rôle A copilote : relit chaque ligne avant qu'elle so
 ## Étape 3 (Rôle B pilote) - `trouver_index`, testable seule
 
 !!! question "Une fonction pure, sans PySide6"
-    `trouver_index` ne touche à **aucun** composant graphique : elle prend une chaîne, renvoie un indice ou `None`. C'est volontaire : tu peux l'écrire et la tester **sans jamais lancer l'application**, juste en exécutant le fichier (les doctests tournent avant `app.exec()`).
+    `trouver_index` ne touche à **aucun** composant graphique : elle prend une table et une chaîne, renvoie un indice ou `None`. C'est volontaire, et c'est pour cela qu'elle vit dans `recherche.py` : tu peux l'écrire et la vérifier par `uv run pytest`, **sans jamais lancer l'application**.
 
     Complète `trouver_index` : parcours `pokedex`, et renvoie l'indice de la **première** ligne dont le `numero` est **exactement** égal à la requête, ou dont le `nom`, mis en minuscules, **commence** par la requête (déjà mise en minuscules).
 
@@ -406,17 +426,11 @@ Rôle B prend le clavier. Rôle A copilote : relit chaque ligne avant qu'elle so
         Reprends le motif de `plus_petite_lettre` ([boucle-for.md](../../premiere/prog/boucle-for.md)) : un parcours par indice avec `enumerate`, et un `return` **dès qu'on trouve**, plutôt qu'un accumulateur. Si la boucle se termine sans avoir renvoyé, il faut renvoyer `None`.
 
     ??? warning "Correction"
-        ```python
-        def trouver_index(requete: str) -> int | None:
+        ```python title="recherche.py"
+        def trouver_index(pokedex: list, requete: str) -> int | None:
             """Cherche un pokémon par numéro exact ou par début de nom (insensible à la casse).
 
-            Renvoie son indice dans `pokedex`, ou None si rien ne correspond.
-
-            >>> trouver_index("4")
-            3
-            >>> trouver_index("saLA")
-            3
-            >>> trouver_index("zzzzz")
+            Renvoie son indice dans pokedex, ou None si rien ne correspond.
             """
             q = requete.strip().lower()
             for i, p in enumerate(pokedex):
@@ -425,7 +439,7 @@ Rôle B prend le clavier. Rôle A copilote : relit chaque ligne avant qu'elle so
             return None
         ```
 
-    Lance le fichier **sans cliquer sur rien** et regarde la console : si les trois doctests passent, `trouver_index` est correcte, avant même d'avoir touché à l'interface.
+    Lance `uv run pytest` **sans jamais ouvrir l'application** : si `test_trouver_index` est vert, les quatre cas passent, dont celui qui ne trouve rien, et `trouver_index` est correcte avant même d'avoir touché à l'interface.
 
 ## Étape 4 (Rôle B pilote) - `rechercher`, le pont vers `afficher`
 
@@ -443,7 +457,7 @@ Rôle B prend le clavier. Rôle A copilote : relit chaque ligne avant qu'elle so
             q = recherche.property("text")
             if q.strip() == "":
                 return
-            i = trouver_index(q)
+            i = trouver_index(pokedex, q)
             if i is not None:
                 index = i
                 afficher()
@@ -480,7 +494,7 @@ La troisième question compte plus que les deux autres : un binôme qui ne compr
 ## Ce qu'on retient
 
 - Un projet **assez complexe** se découpe en responsabilités **séparées mais reliées** : ici, l'affichage/navigation d'un côté, la recherche de l'autre, reliées par `afficher()` et la variable `index`.
-- Une fonction qui ne touche à **aucun** composant graphique (`trouver_index`) se teste seule, avec des doctests, sans lancer l'application. C'est souvent la partie la plus facile à mettre au point, précisément parce qu'elle est isolée.
+- Une fonction qui ne touche à **aucun** composant graphique (`trouver_index`) se teste seule, par `pytest`, sans lancer l'application. Elle vit dans son propre module pour cela : un fichier de test importe ce qu'il teste, et importer `app.py` ouvrirait une fenêtre. Elle reçoit en outre la table en **paramètre**, ce qui permet de la vérifier sur quatre lignes écrites à la main plutôt que sur les 151 du fichier.
 - `%` ne sert pas qu'à tester la parité : il permet de **boucler** dans une séquence, y compris en arrière, sans code particulier pour le cas des bords.
 - `csv.DictReader` transforme un fichier de données en une **liste de dictionnaires**, exactement la structure déjà manipulée sur des données écrites à la main.
 

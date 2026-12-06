@@ -21,7 +21,7 @@ L'objectif dans la construction d'une fonction récursive est d'assurer la conve
     Lors de l'analyse d'un problème, il convient d'exhiber chacun des cas qui peuvent se produire sans en oublier parmis les possibles.
 
 !!! warning "Tests"
-    Par tester, on entendra écrire la docstring appropriée et inclure en fin de fichier le boilerplate de doctest.
+    Par tester, on entendra écrire la docstring appropriée, puis une fonction `test_` par fonction écrite, dans un fichier `<module>_test.py` posé à côté du module, jouée par `uv run pytest`. C'est la convention rappelée dans [Spécification et tests](../../premiere/prog/specification-tests.md).
 
 !!! danger "Note d'intention"
     La récursivité est abordée à travers la programmation dynamique et l'implémentation des structures de données de base:

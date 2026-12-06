@@ -104,15 +104,54 @@ ApplicationWindow {
 }
 ```
 
-## Le fichier Python
+## Les fichiers Python
 
-Crée `app.py`, à côté de `secu.qml`, `departements.csv` et `communes.csv`. Le chargement des deux tables et le repérage des composants sont fournis, comme le module `csv` lui-même (pas encore vu en cours).
+Deux fichiers, plus leur fichier de test. `nir.py` porte le **calcul**, qui ne touche à aucun composant graphique et se teste donc seul. `app.py` porte l'**interface**, et importe le calcul.
+
+!!! note "Pourquoi deux fichiers et pas un"
+    Un fichier de test **importe** ce qu'il teste. Importer `app.py` construirait une fenêtre et chargerait le QML, ce qu'un test ne doit pas avoir à faire. Une fonction qu'on veut tester seule vit donc dans un module que rien n'encombre.
+
+### `nir.py`, le calcul
+
+```python title="nir.py"
+"""Le calcul de la clé de contrôle d'un NIR."""
+
+
+def calculer_cle(treize: str) -> str:
+    """Calcule la clé de contrôle (2 caractères) à partir des 13 premiers caractères du NIR.
+
+    Les codes corses 2A et 2B sont acceptés.
+    """
+    pass  # à compléter
+```
+
+### `nir_test.py`, le contrat
+
+Fourni, et complet. Deux cas : un numéro métropolitain, et un numéro corse.
+
+```python title="nir_test.py"
+"""Tests de nir.py."""
+
+from nir import calculer_cle
+
+
+def test_calculer_cle() -> None:
+    assert calculer_cle("1850369123045") == "32"
+    assert calculer_cle("2851120040175") == "10"
+    assert calculer_cle("2" + "85" + "11" + "2A" + "004" + "017") == "14"
+```
+
+### `app.py`, l'interface
+
+Crée `app.py`, à côté de `secu.qml`, `nir.py`, `departements.csv` et `communes.csv`. Le chargement des deux tables et le repérage des composants sont fournis, comme le module `csv` lui-même (pas encore vu en cours).
 
 ```python title="app.py"
 import sys
 import csv
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
+
+from nir import calculer_cle
 
 app = QGuiApplication(sys.argv)
 engine = QQmlApplicationEngine()
@@ -145,17 +184,6 @@ def vider_resultats() -> None:
     cle_lbl.setProperty("color", "#000000")
 
 
-def calculer_cle(treize: str) -> str:
-    """Calcule la clé de contrôle (2 caractères) à partir des 13 premiers caractères du NIR.
-
-    >>> calculer_cle("1850369123045")
-    '32'
-    >>> calculer_cle("2" + "85" + "11" + "2A" + "004" + "017")
-    '14'
-    """
-    pass  # à compléter
-
-
 def decoder() -> None:
     """Callback du bouton Décoder."""
     pass  # à compléter
@@ -163,10 +191,7 @@ def decoder() -> None:
 
 bouton.clicked.connect(decoder)
 
-if __name__ == "__main__":
-    import doctest
-    doctest.testmod()
-    sys.exit(app.exec())
+sys.exit(app.exec())
 ```
 
 ## Étape 1 - `calculer_cle`, une fonction pure
@@ -178,26 +203,23 @@ if __name__ == "__main__":
     2. convertis en entier ;
     3. renvoie `97` moins le reste de la division par `97`, sur **2 caractères** (indice : `zfill(2)`, déjà rencontré pour un numéro de pokémon).
 
-    Comme `trouver_index` dans le [Pokédex](pokedex.md), `calculer_cle` ne touche à **aucun** composant graphique : tu peux la tester seule, avec les doctests, sans lancer l'application.
+    `calculer_cle` ne touche à **aucun** composant graphique, et c'est pour cela qu'elle vit dans `nir.py` : tu peux l'écrire et la vérifier par `uv run pytest`, sans jamais lancer l'application.
 
     ??? tip "Indice"
         `str(97 - (int(n) % 97)).zfill(2)`, où `n` est la chaîne déjà substituée.
 
     ??? warning "Correction"
-        ```python
+        ```python title="nir.py"
         def calculer_cle(treize: str) -> str:
             """Calcule la clé de contrôle (2 caractères) à partir des 13 premiers caractères du NIR.
 
-            >>> calculer_cle("1850369123045")
-            '32'
-            >>> calculer_cle("2" + "85" + "11" + "2A" + "004" + "017")
-            '14'
+            Les codes corses 2A et 2B sont acceptés.
             """
             n = treize.replace("2A", "19").replace("2B", "18")
             return str(97 - (int(n) % 97)).zfill(2)
         ```
 
-    Lance le fichier **sans cliquer sur rien** : si les deux doctests passent (le cas métropolitain et le cas corse), `calculer_cle` est correcte.
+    Lance `uv run pytest` **sans jamais ouvrir l'application** : si `test_calculer_cle` est vert, les trois cas passent, dont le corse, et `calculer_cle` est correcte.
 
 ## Étape 2 - `decoder`
 

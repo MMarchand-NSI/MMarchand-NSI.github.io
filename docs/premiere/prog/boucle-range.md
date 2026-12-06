@@ -278,18 +278,20 @@ for i in range(len(mot), 0, -1):
     Affiche une par une les lettres de `mot`, par élément, puis par indice.
 
 !!! question "2 - Un caractère sur deux"
-    ```python
+    ```python title="fonctions.py"
     def un_sur_2(txt: str) -> str:
-        """Renvoie la chaîne formée d'un caractère sur deux.
-
-        >>> un_sur_2("abcdef")
-        'ace'
-        >>> un_sur_2("AZE")
-        'AE'
-        >>> un_sur_2("")
-        ''
-        """
+        """Renvoie la chaîne formée d'un caractère sur deux."""
         ...
+    ```
+
+    ```python title="fonctions_test.py"
+    from fonctions import un_sur_2
+
+
+    def test_un_sur_2() -> None:
+        assert un_sur_2("abcdef") == "ace"
+        assert un_sur_2("AZE") == "AE"
+        assert un_sur_2("") == ""
     ```
 
 !!! question "3 - Somme, produit, factorielle"
@@ -325,30 +327,37 @@ for i in range(len(mot), 0, -1):
 !!! question "4 - Problème : bin2dec"
     Écris `bin2dec(txt)` qui convertit une écriture binaire (une chaîne de `0` et de `1`) en entier décimal.
 
-    ```python
-    >>> bin2dec("1101")
-    13
-    >>> bin2dec("10001000101111")
-    8751
+    ```python title="fonctions_test.py"
+    from fonctions import bin2dec
+
+
+    def test_bin2dec() -> None:
+        assert bin2dec("1101") == 13
+        assert bin2dec("10001000101111") == 8751
+        assert bin2dec("0") == 0
+        assert bin2dec("1") == 1
     ```
 
     Indications : on peut renverser la chaîne pour que l'indice de chaque chiffre corresponde à sa puissance de 2, puis calculer la somme des puissances de 2 par accumulation (parcours par indice).
 
 !!! question "5 - `take` : garder les n premiers"
-    ```python
+    ```python title="fonctions.py"
     def take(n: int, s: str) -> str:
         """Renvoie les n premiers caractères de s.
 
         Si s est plus courte que n caractères, renvoie s en entier.
-
-        >>> take(3, "python")
-        'pyt'
-        >>> take(0, "python")
-        ''
-        >>> take(10, "abc")
-        'abc'
         """
         ...
+    ```
+
+    ```python title="fonctions_test.py"
+    from fonctions import take
+
+
+    def test_take() -> None:
+        assert take(3, "python") == "pyt"
+        assert take(0, "python") == ""
+        assert take(10, "abc") == "abc"
     ```
 
     ??? tip "Indice léger"
@@ -373,20 +382,23 @@ for i in range(len(mot), 0, -1):
         Aucun cas particulier : si `n` dépasse `len(s)`, la condition `i < n` reste vraie jusqu'au dernier tour, donc tous les caractères sont pris. C'est le même bénéfice que `range` semi-ouvert (section plus haut) : les bornes se comportent bien **sans qu'on ait à y penser**.
 
 !!! question "6 - `drop` : jeter les n premiers"
-    ```python
+    ```python title="fonctions.py"
     def drop(n: int, s: str) -> str:
         """Renvoie s privée de ses n premiers caractères.
 
         Si s est plus courte que n caractères, renvoie la chaîne vide.
-
-        >>> drop(3, "python")
-        'hon'
-        >>> drop(0, "python")
-        'python'
-        >>> drop(10, "abc")
-        ''
         """
         ...
+    ```
+
+    ```python title="fonctions_test.py"
+    from fonctions import drop
+
+
+    def test_drop() -> None:
+        assert drop(3, "python") == "hon"
+        assert drop(0, "python") == "python"
+        assert drop(10, "abc") == ""
     ```
 
     ??? tip "Indice léger"
@@ -404,7 +416,17 @@ for i in range(len(mot), 0, -1):
         ```
 
 !!! tip "Une propriété à vérifier, pas à admettre"
-    Choisis plusieurs valeurs de `n` et plusieurs chaînes, et vérifie que `take(n, s) + drop(n, s)` redonne toujours `s`. C'est une **spécification** que tes deux fonctions doivent respecter ensemble, au sens de [Spécification et tests](specification-tests.md) : si l'égalité casse sur un exemple, l'une des deux fonctions a un bug, même si chacune passait ses propres doctests.
+    Ajoute à `fonctions_test.py` une fonction de test qui ne porte sur **aucune** des deux fonctions prises à part :
+
+    ```python title="fonctions_test.py"
+    def test_take_et_drop_se_completent() -> None:
+        for n in range(0, 9):
+            assert take(n, "python") + drop(n, "python") == "python"
+            assert take(n, "abc") + drop(n, "abc") == "abc"
+            assert take(n, "") + drop(n, "") == ""
+    ```
+
+    C'est une **spécification** que tes deux fonctions doivent respecter ensemble, au sens de [Spécification et tests](specification-tests.md) : si l'égalité casse sur un `n`, l'une des deux a un bug, même si chacune passait ses propres tests. Un test peut donc porter sur une **relation** entre deux fonctions, et pas seulement sur une valeur attendue.
 
 ## Avec ce qu'on sait déjà : des fonctions qui répètent
 
