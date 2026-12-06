@@ -1,4 +1,5 @@
 ---
+title: Bac écrit
 template: base.html
 hide:
   - navigation
