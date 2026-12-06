@@ -65,6 +65,119 @@ Tu utilises déjà des fonctions écrites par d'autres. `print` appelle elle-mê
     - du **code** à exécuter ;
     - et elle peut éventuellement **renvoyer une donnée**.
 
+## Une fonction, vue par la machine
+
+Reprends le simulateur **LMC** du chapitre sur l'architecture. Cette machine sait appeler une fonction, avec deux instructions qui ne figurent pas dans la table du chapitre. Elles te sont données ici.
+
+| Instruction | Ce que fait la machine |
+|---|---|
+| `JSR <adr>` (*jump to subroutine*) | Elle **note dans `LR` le numéro de la case suivante**, puis elle va à la case n°`<adr>`. |
+| `RET` (*return*) | Elle **repart à la case dont `LR` porte le numéro**. |
+
+`LR` est un registre, comme l'accumulateur. Le simulateur l'affiche dans le processeur, sous `ACC`, `PC` et `SI`, et il ne sert qu'à retenir **où revenir**.
+
+!!! question "Trois appels, une seule fonction"
+    Recopie ce programme dans un fichier `double.lmc`. Sur ton cahier, écris ce qu'il affiche dans l'ordre, et combien de fois le calcul du double est écrit dans le programme.
+
+    Puis assemble, charge, et clique **Run**.
+
+    **N'ouvre pas le simulateur tant que tu n'as pas écrit tes réponses.**
+
+    ```
+            LDA a
+            JSR double
+            OUT
+            LDA b
+            JSR double
+            OUT
+            LDA c
+            JSR double
+            OUT
+            HLT
+
+    double: STA t
+            ADD t
+            RET
+
+    a:      DAT 7
+    b:      DAT 12
+    c:      DAT 30
+    t:      DAT
+    ```
+
+    ??? success "Correction"
+        Il affiche `14`, `24`, `60`.
+
+        Il est écrit **une seule fois**. `double:` désigne la case n°10, et les trois instructions de `double` occupent les cases n°10, n°11 et n°12. Le programme s'en sert trois fois, depuis les cases n°1, n°4 et n°7.
+
+        Pour tripler au lieu de doubler, il n'y a qu'un seul endroit à reprendre.
+
+!!! question "Où la machine revient-elle ?"
+    Les trois appels exécutent les mêmes cases n°10, n°11 et n°12. Complète ce tableau sur ton cahier, puis vérifie avec **Step**, qui exécute une instruction à la fois, en regardant `LR`.
+
+    | Appel | `JSR` est en case n° | `LR` juste après le `JSR` | `RET` repart en case n° |
+    | :--: | :--: | :--: | :--: |
+    | le 1er | 1 | | |
+    | le 2e | 4 | | |
+    | le 3e | 7 | | |
+
+    ??? success "Correction"
+        | Appel | `JSR` est en case n° | `LR` juste après le `JSR` | `RET` repart en case n° |
+        | :--: | :--: | :--: | :--: |
+        | le 1er | 1 | 2 | 2 |
+        | le 2e | 4 | 5 | 5 |
+        | le 3e | 7 | 8 | 8 |
+
+        `LR` contient toujours le numéro de la case qui suit le `JSR`, donc une adresse différente à chaque appel. C'est l'**appel** qui dit où revenir, pas la fonction. `double` ne sait rien de ceux qui l'appellent, et c'est ce qui lui permet d'être appelée depuis n'importe où.
+
+!!! question "Ajoute une mini fonction"
+    Le troisième nombre affiché doit devenir le double de `c`, **augmenté de 1**.
+
+    Écris une fonction `plus1` qui ajoute 1 à l'accumulateur, appelle-la au bon endroit, et vérifie avec **Run**. Puis, sur ton cahier : qu'afficherait le programme si tu avais écrit `plus1` juste **avant** le `HLT` ?
+
+    ??? success "Correction"
+        Deux instructions suffisent, et elles se rangent **après** le `HLT`, à côté de `double`. Voici la fin du programme, le début ne change pas :
+
+        ```
+                LDA c
+                JSR double
+                JSR plus1
+                OUT
+                HLT
+
+        double: STA t
+                ADD t
+                RET
+
+        plus1:  ADD un
+                RET
+
+        a:      DAT 7
+        b:      DAT 12
+        c:      DAT 30
+        t:      DAT
+        un:     DAT 1
+        ```
+
+        Il affiche `14`, `24`, `61`.
+
+        Écrite juste avant le `HLT`, `plus1` serait **sur le chemin**. Après le troisième `OUT`, la machine entrerait dedans sans que personne l'appelle, et son `RET` la renverrait à la case n°9, celle du `OUT`, puisque `LR` y est resté. Le programme afficherait `14`, `24`, `61`, puis `62`, `63`, `64`... sans fin.
+
+        Rien, dans la mémoire, ne marque une fonction comme telle. C'est le `HLT` qui arrête la machine avant elle, et c'est pour cela qu'une fonction s'écrit **après** lui.
+
+!!! abstract "La même chose en Python"
+    | Dans le LMC | En Python |
+    |---|---|
+    | l'étiquette `double:` | le nom de la fonction |
+    | l'accumulateur avant le `JSR` | l'argument que tu donnes |
+    | l'accumulateur après le `RET` | la valeur renvoyée |
+    | `RET` | `return` |
+    | `LR` | rien de visible |
+
+    Python garde la même information, où revenir, et ne la montre pas. C'est pour cela que tu peux écrire `double(a) + double(b)` sans te demander où le programme reprend.
+
+    Et ce que le `HLT` fait ici, c'est `def` qui le fait en Python : il met le corps de la fonction **hors du chemin**, de sorte que rien ne s'exécute tant que personne n'appelle.
+
 ## 1. Avant tout : la signature
 
 !!! success "La méthode, dans l'ordre"
