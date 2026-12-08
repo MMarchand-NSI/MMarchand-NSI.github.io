@@ -771,11 +771,61 @@ classDiagram
   Jeu "1" --> "0..*" Ennemi : ennemis
 ```
 
-!!! question "Ce que tu écris"
-    - La classe `Ennemi`, qui hérite de `Vaisseau`. Comme `Joueur`, elle fixe son sprite dans son constructeur.
-    - Dans `Jeu`, la liste `ennemis` et la méthode `spawn_ennemi`, qui crée un ennemi et l'ajoute à la liste.
+!!! question "Étape 1 : la classe `Ennemi`"
+    Elle hérite de `Vaisseau` et, comme `Joueur`, elle **fixe** ce qu'un ennemi n'a pas à choisir. Son constructeur ne prend donc que la position et le vecteur.
+
+    Ce qu'il fixe n'est pas seulement le sprite : `Vaisseau` réclame ses **deux valeurs de tir** depuis la mission 5, et un ennemi qui ne fixerait que son sprite s'arrêterait là, à la première image.
+
+    ```
+    TypeError: Vaisseau.__init__() missing 2 required positional arguments:
+    'missile_sprite' and 'missile_dy'
+    ```
+
+    Donne-les donc maintenant, `missile_dy` **positif** : il tire vers le bas. La mission 9 n'aura plus qu'à décider du **moment** où il tire.
+
+!!! question "Étape 2 : la liste `ennemis`, et `spawn_ennemi` qui la remplit"
+    La liste se déclare dans le constructeur de `Jeu`, **vide**, comme celle des missiles d'un vaisseau : un jeu commence sans ennemi, et c'est `spawn_ennemi` qui en met.
+
+    Trois questions sur le cahier avant d'écrire cette méthode.
+
+    1. Quels paramètres prend-elle ? Et pourquoi ni le sprite, ni le tir n'en font partie ?
+    2. Que fait-elle, en deux gestes ?
+    3. Quelle méthode, déjà écrite dans une autre classe, fait exactement la même chose ?
+
+    ??? success "Correction"
+        1. `x`, `y`, `dx`, `dy`, et rien d'autre : tout le reste, `Ennemi` le fixe lui-même à l'étape 1. Ce qu'on choisit d'un ennemi au moment de le créer, c'est **où il naît et comment il bouge**.
+        2. Elle **crée** un `Ennemi` avec ces quatre valeurs, et elle l'**ajoute** à `self.ennemis`. Deux lignes, et elle ne renvoie rien.
+        3. `Vaisseau.tirer`, à la ligne près : créer un objet et l'ajouter à la liste de celui qui le détient. Un vaisseau fabrique ses missiles, le jeu fabrique ses ennemis.
+
+    Et pourquoi cette méthode existe, au lieu de laisser l'appelant construire l'ennemi lui-même : la liste `ennemis` appartient au jeu, c'est donc au jeu de la remplir. Celui qui fabrique la vague n'a qu'à dire **où** et **comment**, et c'est tout ce que fera la mission 8, en appelant cette même méthode plusieurs fois.
+
+    ??? info "Tests à recopier dans `space_test.py`"
+        N'oublie pas d'ajouter `Ennemi` à la ligne d'import. Le premier test ne suppose rien du nombre d'ennemis que ton jeu crée au départ, qui est ton choix : il compte avant et après.
+
+        ```python
+        def test_spawn_ennemi_cree_un_ennemi_et_le_garde() -> None:
+            jeu = Jeu()
+            avant = len(jeu.ennemis)
+            jeu.spawn_ennemi(40.0, 0.0, 0.0, 1.0)
+            assert len(jeu.ennemis) == avant + 1
+            e = jeu.ennemis[-1]
+            assert isinstance(e, Ennemi)
+            assert e.x == 40.0
+            assert e.y == 0.0
+            assert e.dy == 1.0
+
+
+        def test_le_jeu_met_ses_ennemis_a_jour() -> None:
+            jeu = Jeu()
+            jeu.spawn_ennemi(40.0, 0.0, 0.0, 1.0)
+            e = jeu.ennemis[-1]
+            jeu.update()
+            assert e.y == 1.0
+        ```
+
+!!! question "Étape 3 : le jeu s'occupe d'eux"
     - Dans `Jeu.update` et `Jeu.draw`, les boucles qui demandent à chaque ennemi de se mettre à jour et de se dessiner.
-    - Un appel à `spawn_ennemi` au départ de la partie.
+    - Un appel à `spawn_ennemi` au départ de la partie, c'est-à-dire dans le constructeur de `Jeu`, juste après le joueur. Un `x` dans l'écran, un `y` en haut et un `dy` positif : l'ennemi descend. C'est à la mission suivante qu'il naîtra **au-dessus** de l'écran.
 
 ### Mission 8 : une vague
 
