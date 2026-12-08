@@ -10237,7 +10237,7 @@ C'est équivalent à dire qu'on réfléchit au mouvement dans <span class="arith
 <p>Les deux <strong>sont des</strong> vaisseaux, et ni leur sprite ni leur missile ne les distinguent : ce sont des valeurs. Ce qui les distingue est leur <code>update</code>, que tous deux redéfinissent, et pour deux raisons différentes.</p>
 <ul>
 <li>Le <strong>joueur</strong> ne quitte jamais l'écran. Son <code>update</code> fait ce que fait tout élément graphique, puis le ramène dans le cadre s'il allait en sortir.</li>
-<li>L'<strong>ennemi</strong> décide <strong>seul</strong> du moment où il tire. C'est à cela que sert <code>cadence</code> : il tire une fois toutes les <code>cadence</code> images. Lui, au contraire, a le droit de sortir par le bas.</li>
+<li>L'<strong>ennemi</strong> décide <strong>seul</strong> du moment où il tire. C'est à cela que sert <code>cadence</code> : il tire une fois toutes les <code>cadence</code> images, en moyenne. Lui, au contraire, a le droit de sortir par le bas.</li>
 </ul>
 <p>Aucun des deux ne lit le clavier, c'est le jeu qui s'en charge. Le jeu ne leur dit que « mettez-vous à jour », et chacun sait ce que cela veut dire pour lui.</p>
 <div class="admonition tip">
@@ -10871,12 +10871,49 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
     cadence : int
     update()
   }</code></pre>
+<div class="admonition info">
+<p class="admonition-title">Ce que <code>cadence</code> mesure</p>
+<p>Un <strong>nombre d'images</strong>, pas une fréquence : l'ennemi tire une fois toutes les <code>cadence</code> images. Le jeu tourne à 30 images par seconde, donc une cadence de 60 fait un tir toutes les deux secondes.</p>
+<p>Retiens le sens de la pente, parce qu'il surprend : <strong>plus la cadence est grande, moins l'ennemi tire</strong>. 15 est un ennemi nerveux, 120 un ennemi tranquille.</p>
+<p>Comme son sprite et son tir, <code>cadence</code> se fixe dans le constructeur d'<code>Ennemi</code> : <code>spawn_ennemi</code> ne la prend pas.</p>
+</div>
 <div class="admonition question">
 <p class="admonition-title">Ce que tu écris</p>
-<ul>
-<li>Dans <code>Ennemi</code>, l'attribut <code>cadence</code> et la méthode <code>update</code>, qui décide seule du moment de tirer.</li>
-<li>Les deux attributs du tir, donnés à l'ennemi à sa création : son missile n'est ni celui du joueur, ni dans le même sens.</li>
-</ul>
+<p>Dans <code>Ennemi</code>, l'attribut <code>cadence</code> et la méthode <code>update</code>, qui appelle d'abord <code>super().update()</code>, puis <strong>décide seule</strong> de tirer.</p>
+<p>La décision est <strong>une chance sur <code>cadence</code></strong> à chaque image : tu tires un nombre au hasard entre 0 et <code>cadence - 1</code>, et l'ennemi tire si tu obtiens 0.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>rndi(a, b)
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>Rend un entier au hasard entre a et b, les deux bornes comprises.
+</code></pre></div>
+<p>Un ennemi tire donc une fois toutes les <code>cadence</code> images <strong>en moyenne</strong>, et non exactement. C'est le prix de la désynchronisation, et l'encart suivant dit pourquoi il est petit.</p>
+<details class="info">
+<summary>Tests à recopier dans <code>space_test.py</code></summary>
+<p>Ils ne supposent pas la cadence que tu as choisie : ils la forcent à 1, la seule valeur où le tirage au hasard n'a plus qu'un résultat possible, et l'ennemi tire alors à chaque image.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_ennemi_de_cadence_1_tire_a_chaque_image</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">Ennemi</span><span class="p">(</span><span class="mf">40.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>    <span class="n">e</span><span class="o">.</span><span class="n">cadence</span> <span class="o">=</span> <span class="mi">1</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">missiles</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">missiles</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>
+<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>
+<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_le_missile_de_l_ennemi_descend</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">Ennemi</span><span class="p">(</span><span class="mf">40.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>    <span class="n">e</span><span class="o">.</span><span class="n">cadence</span> <span class="o">=</span> <span class="mi">1</span>
+<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">missiles</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">dy</span> <span class="o">&gt;</span> <span class="mf">0.0</span>
+</code></pre></div>
+</details>
+</div>
+<div class="admonition fondamental">
+<p class="admonition-title">Pourquoi pas <code>px.frame_count % self.cadence == 0</code></p>
+<p>Cette ligne tire <strong>exactement</strong> toutes les <code>cadence</code> images, et elle est plus simple. Mais <code>frame_count</code> est le même pour tout le monde, et tes ennemis ont tous la même cadence puisque c'est <code>Ennemi</code> qui la fixe : ils tireraient donc tous <strong>à la même image</strong>, en salves parfaitement synchrones. L'objectif de la mission dit le contraire.</p>
+<p>Le hasard est ce qui les désynchronise, et il ne coûte <strong>aucun attribut de plus</strong> : rien à retenir d'une image sur l'autre, aucun compteur à faire avancer. Le schéma de l'ennemi reste celui du haut de la page.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Le tir lui-même est déjà en place</p>
+<p>Depuis la mission 7, <code>Ennemi</code> fixe son <code>missile_sprite</code> et son <code>missile_dy</code> positif : son missile n'est ni celui du joueur, ni dans le même sens. Il ne lui manquait que le <strong>moment</strong>, et c'est tout ce que tu viens d'écrire.</p>
 </div>
 <h3 id="mission-10-les-collisions">Mission 10 : les collisions</h3>
 <p><strong>Objectif.</strong> Quand un missile du joueur touche un ennemi, tu le vois à l'écran. <strong>Rien ne disparaît encore.</strong></p>
@@ -10930,8 +10967,8 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
   }
   Jeu "1" --&gt; "0..*" Missile : missiles_orphelins</code></pre>
 <p>L'ordre des deux lignes qui suivent ne se renverse pas, et c'est tout l'enjeu.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">missiles_orphelins</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">ennemi</span><span class="o">.</span><span class="n">missiles</span><span class="p">)</span>   <span class="c1"># d&#39;abord</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">ennemis</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">ennemi</span><span class="p">)</span>                       <span class="c1"># ensuite</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">missiles_orphelins</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">ennemi</span><span class="o">.</span><span class="n">missiles</span><span class="p">)</span>   <span class="c1"># d&#39;abord</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">ennemis</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">ennemi</span><span class="p">)</span>                       <span class="c1"># ensuite</span>
 </code></pre></div>
 <p><code>extend</code> ne copie <strong>aucun missile</strong> : il ajoute dans la liste du jeu les mêmes flèches que celles de l'ennemi. Les missiles ne bougent pas, ce sont les flèches qui changent, et il y a toujours autant d'objets qu'avant. À partir de là, c'est le jeu qui les met à jour, les dessine et les teste contre le joueur.</p>
 <div class="admonition danger">
@@ -10995,7 +11032,7 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 8, 2026 20:49:29 UTC">December 8, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 8, 2026 21:00:23 UTC">December 8, 2026</span>
   </span>
 
     
