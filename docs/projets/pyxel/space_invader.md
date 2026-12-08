@@ -4,6 +4,16 @@ L'objectif est de créer un "space invader" like (original : <https://freeinvade
 
 Nous allons utiliser le retro game engine pyxel (`uv add pyxel`).
 
+!!! info "Activer le son"
+    Pour que pyxel puisse jouer des sons, il faut d'abord installer ces paquets dans ton WSL :
+
+    ```bash
+    sudo apt update
+    sudo apt install pulseaudio-utils libasound2-plugins libsdl2-2.0-0
+    ```
+
+    Sous Windows 10, cela ne fonctionnera probablement pas.
+
 !!! warning "Propreté"
     La très grande majorité des exemples de jeux pyxel qu'on trouve sur internet ne sont pas propres du tout. Merci de ne pas t'en inspirer, afin de ne pas prendre de mauvaises habitudes.
 
@@ -423,6 +433,8 @@ classDiagram
         ```
 
 !!! question "Étape 5 : la méthode `draw`"
+    Afin d'afficher un sprite de la banque d'image à l'écran, il faut utiliser la fonction `blt` du module pyxel.
+
     Une ligne : `px.blt`, avec la position de l'élément et les cinq nombres du sprite qu'il montre. Voici sa documentation, tu as déjà assez à faire pour ne pas la chercher.
 
     ```
