@@ -8483,10 +8483,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#le-pyxres-les-images-et-les-sons" class="md-nav__link">
+  <a href="#le-pyxres-les-images" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Le pyxres : les images et les sons
+        Le pyxres : les images
       
     </span>
   </a>
@@ -9679,10 +9679,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#le-pyxres-les-images-et-les-sons" class="md-nav__link">
+  <a href="#le-pyxres-les-images" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Le pyxres : les images et les sons
+        Le pyxres : les images
       
     </span>
   </a>
@@ -10087,14 +10087,6 @@
 <h1 id="projet-space-invader">Projet space invader</h1>
 <p>L'objectif est de créer un "space invader" like (original : <a href="https://freeinvaders.org">https://freeinvaders.org</a>)</p>
 <p>Nous allons utiliser le retro game engine pyxel (<code>uv add pyxel</code>).</p>
-<div class="admonition info">
-<p class="admonition-title">Activer le son</p>
-<p>Pour que pyxel puisse jouer des sons, il faut d'abord installer ces paquets dans ton WSL :</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>update
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>pulseaudio-utils<span class="w"> </span>libasound2-plugins<span class="w"> </span>libsdl2-2.0-0
-</code></pre></div>
-<p>Sous Windows 10, cela ne fonctionnera probablement pas.</p>
-</div>
 <div class="admonition warning">
 <p class="admonition-title">Propreté</p>
 <p>La très grande majorité des exemples de jeux pyxel qu'on trouve sur internet ne sont pas propres du tout. Merci de ne pas t'en inspirer, afin de ne pas prendre de mauvaises habitudes.</p>
@@ -10147,7 +10139,6 @@
     missiles : list[Missile]
     missile_sprite : Sprite
     missile_dy : float
-    son_tir : int
     tirer()
     update()
     draw()
@@ -10176,8 +10167,8 @@
 <p>Son rôle est d'<strong>isoler la définition d'une image du pyxres</strong>. Ces cinq nombres ne veulent rien dire séparément, ils ne servent qu'ensemble, et personne d'autre n'a besoin de les connaître : un vaisseau sait quels sprites il montre, il ne sait pas comment le fichier est rangé. Le jour où tu changes de pyxres, tu ne touches qu'à des <code>Sprite</code>.</p>
 <p>La taille en fait partie parce qu'elle varie : sur ce pyxres, la plupart des images font 16 sur 16, mais les grosses créatures font 32 sur 32, et quelques-unes vont jusqu'à 64 sur 64.</p>
 <p>En pratique, les sprites se déclarent <strong>une fois pour toutes</strong> en haut de <code>space.py</code>, à côté de <code>W</code> et <code>H</code>, et le reste du programme les désigne par leur nom.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Les sprites du pyxres, relevés une fois dans l&#39;éditeur.</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">VAISSEAU_BLANC</span> <span class="o">=</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Les sprites du pyxres, relevés une fois dans l&#39;éditeur.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">VAISSEAU_BLANC</span> <span class="o">=</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="element-graphique">Element graphique</h2>
 <p>Un Elément Graphique est quelque chose qui peut apparaître à l'écran.</p>
@@ -10206,7 +10197,7 @@ C'est équivalent à dire qu'on réfléchit au mouvement dans <span class="arith
 </ul>
 <p><strong>Un élément qui ne s'anime pas est le cas particulier où la liste n'a qu'un seul sprite.</strong> <code>indice_sprite</code> vaut alors 0 pour toujours, quoi que valent <code>loop</code> et <code>duree</code>. C'est le cas du joueur, des ennemis et des missiles de ce projet.</p>
 <p><strong>Pourquoi une durée en plus de <code>loop</code>.</strong> Le jeu tourne à 30 images par seconde. Si un élément changeait de sprite à chaque image, une animation de trois sprites tournerait <strong>dix fois par seconde</strong>, ce qui ne se voit pas. <code>duree</code> dit combien d'images chaque sprite reste affiché : à 6, chaque sprite tient un cinquième de seconde.</p>
-<h2 id="le-pyxres-les-images-et-les-sons">Le pyxres : les images et les sons</h2>
+<h2 id="le-pyxres-les-images">Le pyxres : les images</h2>
 <p>Un <strong>pyxres</strong> est le fichier dans lequel pyxel range tout ce qu'un jeu affiche et fait entendre. Télécharge <a href="../../../assets/star_shooter/spritesheet.pyxres">spritesheet.pyxres</a> et sa palette <a href="../../../assets/star_shooter/spritesheet.pyxpal">spritesheet.pyxpal</a> : c'est le même que celui de l'<a href="../intro-pyxel/">introduction à pyxel</a>.</p>
 <ul>
 <li>Place les deux fichiers <strong>dans le même répertoire</strong>, et <strong>ne les renomme pas</strong> : pyxel ne lit la palette que si elle porte le nom du pyxres.</li>
@@ -10219,8 +10210,7 @@ C'est équivalent à dire qu'on réfléchit au mouvement dans <span class="arith
 <li>La plupart des images font <strong>16 sur 16</strong>. Les grosses créatures font <strong>32 sur 32</strong>, et quelques-unes vont jusqu'à 64 sur 64.</li>
 <li>Les <strong>vaisseaux</strong> occupent le début de la première ligne de la banque 0 : cinq couleurs à <code>v = 0</code>, dont les <code>u</code> vont de 16 à 80, de seize en seize. Le vaisseau blanc est donc en <code>(0, 16, 0)</code>. Prends-en un pour le joueur et un autre pour les ennemis.</li>
 <li>La couleur d'indice <strong>0</strong> est la transparence : c'est la valeur à donner à <code>colkey</code>.</li>
-<li>Quatre <strong>bruitages</strong> : 0 le laser du joueur, 1 le laser de l'ennemi, 2 une petite explosion, 3 une grosse. <code>px.play(0, 2)</code> joue la petite explosion sur le canal 0. Les deux premiers se rangent dans l'attribut <code>son_tir</code> du vaisseau, pour la même raison que son missile, et les deux autres se jouent dans <code>check_collisions</code>, là où quelque chose est touché.</li>
-<li>Deux <strong>musiques</strong> de fond, <code>px.playm(0, loop=True)</code> et <code>px.playm(1, loop=True)</code>.</li>
+<li>Elle contient aussi des <strong>bruitages</strong> et deux musiques de fond. <strong>Ce projet ne s'en sert pas</strong> : le son passe mal depuis WSL, et un jeu muet se modélise exactement de la même façon.</li>
 </ul>
 <h2 id="le-jeu">Le Jeu</h2>
 <p>Le jeu est le chef d'orchestre. Ce n'est <strong>pas</strong> un élément graphique : il n'apparaît pas à l'écran, il fait apparaître les autres. Aucune flèche à pointe creuse ne part de lui.</p>
@@ -10240,9 +10230,9 @@ C'est équivalent à dire qu'on réfléchit au mouvement dans <span class="arith
 <ul>
 <li>Un vaisseau connaît la liste de ses missiles et sait leur demander de se mettre à jour et de se dessiner. Ses <code>update</code> et <code>draw</code> redéfinissent donc ceux d'<code>EltGraphique</code> : un vaisseau se déplace et se dessine comme tout élément graphique, puis s'occupe de ses missiles.</li>
 <li>Un vaisseau sait <strong>tirer</strong> : créer un missile à sa propre position et l'ajouter à sa liste.</li>
-<li>Un vaisseau sait quel missile il tire : <code>missile_sprite</code> est l'image du tir, <code>missile_dy</code> le sens dans lequel il part, et <code>son_tir</code> le bruitage qu'il fait en tirant.</li>
+<li>Un vaisseau sait quel missile il tire : <code>missile_sprite</code> est l'image du tir, et <code>missile_dy</code> le sens dans lequel il part.</li>
 </ul>
-<p>Ces trois derniers attributs sont ce qui permet à <code>tirer</code> de n'être écrite <strong>qu'une fois</strong>, et de n'être redéfinie nulle part. Ce qui change d'un vaisseau à l'autre n'est pas ce que <code>tirer</code> <strong>fait</strong>, c'est le missile qu'il fabrique, et un missile se décrit par des valeurs. Le joueur tire vers le haut avec <code>missile_dy</code> négatif, l'ennemi vers le bas avec un <code>missile_dy</code> positif, et un ennemi plus dangereux tire plus vite sans une ligne de code de plus.</p>
+<p>Ces deux derniers attributs sont ce qui permet à <code>tirer</code> de n'être écrite <strong>qu'une fois</strong>, et de n'être redéfinie nulle part. Ce qui change d'un vaisseau à l'autre n'est pas ce que <code>tirer</code> <strong>fait</strong>, c'est le missile qu'il fabrique, et un missile se décrit par des valeurs. Le joueur tire vers le haut avec <code>missile_dy</code> négatif, l'ennemi vers le bas avec un <code>missile_dy</code> positif, et un ennemi plus dangereux tire plus vite sans une ligne de code de plus.</p>
 <h2 id="le-joueur-et-lennemi">Le Joueur et l'Ennemi</h2>
 <p>Les deux <strong>sont des</strong> vaisseaux, et ni leur sprite ni leur missile ne les distinguent : ce sont des valeurs. Ce qui les distingue est leur <code>update</code>, que tous deux redéfinissent, et pour deux raisons différentes.</p>
 <ul>
@@ -10264,20 +10254,20 @@ C'est équivalent à dire qu'on réfléchit au mouvement dans <span class="arith
 <p>Le jour où tu voudras un missile qui <strong>se comporte</strong> autrement, qui suit sa cible ou traverse plusieurs ennemis, ce sera une sous classe de <code>Missile</code>. Le schéma l'accueille sans rien changer d'autre.</p>
 <h2 id="les-collisions">Les collisions</h2>
 <p>Rajoute cette méthode dans ta classe EltGraphique. L'objectif ici, c'est que tu te plonges dans la POO, pas d'étudier la collision d'objets dans l'espace (très vaste sujet), donc je te la donne. (La collision peut faire l'objet d'un grand oral maths/info.)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">collision</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="s2">&quot;EltGraphique&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Dit si cet élément et other se chevauchent à l&#39;écran.</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="sd">    Chacun est une boîte rectangulaire : sa position, et la taille du</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="sd">    sprite qu&#39;il montre en ce moment.</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">b</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="k">return</span> <span class="ow">not</span> <span class="p">(</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">x</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="n">a</span><span class="o">.</span><span class="n">width</span><span class="p">)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="ow">or</span> <span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">width</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="ow">or</span> <span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">y</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span> <span class="o">+</span> <span class="n">a</span><span class="o">.</span><span class="n">height</span><span class="p">)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="ow">or</span> <span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">y</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">height</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span><span class="p">)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">collision</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="s2">&quot;EltGraphique&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Dit si cet élément et other se chevauchent à l&#39;écran.</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="sd">    Chacun est une boîte rectangulaire : sa position, et la taille du</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="sd">    sprite qu&#39;il montre en ce moment.</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">b</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="k">return</span> <span class="ow">not</span> <span class="p">(</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">x</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="n">a</span><span class="o">.</span><span class="n">width</span><span class="p">)</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="ow">or</span> <span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">width</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="ow">or</span> <span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">y</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span> <span class="o">+</span> <span class="n">a</span><span class="o">.</span><span class="n">height</span><span class="p">)</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="ow">or</span> <span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">y</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">height</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span><span class="p">)</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="p">)</span>
 </code></pre></div>
 <p>Remarque qu'elle demande sa taille à <strong>chacun des deux</strong> sprites, et pas une seule fois : un missile de 16 sur 16 et une créature de 32 sur 32 n'occupent pas la même boîte.</p>
 <p>Pour aller plus loin dans les collisions, tu peux t'intéresser au théorème des axes séparateurs (accessible en spé maths), ou encore à GJK, qui utilise la somme de Minkowski (difficile à ce stade, mais je te le mets quand même parce que c'est beau)</p>
@@ -10300,14 +10290,14 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 <p><strong>Objectif.</strong> La classe qui tient une image du pyxres existe, et son test passe.</p>
 <div class="admonition info">
 <p class="admonition-title">Les deux fichiers</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>space.py        le jeu
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>space_test.py   les tests, donnés au fur et à mesure
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>space.py        le jeu
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>space_test.py   les tests, donnés au fur et à mesure
 </code></pre></div>
 <p>C'est l'organisation des listes chaînées, à l'identique : le module d'un côté, ses tests <strong>à côté de lui</strong>, et le pyxres dans le même répertoire. Tu vérifies par <code>uv run pytest</code>.</p>
 <p><code>space_test.py</code> commence par une ligne d'import, à laquelle <strong>chaque mission ajoute sa classe</strong>. Les tests, eux, se collent à la fin du fichier.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># space_test.py</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">space</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sprite</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># space_test.py</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">space</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sprite</span>
 </code></pre></div>
 </div>
 <pre class="mermaid"><code>classDiagram
@@ -10324,13 +10314,13 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 <p>Déclare aussi, en haut du fichier, les constantes <code>W</code> et <code>H</code> de ta fenêtre, et le sprite du vaisseau que tu as choisi.</p>
 <details class="info">
 <summary>Test à recopier dans <code>space_test.py</code></summary>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_sprite_construction</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">width</span> <span class="o">==</span> <span class="mi">16</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">height</span> <span class="o">==</span> <span class="mi">16</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">img</span> <span class="o">==</span> <span class="mi">0</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">u</span> <span class="o">==</span> <span class="mi">32</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">v</span> <span class="o">==</span> <span class="mi">0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_sprite_construction</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">width</span> <span class="o">==</span> <span class="mi">16</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">height</span> <span class="o">==</span> <span class="mi">16</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">img</span> <span class="o">==</span> <span class="mi">0</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">u</span> <span class="o">==</span> <span class="mi">32</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">v</span> <span class="o">==</span> <span class="mi">0</span>
 </code></pre></div>
 </details>
 </div>
@@ -10362,17 +10352,17 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 <details class="info">
 <summary>Test à recopier dans <code>space_test.py</code></summary>
 <p>N'oublie pas d'ajouter <code>EltGraphique</code> à la ligne d'import.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_elt_graphique_construction</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">EltGraphique</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="p">[</span><span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="kc">False</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="mf">10.0</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">20.0</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">dx</span> <span class="o">==</span> <span class="mf">0.0</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">dy</span> <span class="o">==</span> <span class="mf">0.0</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">sprites</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">loop</span> <span class="o">==</span> <span class="kc">False</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">duree</span> <span class="o">==</span> <span class="mi">1</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">indice_sprite</span> <span class="o">==</span> <span class="mi">0</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">compteur</span> <span class="o">==</span> <span class="mi">0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_elt_graphique_construction</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">EltGraphique</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="p">[</span><span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="kc">False</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="mf">10.0</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">20.0</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">dx</span> <span class="o">==</span> <span class="mf">0.0</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">dy</span> <span class="o">==</span> <span class="mf">0.0</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">sprites</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">loop</span> <span class="o">==</span> <span class="kc">False</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">duree</span> <span class="o">==</span> <span class="mi">1</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">indice_sprite</span> <span class="o">==</span> <span class="mi">0</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">compteur</span> <span class="o">==</span> <span class="mi">0</span>
 </code></pre></div>
 </details>
 </div>
@@ -10382,13 +10372,13 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 <p>C'est par elle que tout le reste du programme obtiendra l'image du moment, et c'est pour cela qu'elle existe : personne d'autre n'a à savoir qu'il y a une liste et un indice derrière.</p>
 <details class="info">
 <summary>Test à recopier dans <code>space_test.py</code></summary>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_elt_graphique_montre_le_sprite_choisi</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">EltGraphique</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>                     <span class="p">[</span><span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="kc">False</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span><span class="o">.</span><span class="n">width</span> <span class="o">==</span> <span class="mi">16</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">e</span><span class="o">.</span><span class="n">indice_sprite</span> <span class="o">=</span> <span class="mi">1</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span><span class="o">.</span><span class="n">width</span> <span class="o">==</span> <span class="mi">32</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span><span class="o">.</span><span class="n">img</span> <span class="o">==</span> <span class="mi">2</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_elt_graphique_montre_le_sprite_choisi</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">EltGraphique</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>                     <span class="p">[</span><span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="kc">False</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span><span class="o">.</span><span class="n">width</span> <span class="o">==</span> <span class="mi">16</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="n">e</span><span class="o">.</span><span class="n">indice_sprite</span> <span class="o">=</span> <span class="mi">1</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span><span class="o">.</span><span class="n">width</span> <span class="o">==</span> <span class="mi">32</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span><span class="o">.</span><span class="n">img</span> <span class="o">==</span> <span class="mi">2</span>
 </code></pre></div>
 </details>
 </div>
@@ -10397,14 +10387,14 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 <p>Deux lignes pour l'instant : l'élément avance de son vecteur. L'animation viendra s'ajouter à l'étape suivante, dans la même méthode.</p>
 <details class="info">
 <summary>Test à recopier dans <code>space_test.py</code></summary>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_elt_graphique_se_deplace_de_son_vecteur</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">EltGraphique</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="p">[</span><span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="kc">False</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="mf">12.0</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">19.0</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="mf">14.0</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">18.0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_elt_graphique_se_deplace_de_son_vecteur</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">EltGraphique</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="p">[</span><span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="kc">False</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="mf">12.0</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">19.0</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="mf">14.0</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">18.0</span>
 </code></pre></div>
 </details>
 </div>
@@ -10470,24 +10460,24 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 <details class="info">
 <summary>Tests à recopier dans <code>space_test.py</code></summary>
 <p>Le premier suit huit images d'une animation de trois sprites qui boucle, avec chaque sprite affiché deux images.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_animation_qui_boucle</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">EltGraphique</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">],</span> <span class="kc">True</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="n">vus</span> <span class="o">=</span> <span class="p">[]</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>        <span class="n">vus</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">indice_sprite</span><span class="p">)</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>        <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>    <span class="k">assert</span> <span class="n">vus</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_animation_qui_ne_boucle_pas_reste_sur_la_derniere</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">EltGraphique</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">],</span> <span class="kc">False</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">indice_sprite</span> <span class="o">==</span> <span class="mi">1</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">indice_sprite</span> <span class="o">==</span> <span class="mi">1</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_animation_qui_boucle</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">EltGraphique</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">],</span> <span class="kc">True</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="n">vus</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>        <span class="n">vus</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">indice_sprite</span><span class="p">)</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>        <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    <span class="k">assert</span> <span class="n">vus</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_animation_qui_ne_boucle_pas_reste_sur_la_derniere</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">EltGraphique</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">],</span> <span class="kc">False</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">indice_sprite</span> <span class="o">==</span> <span class="mi">1</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>    <span class="n">e</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">indice_sprite</span> <span class="o">==</span> <span class="mi">1</span>
 </code></pre></div>
 </details>
 </div>
@@ -10495,18 +10485,18 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 <p class="admonition-title">Étape 5 : la méthode <code>draw</code></p>
 <p>Afin d'afficher un sprite de la banque d'image à l'écran, il faut utiliser la fonction <code>blt</code> du module pyxel.</p>
 <p>Une ligne : <code>px.blt</code>, avec la position de l'élément et les cinq nombres du sprite qu'il montre. Voici sa documentation, tu as déjà assez à faire pour ne pas la chercher.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>blt(x, y, img, u, v, w, h, colkey=None, rotate=0.0, scale=1.0)
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Copie la zone de taille (w, h) située en (u, v) dans la banque
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>d&#39;images img, vers la position (x, y) de l&#39;écran.
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>x, y      où dessiner, à l&#39;écran
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>img       numéro de la banque d&#39;images, de 0 à 2
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>u, v      coin haut gauche de la zone à copier, dans la banque
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>w, h      largeur et hauteur de la zone à copier
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>colkey    couleur transparente. Si on ne la donne pas, rien n&#39;est transparent
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>rotate    angle de rotation en degrés, 0 par défaut
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>scale     facteur d&#39;agrandissement, 1 par défaut
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>blt(x, y, img, u, v, w, h, colkey=None, rotate=0.0, scale=1.0)
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Copie la zone de taille (w, h) située en (u, v) dans la banque
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>d&#39;images img, vers la position (x, y) de l&#39;écran.
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>x, y      où dessiner, à l&#39;écran
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>img       numéro de la banque d&#39;images, de 0 à 2
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>u, v      coin haut gauche de la zone à copier, dans la banque
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>w, h      largeur et hauteur de la zone à copier
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>colkey    couleur transparente. Si on ne la donne pas, rien n&#39;est transparent
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>rotate    angle de rotation en degrés, 0 par défaut
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>scale     facteur d&#39;agrandissement, 1 par défaut
 </code></pre></div>
 <p>Les deux derniers ne te servent pas ici. <code>colkey</code>, si : <strong>donne-lui 0</strong>. Le fond de ce pyxres est noir, et sans <code>colkey</code> ce noir part à l'écran avec le sprite, en carré plein par-dessus ce qu'il y a derrière. Dans ce pyxres, le noir transparent porte le numéro 0.</p>
 <p>Les contours noirs des sprites, eux, ne disparaissent pas : ils sont peints dans la couleur <strong>1</strong>, qui est noire elle aussi mais qui n'est pas la couleur transparente.</p>
@@ -10530,8 +10520,8 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
   class Vaisseau {
   }</code></pre>
 <p>Elle tient en deux lignes, les voici.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Vaisseau</span><span class="p">(</span><span class="n">EltGraphique</span><span class="p">):</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Un vaisseau est un élément graphique, et n&#39;ajoute rien pour l&#39;instant.&quot;&quot;&quot;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Vaisseau</span><span class="p">(</span><span class="n">EltGraphique</span><span class="p">):</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Un vaisseau est un élément graphique, et n&#39;ajoute rien pour l&#39;instant.&quot;&quot;&quot;</span>
 </code></pre></div>
 <p>Oui, c'est tout. On n'écrit pas un constructeur pour recopier ce qu'on a déjà : <code>Vaisseau</code> hérite de tout <code>EltGraphique</code>, attributs et méthodes, et la flèche à pointe creuse le dit à ta place.</p>
 <p>Et si on ne la remplit pas tout de suite, alors qu'on sait déjà ce qu'elle portera, c'est que l'objectif de cette mission est d'avoir <strong>quelque chose à l'écran, et vite</strong>. Les missiles viendront quand le vaisseau volera.</p>
@@ -10539,11 +10529,11 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 <p>Son test ne vérifie donc aucun code que tu aurais écrit : il vérifie que l'héritage fonctionne, c'est-à-dire qu'un vaisseau se déplace sans qu'on le lui ait réappris.</p>
 <details class="info">
 <summary>Test à recopier dans <code>space_test.py</code></summary>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_vaisseau_herite_du_deplacement</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>    <span class="n">v</span> <span class="o">=</span> <span class="n">Vaisseau</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="p">[</span><span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="kc">False</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>    <span class="n">v</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>    <span class="k">assert</span> <span class="n">v</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="mf">1.0</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>    <span class="k">assert</span> <span class="n">v</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">1.0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_vaisseau_herite_du_deplacement</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="n">v</span> <span class="o">=</span> <span class="n">Vaisseau</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="p">[</span><span class="n">Sprite</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="kc">False</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    <span class="n">v</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    <span class="k">assert</span> <span class="n">v</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="mf">1.0</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    <span class="k">assert</span> <span class="n">v</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">1.0</span>
 </code></pre></div>
 </details>
 </div>
@@ -10555,8 +10545,8 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
   class Joueur {
   }</code></pre>
 <p>À toi de compléter l'appel.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dx</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dy</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">......</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dx</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dy</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">......</span><span class="p">)</span>
 </code></pre></div>
 <p>Écris les quatre réponses sur ton cahier <strong>avant</strong> la ligne de code.</p>
 <ol>
@@ -10574,19 +10564,19 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 <details class="info">
 <summary>Tests à recopier dans <code>space_test.py</code></summary>
 <p>Le premier ne vérifie pas <strong>quel</strong> sprite tu as choisi, qui est ton choix. Il vérifie que le joueur se construit sans qu'on lui donne de sprite, donc qu'il le fixe bien lui-même, qu'il n'en a qu'un, et que ses coordonnées désignent une case du damier.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_joueur_fixe_lui_meme_son_sprite</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>    <span class="n">j</span> <span class="o">=</span> <span class="n">Joueur</span><span class="p">(</span><span class="mf">50.0</span><span class="p">,</span> <span class="mf">90.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">j</span><span class="o">.</span><span class="n">sprites</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="k">assert</span> <span class="n">j</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span><span class="o">.</span><span class="n">img</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>    <span class="k">assert</span> <span class="n">j</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span><span class="o">.</span><span class="n">u</span> <span class="o">%</span> <span class="mi">16</span> <span class="o">==</span> <span class="mi">0</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>    <span class="k">assert</span> <span class="n">j</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span><span class="o">.</span><span class="n">v</span> <span class="o">%</span> <span class="mi">16</span> <span class="o">==</span> <span class="mi">0</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_joueur_herite_du_deplacement</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>    <span class="n">j</span> <span class="o">=</span> <span class="n">Joueur</span><span class="p">(</span><span class="mf">50.0</span><span class="p">,</span> <span class="mf">90.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>    <span class="n">j</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>    <span class="k">assert</span> <span class="n">j</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="mf">50.0</span>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>    <span class="k">assert</span> <span class="n">j</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">89.0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_joueur_fixe_lui_meme_son_sprite</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>    <span class="n">j</span> <span class="o">=</span> <span class="n">Joueur</span><span class="p">(</span><span class="mf">50.0</span><span class="p">,</span> <span class="mf">90.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">j</span><span class="o">.</span><span class="n">sprites</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>    <span class="k">assert</span> <span class="n">j</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span><span class="o">.</span><span class="n">img</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>    <span class="k">assert</span> <span class="n">j</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span><span class="o">.</span><span class="n">u</span> <span class="o">%</span> <span class="mi">16</span> <span class="o">==</span> <span class="mi">0</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>    <span class="k">assert</span> <span class="n">j</span><span class="o">.</span><span class="n">sprite</span><span class="p">()</span><span class="o">.</span><span class="n">v</span> <span class="o">%</span> <span class="mi">16</span> <span class="o">==</span> <span class="mi">0</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_joueur_herite_du_deplacement</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>    <span class="n">j</span> <span class="o">=</span> <span class="n">Joueur</span><span class="p">(</span><span class="mf">50.0</span><span class="p">,</span> <span class="mf">90.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>    <span class="n">j</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>    <span class="k">assert</span> <span class="n">j</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="mf">50.0</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>    <span class="k">assert</span> <span class="n">j</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">89.0</span>
 </code></pre></div>
 </details>
 </div>
@@ -10603,12 +10593,12 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 <p>Ses <code>update</code> et <code>draw</code> ne font rien d'autre que les lui demander. Le test ne fixe pas la position de départ, qui est ton choix : il donne lui-même un vecteur au joueur, puis vérifie que <code>Jeu.update</code> le <strong>fait avancer</strong>, donc que le jeu lui transmet bien l'ordre.</p>
 <details class="info">
 <summary>Test à recopier dans <code>space_test.py</code></summary>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_jeu_transmet_la_mise_a_jour_au_joueur</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    <span class="n">jeu</span> <span class="o">=</span> <span class="n">Jeu</span><span class="p">()</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="n">jeu</span><span class="o">.</span><span class="n">joueur</span><span class="o">.</span><span class="n">dy</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    <span class="n">depart</span> <span class="o">=</span> <span class="n">jeu</span><span class="o">.</span><span class="n">joueur</span><span class="o">.</span><span class="n">y</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    <span class="n">jeu</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    <span class="k">assert</span> <span class="n">jeu</span><span class="o">.</span><span class="n">joueur</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="n">depart</span> <span class="o">-</span> <span class="mf">1.0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_jeu_transmet_la_mise_a_jour_au_joueur</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>    <span class="n">jeu</span> <span class="o">=</span> <span class="n">Jeu</span><span class="p">()</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>    <span class="n">jeu</span><span class="o">.</span><span class="n">joueur</span><span class="o">.</span><span class="n">dy</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="n">depart</span> <span class="o">=</span> <span class="n">jeu</span><span class="o">.</span><span class="n">joueur</span><span class="o">.</span><span class="n">y</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>    <span class="n">jeu</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>    <span class="k">assert</span> <span class="n">jeu</span><span class="o">.</span><span class="n">joueur</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="n">depart</span> <span class="o">-</span> <span class="mf">1.0</span>
 </code></pre></div>
 </details>
 </div>
@@ -10620,11 +10610,11 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 <div class="admonition question">
 <p class="admonition-title">Étape 4 : lancer</p>
 <p>En bas de <code>space.py</code> :</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    <span class="n">px</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Space invader&quot;</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>    <span class="n">px</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">&quot;spritesheet.pyxres&quot;</span><span class="p">)</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>    <span class="n">jeu</span> <span class="o">=</span> <span class="n">Jeu</span><span class="p">()</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>    <span class="n">px</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">jeu</span><span class="o">.</span><span class="n">update</span><span class="p">,</span> <span class="n">jeu</span><span class="o">.</span><span class="n">draw</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    <span class="n">px</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Space invader&quot;</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="n">px</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">&quot;spritesheet.pyxres&quot;</span><span class="p">)</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    <span class="n">jeu</span> <span class="o">=</span> <span class="n">Jeu</span><span class="p">()</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    <span class="n">px</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">jeu</span><span class="o">.</span><span class="n">update</span><span class="p">,</span> <span class="n">jeu</span><span class="o">.</span><span class="n">draw</span><span class="p">)</span>
 </code></pre></div>
 <p>Ce bloc ne s'exécute <strong>que</strong> si tu lances <code>space.py</code> toi-même. Quand pytest importe le module pour le tester, aucune fenêtre ne s'ouvre : c'est ce qui te permet de vérifier tes classes sans lancer le jeu.</p>
 </div>
@@ -10653,7 +10643,7 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 </ul>
 </div>
 <h3 id="mission-5-le-joueur-tire">Mission 5 : le joueur tire</h3>
-<p><strong>Objectif.</strong> La barre espace fait partir un missile vers le haut, avec son bruitage.</p>
+<p><strong>Objectif.</strong> La barre espace fait partir un missile vers le haut.</p>
 <pre class="mermaid"><code>classDiagram
   EltGraphique &lt;|-- Missile
   class Missile {
@@ -10662,19 +10652,87 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
     missiles : list[Missile]
     missile_sprite : Sprite
     missile_dy : float
-    son_tir : int
     tirer()
     update()
     draw()
   }
   Vaisseau "1" --&gt; "0..*" Missile : missiles</code></pre>
+<p><code>Vaisseau</code> est vide depuis la mission 3. Elle se remplit ici, et c'est le <strong>seul endroit</strong> du projet où <code>tirer</code> s'écrit : ni <code>Joueur</code> ni <code>Ennemi</code> ne la redéfiniront.</p>
 <div class="admonition question">
-<p class="admonition-title">Ce que tu écris</p>
+<p class="admonition-title">Étape 1 : la classe <code>Missile</code>, et d'où viennent ses valeurs</p>
+<p>Elle hérite d'<code>EltGraphique</code> et <strong>n'ajoute rien</strong>, comme <code>Vaisseau</code> à la mission 3 : deux lignes, une docstring en guise de corps.</p>
+<p>Le travail est ailleurs. Réponds sur ton cahier avant d'écrire <code>tirer</code>.</p>
+<ol>
+<li>Un missile est un élément graphique. Recopie les <strong>sept paramètres</strong> de son constructeur (mission 2, étape 1).</li>
+<li><code>tirer</code> est une méthode de <code>Vaisseau</code> et ne reçoit <strong>aucun argument</strong>. Pour chacun des sept, dis <strong>d'où vient</strong> la valeur.</li>
+<li>Deux d'entre elles ne peuvent venir que du vaisseau qui tire, et ce n'est pas sa position. Lesquelles ?</li>
+</ol>
+<details class="success">
+<summary>Correction</summary>
+<ol>
+<li><code>x</code>, <code>y</code>, <code>dx</code>, <code>dy</code>, <code>sprites</code>, <code>loop</code>, <code>duree</code>.</li>
+<li><code>x</code> et <code>y</code> : la position du tireur, <code>self.x</code> et <code>self.y</code>. <code>dx</code> : <strong>zéro</strong>, les missiles de ce jeu montent ou descendent tout droit. <code>loop</code> et <code>duree</code> : un missile ne s'animant pas, sa liste n'a qu'un seul sprite, exactement comme le joueur à la mission 3.</li>
+<li>
+<p><strong><code>sprites</code> et <code>dy</code></strong> : l'image du tir, et le sens dans lequel il part. Ce sont les deux seules valeurs que <code>tirer</code> ne peut ni calculer, ni écrire en dur : les écrire en dur obligerait <code>Ennemi</code> à redéfinir la méthode entière pour tirer vers le bas avec une autre image.</p>
+<p>C'est à cela que servent les deux attributs du vaisseau : <code>tirer</code> lit <code>self.missile_sprite</code> et <code>self.missile_dy</code>, et elle est juste pour tout le monde.</p>
+</li>
+</ol>
+</details>
+</div>
+<div class="admonition question">
+<p class="admonition-title">Étape 2 : le constructeur de <code>Vaisseau</code></p>
+<p>Il reçoit les sept paramètres d'<code>EltGraphique</code>, <strong>plus les deux du tir</strong>. Il passe les sept à <code>super().__init__</code>, range les deux autres dans <code>self</code>, et crée la liste <code>missiles</code>, <strong>vide</strong> : un vaisseau naît sans missile, personne ne lui en donne à la construction.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dx</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dy</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>             <span class="n">sprites</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Sprite</span><span class="p">],</span> <span class="n">loop</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">duree</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>             <span class="n">missile_sprite</span><span class="p">:</span> <span class="n">Sprite</span><span class="p">,</span> <span class="n">missile_dy</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</code></pre></div>
+<p>Puis <code>Joueur</code> fixe son tir comme il fixait déjà son sprite : sa propre signature ne change pas, il donne simplement <strong>deux valeurs de plus</strong> à <code>super().__init__</code>. Vers le haut, donc <code>missile_dy</code> négatif. C'est le geste de la mission 3, une seconde fois.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Ton test de la mission 3 ne passe plus, et c'est normal</p>
+<p><code>Vaisseau</code> prend deux arguments de plus qu'avant, donc <code>uv run pytest</code> s'arrête net sur le test d'héritage écrit à la mission 3 :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>TypeError: Vaisseau.__init__() missing 2 required positional arguments:
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>&#39;missile_sprite&#39; and &#39;missile_dy&#39;
+</code></pre></div>
+<p>Donne-lui les deux arguments qui manquent, n'importe quel sprite et n'importe quel <code>dy</code> : ce test ne parle pas du tir, il vérifie qu'un vaisseau se déplace sans qu'on le lui ait réappris.</p>
+</div>
+<div class="admonition question">
+<p class="admonition-title">Étape 3 : <code>tirer</code>, puis <code>update</code> et <code>draw</code></p>
 <ul>
-<li>La classe <code>Missile</code>. Elle hérite d'<code>EltGraphique</code> et n'ajoute rien.</li>
-<li>Dans <code>Vaisseau</code> : la liste <code>missiles</code>, les trois attributs du tir, la méthode <code>tirer</code>, et les <code>update</code> et <code>draw</code> qui s'occupent des missiles après s'être occupés du vaisseau.</li>
-<li>Dans <code>Jeu.update</code>, à côté des flèches : la barre espace demande au joueur de tirer. C'est encore le jeu qui lit la touche, et le joueur qui sait tirer.</li>
+<li><code>tirer</code> : <strong>une ligne</strong>. Elle construit le missile de l'étape 1 et l'ajoute à <code>self.missiles</code>.</li>
+<li><code>update</code> et <code>draw</code> redéfinissent ceux d'<code>EltGraphique</code> : d'abord <code>super()</code>, qui s'occupe du vaisseau, puis une boucle qui demande la même chose à chacun de ses missiles.</li>
 </ul>
+<details class="info">
+<summary>Tests à recopier dans <code>space_test.py</code></summary>
+<p>N'oublie pas d'ajouter <code>Missile</code> à la ligne d'import.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_vaisseau_nait_sans_missile</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>    <span class="n">j</span> <span class="o">=</span> <span class="n">Joueur</span><span class="p">(</span><span class="mf">50.0</span><span class="p">,</span> <span class="mf">90.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>    <span class="k">assert</span> <span class="n">j</span><span class="o">.</span><span class="n">missiles</span> <span class="o">==</span> <span class="p">[]</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_tirer_cree_un_missile_a_la_position_du_vaisseau</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>    <span class="n">j</span> <span class="o">=</span> <span class="n">Joueur</span><span class="p">(</span><span class="mf">50.0</span><span class="p">,</span> <span class="mf">90.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>    <span class="n">j</span><span class="o">.</span><span class="n">tirer</span><span class="p">()</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">j</span><span class="o">.</span><span class="n">missiles</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>    <span class="n">m</span> <span class="o">=</span> <span class="n">j</span><span class="o">.</span><span class="n">missiles</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">Missile</span><span class="p">)</span>
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>    <span class="k">assert</span> <span class="n">m</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="mf">50.0</span>
+<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>    <span class="k">assert</span> <span class="n">m</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">90.0</span>
+<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>    <span class="k">assert</span> <span class="n">m</span><span class="o">.</span><span class="n">dy</span> <span class="o">&lt;</span> <span class="mf">0.0</span>
+<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>
+<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>
+<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_les_missiles_avancent_avec_le_vaisseau</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>    <span class="n">j</span> <span class="o">=</span> <span class="n">Joueur</span><span class="p">(</span><span class="mf">50.0</span><span class="p">,</span> <span class="mf">90.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a>    <span class="n">j</span><span class="o">.</span><span class="n">tirer</span><span class="p">()</span>
+<a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a>    <span class="n">y_depart</span> <span class="o">=</span> <span class="n">j</span><span class="o">.</span><span class="n">missiles</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">y</span>
+<a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a>    <span class="n">j</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-18-22" name="__codelineno-18-22" href="#__codelineno-18-22"></a>    <span class="k">assert</span> <span class="n">j</span><span class="o">.</span><span class="n">missiles</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="n">y_depart</span> <span class="o">+</span> <span class="n">j</span><span class="o">.</span><span class="n">missile_dy</span>
+</code></pre></div>
+</details>
+</div>
+<div class="admonition question">
+<p class="admonition-title">Étape 4 : la touche</p>
+<p>Dans <code>Jeu.update</code>, à côté des flèches : la barre espace demande au joueur de tirer. C'est encore le jeu qui lit la touche, et le joueur qui sait tirer.</p>
 </div>
 <h3 id="mission-6-ce-que-deviennent-les-missiles-quon-ne-voit-plus">Mission 6 : ce que deviennent les missiles qu'on ne voit plus</h3>
 <p><strong>Objectif.</strong> Le nombre de missiles de ton joueur <strong>redescend</strong> au lieu de monter sans fin, et tu l'as vérifié à l'écran.</p>
@@ -10767,16 +10825,17 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
 <p class="admonition-title">Ce que tu écris</p>
 <ul>
 <li>Dans <code>Ennemi</code>, l'attribut <code>cadence</code> et la méthode <code>update</code>, qui décide seule du moment de tirer.</li>
-<li>Les trois attributs du tir, donnés à l'ennemi à sa création : son missile n'est ni celui du joueur, ni dans le même sens.</li>
+<li>Les deux attributs du tir, donnés à l'ennemi à sa création : son missile n'est ni celui du joueur, ni dans le même sens.</li>
 </ul>
 </div>
 <h3 id="mission-10-les-collisions">Mission 10 : les collisions</h3>
-<p><strong>Objectif.</strong> Quand un missile du joueur touche un ennemi, tu entends l'explosion. <strong>Rien ne disparaît encore.</strong></p>
+<p><strong>Objectif.</strong> Quand un missile du joueur touche un ennemi, tu le vois à l'écran. <strong>Rien ne disparaît encore.</strong></p>
 <div class="admonition question">
 <p class="admonition-title">Ce que tu écris</p>
 <ul>
 <li>La méthode <code>collision</code> dans <code>EltGraphique</code>, recopiée depuis la section ci-dessus.</li>
-<li>Dans <code>Jeu</code>, la méthode <code>check_collisions</code>, appelée par <code>update</code>, qui teste les missiles du joueur contre chaque ennemi et joue le son.</li>
+<li>Dans <code>Jeu</code>, la méthode <code>check_collisions</code>, appelée par <code>update</code>, qui teste les missiles du joueur contre chaque ennemi.</li>
+<li>De quoi <strong>voir</strong> qu'une collision a eu lieu, puisque rien ne disparaît encore : un compteur de touches, affiché avec <code>px.text</code> comme à la mission 6. Il deviendra le score à la mission suivante.</li>
 </ul>
 </div>
 <h3 id="mission-11-lennemi-meurt-et-le-score-monte">Mission 11 : l'ennemi meurt, et le score monte</h3>
@@ -10821,8 +10880,8 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
   }
   Jeu "1" --&gt; "0..*" Missile : missiles_orphelins</code></pre>
 <p>L'ordre des deux lignes qui suivent ne se renverse pas, et c'est tout l'enjeu.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">missiles_orphelins</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">ennemi</span><span class="o">.</span><span class="n">missiles</span><span class="p">)</span>   <span class="c1"># d&#39;abord</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">ennemis</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">ennemi</span><span class="p">)</span>                       <span class="c1"># ensuite</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">missiles_orphelins</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">ennemi</span><span class="o">.</span><span class="n">missiles</span><span class="p">)</span>   <span class="c1"># d&#39;abord</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">ennemis</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">ennemi</span><span class="p">)</span>                       <span class="c1"># ensuite</span>
 </code></pre></div>
 <p><code>extend</code> ne copie <strong>aucun missile</strong> : il ajoute dans la liste du jeu les mêmes flèches que celles de l'ennemi. Les missiles ne bougent pas, ce sont les flèches qui changent, et il y a toujours autant d'objets qu'avant. À partir de là, c'est le jeu qui les met à jour, les dessine et les teste contre le joueur.</p>
 <div class="admonition danger">
@@ -10886,7 +10945,7 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 8, 2026 08:05:22 UTC">December 8, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 8, 2026 17:55:24 UTC">December 8, 2026</span>
   </span>
 
     
