@@ -4,16 +4,6 @@ L'objectif est de créer un "space invader" like (original : <https://freeinvade
 
 Nous allons utiliser le retro game engine pyxel (`uv add pyxel`).
 
-!!! info "Activer le son"
-    Pour que pyxel puisse jouer des sons, il faut d'abord installer ces paquets dans ton WSL :
-
-    ```bash
-    sudo apt update
-    sudo apt install pulseaudio-utils libasound2-plugins libsdl2-2.0-0
-    ```
-
-    Sous Windows 10, cela ne fonctionnera probablement pas.
-
 !!! warning "Propreté"
     La très grande majorité des exemples de jeux pyxel qu'on trouve sur internet ne sont pas propres du tout. Merci de ne pas t'en inspirer, afin de ne pas prendre de mauvaises habitudes.
 
@@ -67,7 +57,6 @@ classDiagram
     missiles : list[Missile]
     missile_sprite : Sprite
     missile_dy : float
-    son_tir : int
     tirer()
     update()
     draw()
@@ -141,7 +130,7 @@ Un élément graphique porte donc **la liste de ses sprites**, dans l'ordre d'af
 
 **Pourquoi une durée en plus de `loop`.** Le jeu tourne à 30 images par seconde. Si un élément changeait de sprite à chaque image, une animation de trois sprites tournerait **dix fois par seconde**, ce qui ne se voit pas. `duree` dit combien d'images chaque sprite reste affiché : à 6, chaque sprite tient un cinquième de seconde.
 
-## Le pyxres : les images et les sons
+## Le pyxres : les images
 
 Un **pyxres** est le fichier dans lequel pyxel range tout ce qu'un jeu affiche et fait entendre. Télécharge [spritesheet.pyxres](../../assets/star_shooter/spritesheet.pyxres) et sa palette [spritesheet.pyxpal](../../assets/star_shooter/spritesheet.pyxpal) : c'est le même que celui de l'[introduction à pyxel](intro-pyxel.md).
 
@@ -155,8 +144,7 @@ Ce qu'elle contient se range exactement dans le schéma ci-dessus.
 - La plupart des images font **16 sur 16**. Les grosses créatures font **32 sur 32**, et quelques-unes vont jusqu'à 64 sur 64.
 - Les **vaisseaux** occupent le début de la première ligne de la banque 0 : cinq couleurs à `v = 0`, dont les `u` vont de 16 à 80, de seize en seize. Le vaisseau blanc est donc en `(0, 16, 0)`. Prends-en un pour le joueur et un autre pour les ennemis.
 - La couleur d'indice **0** est la transparence : c'est la valeur à donner à `colkey`.
-- Quatre **bruitages** : 0 le laser du joueur, 1 le laser de l'ennemi, 2 une petite explosion, 3 une grosse. `px.play(0, 2)` joue la petite explosion sur le canal 0. Les deux premiers se rangent dans l'attribut `son_tir` du vaisseau, pour la même raison que son missile, et les deux autres se jouent dans `check_collisions`, là où quelque chose est touché.
-- Deux **musiques** de fond, `px.playm(0, loop=True)` et `px.playm(1, loop=True)`.
+- Elle contient aussi des **bruitages** et deux musiques de fond. **Ce projet ne s'en sert pas** : le son passe mal depuis WSL, et un jeu muet se modélise exactement de la même façon.
 
 ## Le Jeu
 
@@ -183,9 +171,9 @@ Un vaisseau **est un** élément graphique, et c'est la super classe du joueur c
 
 - Un vaisseau connaît la liste de ses missiles et sait leur demander de se mettre à jour et de se dessiner. Ses `update` et `draw` redéfinissent donc ceux d'`EltGraphique` : un vaisseau se déplace et se dessine comme tout élément graphique, puis s'occupe de ses missiles.
 - Un vaisseau sait **tirer** : créer un missile à sa propre position et l'ajouter à sa liste.
-- Un vaisseau sait quel missile il tire : `missile_sprite` est l'image du tir, `missile_dy` le sens dans lequel il part, et `son_tir` le bruitage qu'il fait en tirant.
+- Un vaisseau sait quel missile il tire : `missile_sprite` est l'image du tir, et `missile_dy` le sens dans lequel il part.
 
-Ces trois derniers attributs sont ce qui permet à `tirer` de n'être écrite **qu'une fois**, et de n'être redéfinie nulle part. Ce qui change d'un vaisseau à l'autre n'est pas ce que `tirer` **fait**, c'est le missile qu'il fabrique, et un missile se décrit par des valeurs. Le joueur tire vers le haut avec `missile_dy` négatif, l'ennemi vers le bas avec un `missile_dy` positif, et un ennemi plus dangereux tire plus vite sans une ligne de code de plus.
+Ces deux derniers attributs sont ce qui permet à `tirer` de n'être écrite **qu'une fois**, et de n'être redéfinie nulle part. Ce qui change d'un vaisseau à l'autre n'est pas ce que `tirer` **fait**, c'est le missile qu'il fabrique, et un missile se décrit par des valeurs. Le joueur tire vers le haut avec `missile_dy` négatif, l'ennemi vers le bas avec un `missile_dy` positif, et un ennemi plus dangereux tire plus vite sans une ligne de code de plus.
 
 ## Le Joueur et l'Ennemi
 
@@ -632,7 +620,7 @@ classDiagram
 
 ### Mission 5 : le joueur tire
 
-**Objectif.** La barre espace fait partir un missile vers le haut, avec son bruitage.
+**Objectif.** La barre espace fait partir un missile vers le haut.
 
 ```mermaid
 classDiagram
@@ -643,7 +631,6 @@ classDiagram
     missiles : list[Missile]
     missile_sprite : Sprite
     missile_dy : float
-    son_tir : int
     tirer()
     update()
     draw()
@@ -651,10 +638,79 @@ classDiagram
   Vaisseau "1" --> "0..*" Missile : missiles
 ```
 
-!!! question "Ce que tu écris"
-    - La classe `Missile`. Elle hérite d'`EltGraphique` et n'ajoute rien.
-    - Dans `Vaisseau` : la liste `missiles`, les trois attributs du tir, la méthode `tirer`, et les `update` et `draw` qui s'occupent des missiles après s'être occupés du vaisseau.
-    - Dans `Jeu.update`, à côté des flèches : la barre espace demande au joueur de tirer. C'est encore le jeu qui lit la touche, et le joueur qui sait tirer.
+`Vaisseau` est vide depuis la mission 3. Elle se remplit ici, et c'est le **seul endroit** du projet où `tirer` s'écrit : ni `Joueur` ni `Ennemi` ne la redéfiniront.
+
+!!! question "Étape 1 : la classe `Missile`, et d'où viennent ses valeurs"
+    Elle hérite d'`EltGraphique` et **n'ajoute rien**, comme `Vaisseau` à la mission 3 : deux lignes, une docstring en guise de corps.
+
+    Le travail est ailleurs. Réponds sur ton cahier avant d'écrire `tirer`.
+
+    1. Un missile est un élément graphique. Recopie les **sept paramètres** de son constructeur (mission 2, étape 1).
+    2. `tirer` est une méthode de `Vaisseau` et ne reçoit **aucun argument**. Pour chacun des sept, dis **d'où vient** la valeur.
+    3. Deux d'entre elles ne peuvent venir que du vaisseau qui tire, et ce n'est pas sa position. Lesquelles ?
+
+    ??? success "Correction"
+        1. `x`, `y`, `dx`, `dy`, `sprites`, `loop`, `duree`.
+        2. `x` et `y` : la position du tireur, `self.x` et `self.y`. `dx` : **zéro**, les missiles de ce jeu montent ou descendent tout droit. `loop` et `duree` : un missile ne s'animant pas, sa liste n'a qu'un seul sprite, exactement comme le joueur à la mission 3.
+        3. **`sprites` et `dy`** : l'image du tir, et le sens dans lequel il part. Ce sont les deux seules valeurs que `tirer` ne peut ni calculer, ni écrire en dur : les écrire en dur obligerait `Ennemi` à redéfinir la méthode entière pour tirer vers le bas avec une autre image.
+
+            C'est à cela que servent les deux attributs du vaisseau : `tirer` lit `self.missile_sprite` et `self.missile_dy`, et elle est juste pour tout le monde.
+
+!!! question "Étape 2 : le constructeur de `Vaisseau`"
+    Il reçoit les sept paramètres d'`EltGraphique`, **plus les deux du tir**. Il passe les sept à `super().__init__`, range les deux autres dans `self`, et crée la liste `missiles`, **vide** : un vaisseau naît sans missile, personne ne lui en donne à la construction.
+
+    ```python
+    def __init__(self, x: float, y: float, dx: float, dy: float,
+                 sprites: list[Sprite], loop: bool, duree: int,
+                 missile_sprite: Sprite, missile_dy: float) -> None:
+    ```
+
+    Puis `Joueur` fixe son tir comme il fixait déjà son sprite : sa propre signature ne change pas, il donne simplement **deux valeurs de plus** à `super().__init__`. Vers le haut, donc `missile_dy` négatif. C'est le geste de la mission 3, une seconde fois.
+
+!!! warning "Ton test de la mission 3 ne passe plus, et c'est normal"
+    `Vaisseau` prend deux arguments de plus qu'avant, donc `uv run pytest` s'arrête net sur le test d'héritage écrit à la mission 3 :
+
+    ```
+    TypeError: Vaisseau.__init__() missing 2 required positional arguments:
+    'missile_sprite' and 'missile_dy'
+    ```
+
+    Donne-lui les deux arguments qui manquent, n'importe quel sprite et n'importe quel `dy` : ce test ne parle pas du tir, il vérifie qu'un vaisseau se déplace sans qu'on le lui ait réappris.
+
+!!! question "Étape 3 : `tirer`, puis `update` et `draw`"
+    - `tirer` : **une ligne**. Elle construit le missile de l'étape 1 et l'ajoute à `self.missiles`.
+    - `update` et `draw` redéfinissent ceux d'`EltGraphique` : d'abord `super()`, qui s'occupe du vaisseau, puis une boucle qui demande la même chose à chacun de ses missiles.
+
+    ??? info "Tests à recopier dans `space_test.py`"
+        N'oublie pas d'ajouter `Missile` à la ligne d'import.
+
+        ```python
+        def test_vaisseau_nait_sans_missile() -> None:
+            j = Joueur(50.0, 90.0, 0.0, 0.0)
+            assert j.missiles == []
+
+
+        def test_tirer_cree_un_missile_a_la_position_du_vaisseau() -> None:
+            j = Joueur(50.0, 90.0, 0.0, 0.0)
+            j.tirer()
+            assert len(j.missiles) == 1
+            m = j.missiles[0]
+            assert isinstance(m, Missile)
+            assert m.x == 50.0
+            assert m.y == 90.0
+            assert m.dy < 0.0
+
+
+        def test_les_missiles_avancent_avec_le_vaisseau() -> None:
+            j = Joueur(50.0, 90.0, 0.0, 0.0)
+            j.tirer()
+            y_depart = j.missiles[0].y
+            j.update()
+            assert j.missiles[0].y == y_depart + j.missile_dy
+        ```
+
+!!! question "Étape 4 : la touche"
+    Dans `Jeu.update`, à côté des flèches : la barre espace demande au joueur de tirer. C'est encore le jeu qui lit la touche, et le joueur qui sait tirer.
 
 ### Mission 6 : ce que deviennent les missiles qu'on ne voit plus
 
@@ -751,15 +807,16 @@ classDiagram
 
 !!! question "Ce que tu écris"
     - Dans `Ennemi`, l'attribut `cadence` et la méthode `update`, qui décide seule du moment de tirer.
-    - Les trois attributs du tir, donnés à l'ennemi à sa création : son missile n'est ni celui du joueur, ni dans le même sens.
+    - Les deux attributs du tir, donnés à l'ennemi à sa création : son missile n'est ni celui du joueur, ni dans le même sens.
 
 ### Mission 10 : les collisions
 
-**Objectif.** Quand un missile du joueur touche un ennemi, tu entends l'explosion. **Rien ne disparaît encore.**
+**Objectif.** Quand un missile du joueur touche un ennemi, tu le vois à l'écran. **Rien ne disparaît encore.**
 
 !!! question "Ce que tu écris"
     - La méthode `collision` dans `EltGraphique`, recopiée depuis la section ci-dessus.
-    - Dans `Jeu`, la méthode `check_collisions`, appelée par `update`, qui teste les missiles du joueur contre chaque ennemi et joue le son.
+    - Dans `Jeu`, la méthode `check_collisions`, appelée par `update`, qui teste les missiles du joueur contre chaque ennemi.
+    - De quoi **voir** qu'une collision a eu lieu, puisque rien ne disparaît encore : un compteur de touches, affiché avec `px.text` comme à la mission 6. Il deviendra le score à la mission suivante.
 
 ### Mission 11 : l'ennemi meurt, et le score monte
 
