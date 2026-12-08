@@ -618,6 +618,17 @@ classDiagram
     - Dans `Joueur`, la méthode `update`. Elle appelle d'abord celle de la super classe par `super().update()`, qui fait le déplacement, puis ramène le vaisseau dans l'écran s'il allait en sortir.
     - Attention au bord droit : il n'est pas en `x` mais en `x + self.sprite().width`, et le bord bas en `y + self.sprite().height`.
 
+!!! warning "Le test de `Jeu` de la mission 3 ne passe plus, et il ne reviendra pas"
+    `Jeu.update` lit maintenant le clavier, et le clavier n'existe pas en dehors d'une fenêtre ouverte. Lancé par pytest, `px.btn` ne lève donc pas une erreur Python ordinaire, il fait **paniquer** le cœur de pyxel :
+
+    ```
+    pyo3_runtime.PanicException: Pyxel not initialized
+    ```
+
+    Retire ce test. Ce qu'il vérifiait, que le jeu transmet l'ordre au joueur, **se voit maintenant à l'écran** : si ton vaisseau bouge, l'ordre passe.
+
+    Le reste de tes tests n'est pas concerné, et ce n'est pas un hasard : **construire** un `Jeu` n'appelle aucune fonction de pyxel, parce que la mission 3 t'a fait écrire `W` et `H` en constantes au lieu de `px.width`.
+
 ### Mission 5 : le joueur tire
 
 **Objectif.** La barre espace fait partir un missile vers le haut.
@@ -799,8 +810,8 @@ classDiagram
 
     Et pourquoi cette méthode existe, au lieu de laisser l'appelant construire l'ennemi lui-même : la liste `ennemis` appartient au jeu, c'est donc au jeu de la remplir. Celui qui fabrique la vague n'a qu'à dire **où** et **comment**, et c'est tout ce que fera la mission 8, en appelant cette même méthode plusieurs fois.
 
-    ??? info "Tests à recopier dans `space_test.py`"
-        N'oublie pas d'ajouter `Ennemi` à la ligne d'import. Le premier test ne suppose rien du nombre d'ennemis que ton jeu crée au départ, qui est ton choix : il compte avant et après.
+    ??? info "Test à recopier dans `space_test.py`"
+        N'oublie pas d'ajouter `Ennemi` à la ligne d'import. Il ne suppose rien du nombre d'ennemis que ton jeu crée au départ, qui est ton choix : il compte avant et après.
 
         ```python
         def test_spawn_ennemi_cree_un_ennemi_et_le_garde() -> None:
@@ -813,15 +824,9 @@ classDiagram
             assert e.x == 40.0
             assert e.y == 0.0
             assert e.dy == 1.0
-
-
-        def test_le_jeu_met_ses_ennemis_a_jour() -> None:
-            jeu = Jeu()
-            jeu.spawn_ennemi(40.0, 0.0, 0.0, 1.0)
-            e = jeu.ennemis[-1]
-            jeu.update()
-            assert e.y == 1.0
         ```
+
+        `spawn_ennemi` se teste parce qu'elle ne fait que construire et ranger. Les **boucles** de l'étape 3, non : elles sont dans `Jeu.update`, qui lit le clavier depuis la mission 4, et le clavier n'existe pas hors d'une fenêtre ouverte. Elles se vérifient donc à l'écran, comme `draw`.
 
 !!! question "Étape 3 : le jeu s'occupe d'eux"
     - Dans `Jeu.update` et `Jeu.draw`, les boucles qui demandent à chaque ennemi de se mettre à jour et de se dessiner.
