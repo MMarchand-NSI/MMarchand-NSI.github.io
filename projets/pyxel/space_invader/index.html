@@ -10790,12 +10790,61 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
   }
   Jeu "1" --&gt; "0..*" Ennemi : ennemis</code></pre>
 <div class="admonition question">
-<p class="admonition-title">Ce que tu écris</p>
+<p class="admonition-title">Étape 1 : la classe <code>Ennemi</code></p>
+<p>Elle hérite de <code>Vaisseau</code> et, comme <code>Joueur</code>, elle <strong>fixe</strong> ce qu'un ennemi n'a pas à choisir. Son constructeur ne prend donc que la position et le vecteur.</p>
+<p>Ce qu'il fixe n'est pas seulement le sprite : <code>Vaisseau</code> réclame ses <strong>deux valeurs de tir</strong> depuis la mission 5, et un ennemi qui ne fixerait que son sprite s'arrêterait là, à la première image.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>TypeError: Vaisseau.__init__() missing 2 required positional arguments:
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>&#39;missile_sprite&#39; and &#39;missile_dy&#39;
+</code></pre></div>
+<p>Donne-les donc maintenant, <code>missile_dy</code> <strong>positif</strong> : il tire vers le bas. La mission 9 n'aura plus qu'à décider du <strong>moment</strong> où il tire.</p>
+</div>
+<div class="admonition question">
+<p class="admonition-title">Étape 2 : la liste <code>ennemis</code>, et <code>spawn_ennemi</code> qui la remplit</p>
+<p>La liste se déclare dans le constructeur de <code>Jeu</code>, <strong>vide</strong>, comme celle des missiles d'un vaisseau : un jeu commence sans ennemi, et c'est <code>spawn_ennemi</code> qui en met.</p>
+<p>Trois questions sur le cahier avant d'écrire cette méthode.</p>
+<ol>
+<li>Quels paramètres prend-elle ? Et pourquoi ni le sprite, ni le tir n'en font partie ?</li>
+<li>Que fait-elle, en deux gestes ?</li>
+<li>Quelle méthode, déjà écrite dans une autre classe, fait exactement la même chose ?</li>
+</ol>
+<details class="success">
+<summary>Correction</summary>
+<ol>
+<li><code>x</code>, <code>y</code>, <code>dx</code>, <code>dy</code>, et rien d'autre : tout le reste, <code>Ennemi</code> le fixe lui-même à l'étape 1. Ce qu'on choisit d'un ennemi au moment de le créer, c'est <strong>où il naît et comment il bouge</strong>.</li>
+<li>Elle <strong>crée</strong> un <code>Ennemi</code> avec ces quatre valeurs, et elle l'<strong>ajoute</strong> à <code>self.ennemis</code>. Deux lignes, et elle ne renvoie rien.</li>
+<li><code>Vaisseau.tirer</code>, à la ligne près : créer un objet et l'ajouter à la liste de celui qui le détient. Un vaisseau fabrique ses missiles, le jeu fabrique ses ennemis.</li>
+</ol>
+</details>
+<p>Et pourquoi cette méthode existe, au lieu de laisser l'appelant construire l'ennemi lui-même : la liste <code>ennemis</code> appartient au jeu, c'est donc au jeu de la remplir. Celui qui fabrique la vague n'a qu'à dire <strong>où</strong> et <strong>comment</strong>, et c'est tout ce que fera la mission 8, en appelant cette même méthode plusieurs fois.</p>
+<details class="info">
+<summary>Tests à recopier dans <code>space_test.py</code></summary>
+<p>N'oublie pas d'ajouter <code>Ennemi</code> à la ligne d'import. Le premier test ne suppose rien du nombre d'ennemis que ton jeu crée au départ, qui est ton choix : il compte avant et après.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_spawn_ennemi_cree_un_ennemi_et_le_garde</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>    <span class="n">jeu</span> <span class="o">=</span> <span class="n">Jeu</span><span class="p">()</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>    <span class="n">avant</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">jeu</span><span class="o">.</span><span class="n">ennemis</span><span class="p">)</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>    <span class="n">jeu</span><span class="o">.</span><span class="n">spawn_ennemi</span><span class="p">(</span><span class="mf">40.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">jeu</span><span class="o">.</span><span class="n">ennemis</span><span class="p">)</span> <span class="o">==</span> <span class="n">avant</span> <span class="o">+</span> <span class="mi">1</span>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">jeu</span><span class="o">.</span><span class="n">ennemis</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">Ennemi</span><span class="p">)</span>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="mf">40.0</span>
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">0.0</span>
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">dy</span> <span class="o">==</span> <span class="mf">1.0</span>
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>
+<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>
+<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_le_jeu_met_ses_ennemis_a_jour</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>    <span class="n">jeu</span> <span class="o">=</span> <span class="n">Jeu</span><span class="p">()</span>
+<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a>    <span class="n">jeu</span><span class="o">.</span><span class="n">spawn_ennemi</span><span class="p">(</span><span class="mf">40.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">jeu</span><span class="o">.</span><span class="n">ennemis</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a>    <span class="n">jeu</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+<a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a>    <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="mf">1.0</span>
+</code></pre></div>
+</details>
+</div>
+<div class="admonition question">
+<p class="admonition-title">Étape 3 : le jeu s'occupe d'eux</p>
 <ul>
-<li>La classe <code>Ennemi</code>, qui hérite de <code>Vaisseau</code>. Comme <code>Joueur</code>, elle fixe son sprite dans son constructeur.</li>
-<li>Dans <code>Jeu</code>, la liste <code>ennemis</code> et la méthode <code>spawn_ennemi</code>, qui crée un ennemi et l'ajoute à la liste.</li>
 <li>Dans <code>Jeu.update</code> et <code>Jeu.draw</code>, les boucles qui demandent à chaque ennemi de se mettre à jour et de se dessiner.</li>
-<li>Un appel à <code>spawn_ennemi</code> au départ de la partie.</li>
+<li>Un appel à <code>spawn_ennemi</code> au départ de la partie, c'est-à-dire dans le constructeur de <code>Jeu</code>, juste après le joueur. Un <code>x</code> dans l'écran, un <code>y</code> en haut et un <code>dy</code> positif : l'ennemi descend. C'est à la mission suivante qu'il naîtra <strong>au-dessus</strong> de l'écran.</li>
 </ul>
 </div>
 <h3 id="mission-8-une-vague">Mission 8 : une vague</h3>
@@ -10880,8 +10929,8 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
   }
   Jeu "1" --&gt; "0..*" Missile : missiles_orphelins</code></pre>
 <p>L'ordre des deux lignes qui suivent ne se renverse pas, et c'est tout l'enjeu.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">missiles_orphelins</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">ennemi</span><span class="o">.</span><span class="n">missiles</span><span class="p">)</span>   <span class="c1"># d&#39;abord</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">ennemis</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">ennemi</span><span class="p">)</span>                       <span class="c1"># ensuite</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">missiles_orphelins</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">ennemi</span><span class="o">.</span><span class="n">missiles</span><span class="p">)</span>   <span class="c1"># d&#39;abord</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">ennemis</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">ennemi</span><span class="p">)</span>                       <span class="c1"># ensuite</span>
 </code></pre></div>
 <p><code>extend</code> ne copie <strong>aucun missile</strong> : il ajoute dans la liste du jeu les mêmes flèches que celles de l'ennemi. Les missiles ne bougent pas, ce sont les flèches qui changent, et il y a toujours autant d'objets qu'avant. À partir de là, c'est le jeu qui les met à jour, les dessine et les teste contre le joueur.</p>
 <div class="admonition danger">
@@ -10945,7 +10994,7 @@ tests AABB avant SAT), mais n'est pas systématique.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 8, 2026 17:55:24 UTC">December 8, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 8, 2026 18:39:19 UTC">December 8, 2026</span>
   </span>
 
     
