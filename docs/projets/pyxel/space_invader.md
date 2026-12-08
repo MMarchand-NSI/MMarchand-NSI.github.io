@@ -180,7 +180,7 @@ Ces deux derniers attributs sont ce qui permet à `tirer` de n'être écrite **q
 Les deux **sont des** vaisseaux, et ni leur sprite ni leur missile ne les distinguent : ce sont des valeurs. Ce qui les distingue est leur `update`, que tous deux redéfinissent, et pour deux raisons différentes.
 
 - Le **joueur** ne quitte jamais l'écran. Son `update` fait ce que fait tout élément graphique, puis le ramène dans le cadre s'il allait en sortir.
-- L'**ennemi** décide **seul** du moment où il tire. C'est à cela que sert `cadence` : il tire une fois toutes les `cadence` images. Lui, au contraire, a le droit de sortir par le bas.
+- L'**ennemi** décide **seul** du moment où il tire. C'est à cela que sert `cadence` : il tire une fois toutes les `cadence` images, en moyenne. Lui, au contraire, a le droit de sortir par le bas.
 
 Aucun des deux ne lit le clavier, c'est le jeu qui s'en charge. Le jeu ne leur dit que « mettez-vous à jour », et chacun sait ce que cela veut dire pour lui.
 
@@ -860,9 +860,53 @@ classDiagram
   }
 ```
 
+!!! info "Ce que `cadence` mesure"
+    Un **nombre d'images**, pas une fréquence : l'ennemi tire une fois toutes les `cadence` images. Le jeu tourne à 30 images par seconde, donc une cadence de 60 fait un tir toutes les deux secondes.
+
+    Retiens le sens de la pente, parce qu'il surprend : **plus la cadence est grande, moins l'ennemi tire**. 15 est un ennemi nerveux, 120 un ennemi tranquille.
+
+    Comme son sprite et son tir, `cadence` se fixe dans le constructeur d'`Ennemi` : `spawn_ennemi` ne la prend pas.
+
 !!! question "Ce que tu écris"
-    - Dans `Ennemi`, l'attribut `cadence` et la méthode `update`, qui décide seule du moment de tirer.
-    - Les deux attributs du tir, donnés à l'ennemi à sa création : son missile n'est ni celui du joueur, ni dans le même sens.
+    Dans `Ennemi`, l'attribut `cadence` et la méthode `update`, qui appelle d'abord `super().update()`, puis **décide seule** de tirer.
+
+    La décision est **une chance sur `cadence`** à chaque image : tu tires un nombre au hasard entre 0 et `cadence - 1`, et l'ennemi tire si tu obtiens 0.
+
+    ```
+    rndi(a, b)
+
+    Rend un entier au hasard entre a et b, les deux bornes comprises.
+    ```
+
+    Un ennemi tire donc une fois toutes les `cadence` images **en moyenne**, et non exactement. C'est le prix de la désynchronisation, et l'encart suivant dit pourquoi il est petit.
+
+    ??? info "Tests à recopier dans `space_test.py`"
+        Ils ne supposent pas la cadence que tu as choisie : ils la forcent à 1, la seule valeur où le tirage au hasard n'a plus qu'un résultat possible, et l'ennemi tire alors à chaque image.
+
+        ```python
+        def test_ennemi_de_cadence_1_tire_a_chaque_image() -> None:
+            e = Ennemi(40.0, 0.0, 0.0, 1.0)
+            e.cadence = 1
+            e.update()
+            assert len(e.missiles) == 1
+            e.update()
+            assert len(e.missiles) == 2
+
+
+        def test_le_missile_de_l_ennemi_descend() -> None:
+            e = Ennemi(40.0, 0.0, 0.0, 1.0)
+            e.cadence = 1
+            e.update()
+            assert e.missiles[0].dy > 0.0
+        ```
+
+!!! fondamental "Pourquoi pas `px.frame_count % self.cadence == 0`"
+    Cette ligne tire **exactement** toutes les `cadence` images, et elle est plus simple. Mais `frame_count` est le même pour tout le monde, et tes ennemis ont tous la même cadence puisque c'est `Ennemi` qui la fixe : ils tireraient donc tous **à la même image**, en salves parfaitement synchrones. L'objectif de la mission dit le contraire.
+
+    Le hasard est ce qui les désynchronise, et il ne coûte **aucun attribut de plus** : rien à retenir d'une image sur l'autre, aucun compteur à faire avancer. Le schéma de l'ennemi reste celui du haut de la page.
+
+!!! tip "Le tir lui-même est déjà en place"
+    Depuis la mission 7, `Ennemi` fixe son `missile_sprite` et son `missile_dy` positif : son missile n'est ni celui du joueur, ni dans le même sens. Il ne lui manquait que le **moment**, et c'est tout ce que tu viens d'écrire.
 
 ### Mission 10 : les collisions
 
