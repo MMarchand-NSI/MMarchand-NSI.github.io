@@ -1,34 +1,34 @@
 # La jointure
 
-Jusqu'ici, chaque requête n'interrogeait qu'une seule relation. Cette page apprend à en
-interroger deux à la fois, ce que les sujets de bac demandent dans presque tous leurs
-exercices de bases de données.
+Jusqu'ici chaque requête n'interrogeait qu'**une** table. Cette page apprend à en interroger
+deux à la fois, ce que les sujets de bac demandent dans presque tous leurs exercices.
 
 {{sqlide titre="Console SQL:" init="assets/videos.sql" espace="videos"}}
+
+<div data-sql-flottant="true"></div>
 
 ## 1. Le problème
 
 « Donne le nom des chaînes et le titre de leurs vidéos de plus de 50000 vues. »
 
-Le nom est dans `chaine`, le titre est dans `video`. Aucune requête de la page précédente ne
-peut répondre, puisqu'elles ne regardent qu'une table à la fois.
+!!! question "Exercice 1"
+    Essaie d'y répondre avec ce que tu sais déjà, puis lance ta requête. Que se passe-t-il ?
 
-Rappelle-toi le schéma :
+??? warning "Correction de l'exercice 1"
+    Impossible. Le nom est dans `chaine`, le titre est dans `video`, et un `SELECT` sur une
+    seule table ne peut pas sortir les deux. Si tu as essayé
+    `SELECT nom, titre FROM video;`, tu as obtenu `no such column: nom`.
 
-<pre>
-chaine(<u>id_chaine</u>, nom, abonnes)
-video(<u>id_video</u>, titre, duree_s, vues, #id_chaine)
-</pre>
-
-Les deux relations ont un point commun, et un seul : `video.id_chaine` désigne
-`chaine.id_chaine`. C'est par là que la réponse passera.
+Les deux tables ont pourtant un point commun : la colonne `id_chaine` est dans les deux.
+Dans `chaine` elle numérote les chaînes, dans `video` elle dit **à quelle chaîne la vidéo
+appartient**. C'est par là que la réponse passera.
 
 ## 2. Les quatre étapes, et il faut les produire soi-même
 
 Une requête sur deux tables se construit en quatre temps. **Remplis le tableau avant de
 lancer quoi que ce soit** : c'est en comptant toi-même que le mécanisme s'installe.
 
-!!! question "Exercice 1"
+!!! question "Exercice 2"
     Recopie ce tableau sur ton cahier et complète les deux dernières colonnes. Rappel :
     `chaine` a 3 lignes et 3 colonnes, `video` a 4 lignes et 5 colonnes.
 
@@ -58,7 +58,7 @@ lancer quoi que ce soit** : c'est en comptant toi-même que le mécanisme s'inst
       WHERE video.vues > 50000;
     ```
 
-??? warning "Correction de l'exercice 1"
+??? warning "Correction de l'exercice 2"
     | étape | lignes | colonnes |
     |---|:-:|:-:|
     | 1 | **12** | 8 |
@@ -76,7 +76,7 @@ lancer quoi que ce soit** : c'est en comptant toi-même que le mécanisme s'inst
     | Bricologie | Réparer un robinet |
     | Cuisine du dimanche | Pâte à crêpes |
 
-**Trois choses sont à retenir de ce tableau, et elles valent pour toutes les jointures.**
+**Trois choses à retenir de ce tableau, et elles valent pour toutes les jointures.**
 
 1. **L'unité de travail est la ligne, pas la table.** Les étapes 1 et 2 manipulent des
    **paires de lignes**, l'étape 3 des **lignes**. La seule étape qui parle de colonnes est
@@ -95,15 +95,15 @@ JOIN video ON chaine.id_chaine = video.id_chaine
 WHERE video.vues > 50000;
 ```
 
-C'est **la** forme à employer, et c'est celle que les sujets de bac impriment. Les trois
-règles d'écriture :
+C'est **la** forme à employer, et c'est celle que les sujets de bac impriment. Trois règles
+d'écriture.
 
-- après `JOIN`, la seconde relation, puis `ON` et l'égalité des deux attributs qui se
+- Après `JOIN`, la seconde table, puis `ON` et l'égalité des deux colonnes qui se
   correspondent.
-- Quand un nom d'attribut existe dans les deux relations, il faut le préfixer par sa
-  relation, comme `chaine.id_chaine`.
-- L'égalité du `ON` relie **la clé étrangère à la clé primaire qu'elle désigne**, jamais deux
-  attributs choisis au hasard.
+- Quand un nom de colonne existe dans les deux tables, il faut le préfixer par sa table,
+  comme `chaine.id_chaine`.
+- L'égalité du `ON` relie **la colonne partagée**, celle qui est dans les deux tables, jamais
+  deux colonnes choisies au hasard.
 
 !!! warning "La forme avec une virgule"
     `FROM chaine, video WHERE chaine.id_chaine = video.id_chaine` donne le même résultat.
@@ -113,18 +113,18 @@ règles d'écriture :
 
 ## 4. La méthode, en trois temps
 
-Face à une question qui mélange deux tables :
+Face à une question qui mélange deux tables.
 
-1. **Repère les relations concernées.** « Le nom de la chaîne » et « le titre de la vidéo »
+1. **Repère les tables concernées.** « Le nom de la chaîne » et « le titre de la vidéo »
    donnent `chaine` et `video`.
-2. **Trouve le chemin entre elles dans le schéma**, c'est-à-dire la clé étrangère qui relie
-   les deux. Ici `video.id_chaine` vers `chaine.id_chaine`. C'est ce qui s'écrit après `ON`.
+2. **Trouve la colonne partagée**, celle qui est dans les deux. C'est ce qui s'écrit après
+   `ON`.
 3. **Écris les clauses dans l'ordre où elles agissent** : `FROM`, `JOIN ... ON`, `WHERE`,
    puis `SELECT` en dernier, même si tu l'écris en premier sur ta feuille.
 
 ## 5. Une requête acceptée n'est pas une requête juste
 
-!!! question "Exercice 2"
+!!! question "Exercice 3"
     Écris ta réponse sur ton cahier.
 
     **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
@@ -133,24 +133,24 @@ Face à une question qui mélange deux tables :
     SELECT chaine.nom, video.titre FROM chaine JOIN video;
     ```
 
-    1. Cette requête est-elle refusée par le SGBD ?
+    1. Cette requête est-elle refusée ?
     2. Combien de lignes rend-elle ?
     3. Le résultat a-t-il l'air faux quand on le regarde ?
 
-??? warning "Correction de l'exercice 2"
+??? warning "Correction de l'exercice 3"
     1. **Non.** Elle est acceptée sans le moindre message.
     2. **12 lignes**, c'est-à-dire toutes les paires de l'étape 1.
     3. **Non, et c'est tout le problème.** Chaque ligne a l'air correcte : un nom de chaîne,
        un titre de vidéo. Rien ne signale que `Nuit du code` est présentée comme l'autrice de
        `Pâte à crêpes`.
 
-    Une jointure oubliée ne provoque **aucune erreur**. Elle rend un tableau plausible et
+    Une jointure sans `ON` ne provoque **aucune erreur**. Elle rend un tableau plausible et
     faux, et aucun message ne te préviendra. Le seul moyen de la repérer est de **compter les
     lignes attendues avant de lancer la requête**.
 
 ## 6. Écrire des jointures
 
-!!! question "Exercice 3"
+!!! question "Exercice 4"
     Écris chaque requête, puis vérifie dans la console. Donne aussi, avant de lancer, le
     nombre de lignes que tu attends.
 
@@ -162,9 +162,9 @@ Face à une question qui mélange deux tables :
 
 ??? tip "Indice pour les questions 3 et 5"
     Ces deux-là ne joignent pas `chaine` et `video`, mais `video` et `commentaire`. Cherche
-    la clé étrangère qui relie ces deux relations.
+    la colonne qui est dans ces deux tables.
 
-??? warning "Correction de l'exercice 3"
+??? warning "Correction de l'exercice 4"
     ```sql
     SELECT video.titre FROM chaine
       JOIN video ON chaine.id_chaine = video.id_chaine
@@ -196,12 +196,12 @@ Face à une question qui mélange deux tables :
 Voici trois requêtes censées répondre à la question : **« Donne le titre des vidéos de la
 chaîne Bricologie. »**
 
-!!! question "Exercice 4"
+!!! question "Exercice 5"
     Pour chacune, dis dans laquelle des trois situations elle se trouve, et justifie en une
     phrase.
 
     - elle répond à la question,
-    - elle est refusée par le SGBD,
+    - elle est refusée,
     - elle est acceptée, mais elle ne répond pas à la question posée.
 
     **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
@@ -219,23 +219,23 @@ chaîne Bricologie. »**
     SELECT video.titre FROM chaine, video WHERE chaine.nom = 'Bricologie';
     ```
 
-??? warning "Correction de l'exercice 4"
-    - **A : refusée.** `no such column: chaine.nom`. La relation `chaine` n'est pas dans le
-      `FROM`, donc ses attributs n'existent pas pour cette requête. Celle-là se repère **à la
+??? warning "Correction de l'exercice 5"
+    - **A : refusée.** `no such column: chaine.nom`. La table `chaine` n'est pas dans le
+      `FROM`, donc ses colonnes n'existent pas pour cette requête. Celle-là se repère **à la
       lecture seule**, sans la lancer.
     - **B : elle répond.** 2 lignes, `Réparer un robinet` et `Poser une étagère`.
     - **C : acceptée, et fausse.** 4 lignes : les 4 titres de la base, parce que la condition
-      filtre les chaînes mais que rien ne relie les deux relations. Le résultat a l'air d'une
+      filtre les chaînes mais que rien ne relie les deux tables. Le résultat a l'air d'une
       réponse, il contient deux titres de trop.
 
     C est le cas qu'aucun message ne signale : requête acceptée, tableau plausible, mauvaise
     question. Le seul moyen de le repérer est d'avoir compté les lignes attendues avant de
-    lancer la requête.
+    lancer.
 
-## 8. Pour aller plus loin : trois relations
+## 8. Pour aller plus loin : trois tables
 
 Une jointure se chaîne. Pour remonter de `commentaire` jusqu'à `chaine`, il faut passer par
-`video`, parce qu'il n'y a pas de clé étrangère directe entre les deux.
+`video`, parce qu'aucune colonne n'est partagée directement entre les deux.
 
 ```sql
 SELECT chaine.nom, video.titre, commentaire.texte
@@ -252,5 +252,9 @@ Elle rend 3 lignes, une par commentaire.
 
 !!! info "Ce qui n'est pas au programme"
     `GROUP BY`, `HAVING` et les requêtes imbriquées, c'est-à-dire les requêtes qui en
-    contiennent une autre. Tu peux en croiser dans les anciennes pages du chapitre : elles
-    ne sont pas exigibles.
+    contiennent une autre. Tu peux en croiser dans les anciennes pages du chapitre : elles ne
+    sont pas exigibles.
+
+!!! info "La suite"
+    Tu sais lire la base. La page suivante t'apprend à la
+    [remplir et à la modifier](alimentation.md).
