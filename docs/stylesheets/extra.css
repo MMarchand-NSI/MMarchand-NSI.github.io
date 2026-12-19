@@ -122,8 +122,15 @@
 
 code, pre, .highlight code {
   font-family: 'JetBrains Mono', monospace !important;
-  font-variant-ligatures: common-ligatures;
-  font-feature-settings: 'liga' 1, 'calt' 1;
+  /* Ligatures DESACTIVEES le 20/12/2026, mesure au navigateur. JetBrains Mono
+     est une police a ligatures de programmation : avec 'liga' et 'calt'
+     actives, `<>` s'affichait en losange, `!=` en signe different, `<=` et
+     `>=` en symboles mathematiques, `->` en fleche. Sur un site de cours
+     c'est ce qu'il ne faut pas : l'eleve doit pouvoir TAPER ce qu'il lit, et
+     un losange ne se tape pas. Les deux proprietes sont necessaires, la
+     seconde seule ne suffit pas. */
+  font-variant-ligatures: none;
+  font-feature-settings: normal;
   font-size: 0.95em;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -156,8 +163,15 @@ code, pre, .highlight code {
 
 p code, li code, td code {
   font-family: 'JetBrains Mono', monospace !important;
-  font-variant-ligatures: common-ligatures;
-  font-feature-settings: 'liga' 1, 'calt' 1;
+  /* Ligatures DESACTIVEES le 20/12/2026, mesure au navigateur. JetBrains Mono
+     est une police a ligatures de programmation : avec 'liga' et 'calt'
+     actives, `<>` s'affichait en losange, `!=` en signe different, `<=` et
+     `>=` en symboles mathematiques, `->` en fleche. Sur un site de cours
+     c'est ce qu'il ne faut pas : l'eleve doit pouvoir TAPER ce qu'il lit, et
+     un losange ne se tape pas. Les deux proprietes sont necessaires, la
+     seconde seule ne suffit pas. */
+  font-variant-ligatures: none;
+  font-feature-settings: normal;
 }
 
 /* =========================
