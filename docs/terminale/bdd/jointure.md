@@ -1,251 +1,256 @@
-# Jointures
+# La jointure
 
-Lorsqu'on veut récupérer des données provenant de plusieurs tables, on utilise des jointures.
+Jusqu'ici, chaque requête n'interrogeait qu'une seule relation. Cette page apprend à en
+interroger deux à la fois, ce que les sujets de bac demandent dans presque tous leurs
+exercices de bases de données.
 
-## Sur un exemple théorique
+{{sqlide titre="Console SQL:" init="assets/videos.sql" espace="videos"}}
 
-Voici le script utilisé pour le premier exemple.
-Les données sont volontairement bidons car nous nous intéressons tout d'abord à la notion de produit cartésien
+## 1. Le problème
+
+« Donne le nom des chaînes et le titre de leurs vidéos de plus de 50000 vues. »
+
+Le nom est dans `chaine`, le titre est dans `video`. Aucune requête de la page précédente ne
+peut répondre, puisqu'elles ne regardent qu'une table à la fois.
+
+Rappelle-toi le schéma :
+
+<pre>
+chaine(<u>id_chaine</u>, nom, abonnes)
+video(<u>id_video</u>, titre, duree_s, vues, #id_chaine)
+</pre>
+
+Les deux relations ont un point commun, et un seul : `video.id_chaine` désigne
+`chaine.id_chaine`. C'est par là que la réponse passera.
+
+## 2. Les quatre étapes, et il faut les produire soi-même
+
+Une requête sur deux tables se construit en quatre temps. **Remplis le tableau avant de
+lancer quoi que ce soit** : c'est en comptant toi-même que le mécanisme s'installe.
+
+!!! question "Exercice 1"
+    Recopie ce tableau sur ton cahier et complète les deux dernières colonnes. Rappel :
+    `chaine` a 3 lignes et 3 colonnes, `video` a 4 lignes et 5 colonnes.
+
+    | étape | ce qu'on écrit | ce que cela fait | lignes | colonnes |
+    |---|---|---|:-:|:-:|
+    | 1 | `FROM chaine, video` | toutes les **paires** possibles, une ligne de `chaine` avec une ligne de `video` | ? | ? |
+    | 2 | `JOIN video ON chaine.id_chaine = video.id_chaine` | garde les paires **qui se correspondent** | ? | ? |
+    | 3 | `WHERE video.vues > 50000` | garde les **lignes** qui remplissent la condition | ? | ? |
+    | 4 | `SELECT chaine.nom, video.titre` | garde les **colonnes** demandées | ? | ? |
+
+    Vérifie ensuite avec les quatre requêtes suivantes, lancées dans l'ordre.
+
+    **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
+
+    ```sql
+    SELECT * FROM chaine, video;
+
+    SELECT * FROM chaine
+      JOIN video ON chaine.id_chaine = video.id_chaine;
+
+    SELECT * FROM chaine
+      JOIN video ON chaine.id_chaine = video.id_chaine
+      WHERE video.vues > 50000;
+
+    SELECT chaine.nom, video.titre FROM chaine
+      JOIN video ON chaine.id_chaine = video.id_chaine
+      WHERE video.vues > 50000;
+    ```
+
+??? warning "Correction de l'exercice 1"
+    | étape | lignes | colonnes |
+    |---|:-:|:-:|
+    | 1 | **12** | 8 |
+    | 2 | **4** | 8 |
+    | 3 | **2** | 8 |
+    | 4 | 2 | **2** |
+
+    12, c'est 3 fois 4 : chaque chaîne est accolée à chaque vidéo, y compris à celles qui ne
+    sont pas les siennes. 8 colonnes, c'est 3 plus 5.
+
+    Résultat final :
+
+    | nom | titre |
+    |---|---|
+    | Bricologie | Réparer un robinet |
+    | Cuisine du dimanche | Pâte à crêpes |
+
+**Trois choses sont à retenir de ce tableau, et elles valent pour toutes les jointures.**
+
+1. **L'unité de travail est la ligne, pas la table.** Les étapes 1 et 2 manipulent des
+   **paires de lignes**, l'étape 3 des **lignes**. La seule étape qui parle de colonnes est
+   la dernière. Une jointure n'est pas un collage de deux tableaux côte à côte.
+2. **Le `JOIN` filtre, il n'assemble pas.** Il part des 12 paires et en jette 8. C'est une
+   sélection, pas une fusion.
+3. **`ON` et `WHERE` ne travaillent pas au même moment.** `ON` dit quelles paires se
+   correspondent, `WHERE` dit quelles lignes on garde ensuite.
+
+## 3. L'écriture à retenir
 
 ```sql
-
-CREATE TABLE t1 (
-    idt1 INT PRIMARY KEY,
-    a VARCHAR(50),
-    b VARCHAR(50)
-);
-
-CREATE TABLE t2 (
-    idt2 INT PRIMARY KEY,
-    idt1 INT,
-    c INT,
-    FOREIGN KEY (idt1) REFERENCES t1(idt1)
-);
-
--- Insertion de données dans t1
-INSERT INTO t1 (idt1, a, b) VALUES
-(1, 'Alpha', 'Beta'),
-(2, 'Gamma', 'Delta'),
-(3, 'Epsilon', 'Zeta'),
-(4, 'Eta', 'Theta');
-
--- Insertion de données dans t2
-INSERT INTO t2 (idt2, idt1, c) VALUES
-(10, 3, 100),
-(11, 4, 200),
-(12, 4, 700)
-;
-
+SELECT chaine.nom, video.titre
+FROM chaine
+JOIN video ON chaine.id_chaine = video.id_chaine
+WHERE video.vues > 50000;
 ```
 
-!!! question "Visualiser un produit cartésien"
-    Ci-dessous, exécutez les requêtes suivante:
-    ```sql
-    select *
-    from t1;
+C'est **la** forme à employer, et c'est celle que les sujets de bac impriment. Les trois
+règles d'écriture :
 
-    select *
-    from t2;
+- après `JOIN`, la seconde relation, puis `ON` et l'égalité des deux attributs qui se
+  correspondent.
+- Quand un nom d'attribut existe dans les deux relations, il faut le préfixer par sa
+  relation, comme `chaine.id_chaine`.
+- L'égalité du `ON` relie **la clé étrangère à la clé primaire qu'elle désigne**, jamais deux
+  attributs choisis au hasard.
 
-    -- Cette requête effectue le produit cartésien de t1 et t2
-    select *
-    from t1, t2;
-    ;
-    ```
+!!! warning "La forme avec une virgule"
+    `FROM chaine, video WHERE chaine.id_chaine = video.id_chaine` donne le même résultat.
+    Elle sert ici à **montrer les 12 paires** de l'étape 1, et c'est tout. Dans les 72
+    requêtes imprimées par les sujets de bac depuis 2024, elle n'apparaît **jamais**. Écris
+    `JOIN ... ON`.
 
-{{sqlide titre="Exécuter des requêtes:" init="assets/jointures.sql" espace="jointure"}}
+## 4. La méthode, en trois temps
 
-!!! example "Explications"
-    Le **produit cartésien** de deux ensembles $A$ et $B$ est l'ensemble des couples $(a, b)$ ou $a$ est un élément de $A$ et $b$ est un élément de $B$.
+Face à une question qui mélange deux tables :
 
-    Ici, on voit que pour chaque tuple de t1, on y a associé tous les tuples de t2. Ce qui est équivalent à dire que pour chaque tuple de t2, on y a assoié tous les tuples de t1.
+1. **Repère les relations concernées.** « Le nom de la chaîne » et « le titre de la vidéo »
+   donnent `chaine` et `video`.
+2. **Trouve le chemin entre elles dans le schéma**, c'est-à-dire la clé étrangère qui relie
+   les deux. Ici `video.id_chaine` vers `chaine.id_chaine`. C'est ce qui s'écrit après `ON`.
+3. **Écris les clauses dans l'ordre où elles agissent** : `FROM`, `JOIN ... ON`, `WHERE`,
+   puis `SELECT` en dernier, même si tu l'écris en premier sur ta feuille.
 
-!!! question "Produit Cartésien"
-    Soient les 2 ensembles $A=\{x, y, z\}$ et $B=\{\alpha, \beta\}$. 
-    
-    - Ecrire l'ensemble produit cartésien de $A$ et de $B$, noté $A \times B$.
-    - Ecrire $A \times A$, noté aussi $A^2$.
-    - Ecrire $B \times B \times B$, noté aussi $B^3$.
+## 5. Une requête acceptée n'est pas une requête juste
 
+!!! question "Exercice 2"
+    Écris ta réponse sur ton cahier.
 
-!!! abstract "Jointure"
-    Une jointure est un sous ensemble de produit cartésien.
-
-    Une jointure permet de lier deux ensembles de données.
-
-    Ici, la clé étrangère idt1 de t2 nous indique que nous référons dans t2 à un enregistrement de t1. Parmi toutes les associations possibles du produit cartésien, les seules qui nous intéressent sont donc celles où le idt1 de t2 sera égal au idt1 de t1. Les autres tuples du produit ne nous intéressent pas, elles ne correspondent à rien qui n'ait du sens de la manière dont nous avons défini les données.
-
-    Exécutez cette requête:
+    **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
 
     ```sql
-    select *
-    from t1, t2
-    where t1.idt1 = t2.idt1
+    SELECT chaine.nom, video.titre FROM chaine JOIN video;
     ```
 
-    Ainsi, on vient de demander les informations de t2 augmentées des informations de t1 relativement à la clé idt1.
+    1. Cette requête est-elle refusée par le SGBD ?
+    2. Combien de lignes rend-elle ?
+    3. Le résultat a-t-il l'air faux quand on le regarde ?
 
-## Sur un exemple pratique
+??? warning "Correction de l'exercice 2"
+    1. **Non.** Elle est acceptée sans le moindre message.
+    2. **12 lignes**, c'est-à-dire toutes les paires de l'étape 1.
+    3. **Non, et c'est tout le problème.** Chaque ligne a l'air correcte : un nom de chaîne,
+       un titre de vidéo. Rien ne signale que `Nuit du code` est présentée comme l'autrice de
+       `Pâte à crêpes`.
+
+    Une jointure oubliée ne provoque **aucune erreur**. Elle rend un tableau plausible et
+    faux, et aucun message ne te préviendra. Le seul moyen de la repérer est de **compter les
+    lignes attendues avant de lancer la requête**.
+
+## 6. Écrire des jointures
+
+!!! question "Exercice 3"
+    Écris chaque requête, puis vérifie dans la console. Donne aussi, avant de lancer, le
+    nombre de lignes que tu attends.
+
+    1. Les titres des vidéos de la chaîne `Bricologie`.
+    2. Le nom de la chaîne qui a publié `Pâte à crêpes`.
+    3. Le texte des commentaires reçus par la vidéo `Réparer un robinet`.
+    4. Le nom des chaînes qui ont au moins une vidéo de plus de 50000 vues.
+    5. Les titres des vidéos qui ont reçu au moins un commentaire, sans doublon.
+
+??? tip "Indice pour les questions 3 et 5"
+    Ces deux-là ne joignent pas `chaine` et `video`, mais `video` et `commentaire`. Cherche
+    la clé étrangère qui relie ces deux relations.
+
+??? warning "Correction de l'exercice 3"
+    ```sql
+    SELECT video.titre FROM chaine
+      JOIN video ON chaine.id_chaine = video.id_chaine
+      WHERE chaine.nom = 'Bricologie';
+
+    SELECT chaine.nom FROM chaine
+      JOIN video ON chaine.id_chaine = video.id_chaine
+      WHERE video.titre = 'Pâte à crêpes';
+
+    SELECT commentaire.texte FROM video
+      JOIN commentaire ON video.id_video = commentaire.id_video
+      WHERE video.titre = 'Réparer un robinet';
+
+    SELECT chaine.nom FROM chaine
+      JOIN video ON chaine.id_chaine = video.id_chaine
+      WHERE video.vues > 50000;
+
+    SELECT DISTINCT video.titre FROM video
+      JOIN commentaire ON video.id_video = commentaire.id_video;
+    ```
+
+    Elles rendent 2, 1, 2, 2 et 2 lignes.
+
+    La 5 est la seule qui a besoin de `DISTINCT` : sans lui elle rend **3** lignes, parce que
+    `Réparer un robinet` porte deux commentaires et ressort donc deux fois.
+
+## 7. Trois requêtes à juger
+
+Voici trois requêtes censées répondre à la question : **« Donne le titre des vidéos de la
+chaîne Bricologie. »**
+
+!!! question "Exercice 4"
+    Pour chacune, dis dans laquelle des trois situations elle se trouve, et justifie en une
+    phrase.
+
+    - elle répond à la question,
+    - elle est refusée par le SGBD,
+    - elle est acceptée, mais elle ne répond pas à la question posée.
+
+    **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
+
+    ```sql
+    -- Requête A
+    SELECT video.titre FROM video WHERE chaine.nom = 'Bricologie';
+
+    -- Requête B
+    SELECT video.titre FROM chaine
+      JOIN video ON chaine.id_chaine = video.id_chaine
+      WHERE chaine.nom = 'Bricologie';
+
+    -- Requête C
+    SELECT video.titre FROM chaine, video WHERE chaine.nom = 'Bricologie';
+    ```
+
+??? warning "Correction de l'exercice 4"
+    - **A : refusée.** `no such column: chaine.nom`. La relation `chaine` n'est pas dans le
+      `FROM`, donc ses attributs n'existent pas pour cette requête. Celle-là se repère **à la
+      lecture seule**, sans la lancer.
+    - **B : elle répond.** 2 lignes, `Réparer un robinet` et `Poser une étagère`.
+    - **C : acceptée, et fausse.** 4 lignes : les 4 titres de la base, parce que la condition
+      filtre les chaînes mais que rien ne relie les deux relations. Le résultat a l'air d'une
+      réponse, il contient deux titres de trop.
+
+    C est le cas qu'aucun message ne signale : requête acceptée, tableau plausible, mauvaise
+    question. Le seul moyen de le repérer est d'avoir compté les lignes attendues avant de
+    lancer la requête.
+
+## 8. Pour aller plus loin : trois relations
+
+Une jointure se chaîne. Pour remonter de `commentaire` jusqu'à `chaine`, il faut passer par
+`video`, parce qu'il n'y a pas de clé étrangère directe entre les deux.
 
 ```sql
--- Création des tables
-CREATE TABLE Artistes (
-    ArtisteId INT PRIMARY KEY,
-    Nom VARCHAR(50)
-);
-
-CREATE TABLE Albums (
-    AlbumId INT PRIMARY KEY,
-    ArtisteId INT,
-    Titre VARCHAR(100),
-    FOREIGN KEY (ArtisteId) REFERENCES Artistes(ArtisteId)
-);
-
--- Insertion de données dans Artistes
-INSERT INTO Artistes (ArtisteId, Nom) VALUES
-(1, 'Mozart'),
-(2, 'Beethoven'),
-(3, 'Chopin');
-
--- Insertion de données dans Albums
-INSERT INTO Albums (AlbumId, ArtisteId, Titre) VALUES
-(1, 1, 'Requiem'),
-(2, 1, 'Symphonie No. 40'),
-(3, 2, 'Sonate Waldstein'),
-(4, 3, 'Nocturnes');
+SELECT chaine.nom, video.titre, commentaire.texte
+FROM chaine
+JOIN video ON chaine.id_chaine = video.id_chaine
+JOIN commentaire ON video.id_video = commentaire.id_video;
 ```
 
-!!! question
-    De la même manière, ci-dessous, exécutez ceci:
+Elle rend 3 lignes, une par commentaire.
 
-    ```sql
-    select * from artistes;
+!!! info "Ce qui est attendu au bac"
+    Une jointure entre **deux** tables, sur un schéma qui t'est donné. La requête ci-dessus
+    est là pour que tu voies que `JOIN` se chaîne, et tu n'auras pas à en écrire de ce type.
 
-    select * from albums;
-
-    select *
-    from artistes, albums;
-    ```
-
-    {{sqlide titre="Exécuter des requêtes:" init="assets/musique.sql" espace="musique"}}
-
-    Ce qui nous intéresse ici, c'est de compléter les tuples de la relation album avec le nom du compositeur. En effectuant le produit cartésien, on voit bien que Mozart n'a rien à faire avec la sonate Waldstein, ni avec les nocturnes. Les seules associations qui nous intéressent sont ceux qui ont le même ArtisteId.
-
-    aussi, on exécutera:
-    
-    ```sql
-    select *
-    from artistes, albums
-    where Artistes.ArtisteId = Albums.ArtisteId
-    ```
-
-    Ce qui nous intéresse à l'origine, c'est de compléter les titres d'album avec les noms d'artistes. On affine dans le select.
-
-
-    ```sql
-    select artistes.nom, albums.titre
-    from artistes, albums
-    where Artistes.ArtisteId = Albums.ArtisteId
-    ```
-
-
-!!! tip "Alias"
-
-    Souvent, afin d'éviter d'alourdir les requêtes, on utilise des alias pour les tables. On pourra ainsi écrire:
-
-    ```sql
-    select a.nom, b.titre
-    from artistes a, albums b
-    where a.ArtisteId = b.ArtisteId
-    ```
-
-    On peut aussi renommer les colonnes du résultat ainsi:
-    ```sql
-    select a.nom as NomArtiste, b.titre as TitreAlbum
-    from artistes a, albums b
-    where a.ArtisteId = b.ArtisteId
-    ```
-
-    C'est très souvent utilisé car hors du contexte de laur table, le sens du nom des champs peut se perdre.
-
-
-## Ce qui est attendu de vous
-
-La deuxième étape, c'est d'utiliser une syntaxe spécifique aux jointures. Les utiliser permet d'aider l'optimisateur de requêtes du SGBD, et aussi de bien séparer les conditions de filtrage des conditions de jointure, ce qui n'est pas du luxe sur les grosses requêtes. De plus il existe plusieurs types de jointures et cette syntaxe permet de bien conserver le sens de ce qu'on manipule. Le résultat est STRICTEMENT le même. 
-
-!!! danger "Cette syntaxe est attendue au bac"
-    ```sql
-    select a.nom, b.titre
-    from artistes a
-    JOIN albums b ON a.ArtisteId = b.ArtisteId
-    ```
-
-Sémantiquement, ça sépare bien la jointure du reste.
-
-
-!!! example "METHODE DE BASE"
-    Etant donné que vous n'avez qu'un seul type de jointure à gérer cette année, cette technique marchera à tous les coups.
-    C'est visuel, et c'est simple. Aucune excuse pour rater une jointure.
-
-    Sur le Modèle physique de données, il faut dessiner tout le chemin entre les tables qui vous intéressent, et ajouter une ligne join par association entre table.
-
-    Ensuite, on rajoute éventuellement une clause where pour filtrer certaines données selon la question.
-
-    Puis on sélectionne seulement les champs qu'on veut récupérer, en utilisant des alias si des noms sont redondants, ou pour garantir unne bonne compréhension du résultat de la requête.
-
-    Le MPD est votre meilleur ami. Il faut toujours l'avoir sous la main. S'il ne vous est pas donné, dessinez le au brouillon.
-
-!!! question "Jointures sur chinook"
-    - Affichez le titre de chaque album ainsi que le nom de l'artiste qui l'a créé.
-    - Affichez le nom de chaque piste et le titre de l'album auquel elle appartient.
-    - Affichez le numéro de facture, la date, et le nom complet du client pour chaque facture.
-    - Affichez les employés et le nom complet de leurs managers respectifs
-    - Affichez le nom de chaque piste et son genre musical
-    - Affichez le nom des artistes ayant au moins une piste présente dans une playlist.
-
-    - Affichez le nom des pistes et le nom de l'album pour les pistes appartenant au genre "Rock".
-    - Affichez le numéro et la date des factures, ainsi que le prénom et le nom des clients résidant au "Canada".
-    - Affichez le nom des pistes, leur genre musical et leur durée (en millisecondes) pour les pistes dont la durée dépasse 300_000 millisecondes
-
-{{sqlide titre="Exécuter des requêtes sur chinook:" base="assets/chinook.db" espace="chinook"}}
-
-
-!!! question "Grosses requêtes"
-
-    - Quel est le prix total des pistes du genre "Rock" achetées par les clients résidant au Canada ?
-
-    - Quel est le titre de l'album le plus cher ?
-
-    - Quel est le nom de l'artiste ayant le moins de pistes ?
-
-
----
-
-## Lien avec python
-
-```python
-artistes = [
-    {"ArtisteId": 1, "Nom": "Mozart"},
-    {"ArtisteId": 2, "Nom": "Beethoven"},
-    {"ArtisteId": 3, "Nom": "Chopin"}
-]
-
-albums = [
-    {"AlbumId": 1, "ArtisteId": 1, "Titre": "Requiem"},
-    {"AlbumId": 2, "ArtisteId": 1, "Titre": "Symphonie No. 40"},
-    {"AlbumId": 3, "ArtisteId": 2, "Titre": "Sonate Waldstein"},
-    {"AlbumId": 4, "ArtisteId": 3, "Titre": "Nocturnes"}
-]
-```
-
-Voici comment nous aurions pu obtenir le resultat de la jointure exemple:
-
-```python
-jointure = [ {"Nom": a["Nom"], "Titre": b["Titre"]} 
-             for a in artistes 
-             for b in albums 
-             if a["ArtisteId"] == b["ArtisteId"] 
-            ]
-```
-
-La double boucle réalise le produit cartésien (chaque a sera associé à chaque b), la condition termine de réaliser la jointure en limitant les associations aux cas qui nous intéressent.
+!!! info "Ce qui n'est pas au programme"
+    `GROUP BY`, `HAVING` et les requêtes imbriquées, c'est-à-dire les requêtes qui en
+    contiennent une autre. Tu peux en croiser dans les anciennes pages du chapitre : elles
+    ne sont pas exigibles.
