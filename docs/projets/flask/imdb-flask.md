@@ -1,71 +1,279 @@
-# Projet IMDB - Application Flask MVC
+# Le projet IMDb
 
-L'application Flask qui vous a été transmise permet de consulter une base de données IMDB (films et acteurs) stockée dans PostgreSQL.
+Tu reçois une application web qui marche, et qui est incomplète. Elle affiche la liste
+des films d'une base IMDb de 299 454 titres, page par page. Tu cliques sur un titre,
+elle ouvre la fiche du film.
 
-!!! hint "C'est dur au debut"
-    Il est normal de trouver cette activite dure au debut, car il faut penser a plein de choses en meme temps.
-    Moyennant une implication constante, vous passerez un cap, non seulement dans la comprehension des concepts, mais encore mieux, dans leur assimilation perenne.
+Sur cette fiche, quatre sections affichent **Rien à afficher** : la note, les genres,
+la réalisation et la distribution. Et si tu cliques sur un nom, il ne se passe rien,
+parce que la page d'une personne n'existe pas.
 
-    Les explications techniques sont volontairement legeres, afin de ne pas alourdir l'acces a la comprehension globale (le point de cette activite).
+Ton travail est de remplir ces quatre sections, puis d'écrire la page qui manque.
 
-!!! danger "Je ne veux pas voir de cosmetique"
-    L'application utilise deja Bulma CSS pour l'apparence. Ne perdez pas de temps a modifier le style, concentrez-vous sur la logique metier.
+!!! danger "Aucune cosmétique"
+    Le style de l'application est écrit une fois pour toutes dans `squelette.html.j2`.
+    N'y touche pas. Tout ce qui compte ici se passe entre le clic et la base.
 
-## Architecture MVC
+## 1. Mettre la base en service
 
-L'application suit une architecture **Modele-Vue-Controleur** :
+Ton professeur te donne un fichier, `imdb.dump`. Ce n'est pas une base, c'est une
+**copie** de base, que seul un serveur sait relire. C'est le même format que le dossier
+de SQL City, et les gestes sont les mêmes.
+
+Range-le dans ton répertoire personnel, pas dans ton dépôt : il pèse 80 Mo et il ne
+t'appartient pas.
+
+!!! question "Charger le dossier"
+    Écris et lance les deux commandes qui mettent cette base en service. Tu les as
+    déjà écrites une fois, pour l'enquête de SQL City.
+
+    - la première crée une base vide nommée `imdb`
+    - la seconde y rejoue le contenu du fichier `imdb.dump`
+
+    Le chargement prend une trentaine de secondes et n'affiche rien. C'est bon signe :
+    ces outils ne parlent que pour signaler une erreur.
+
+??? warning "Correction : les deux commandes"
+    ```bash
+    psql -h localhost -U postgres -c "CREATE DATABASE imdb;"
+    pg_restore -h localhost -U postgres -d imdb --no-owner imdb.dump
+    ```
+
+    `--no-owner` dit à `pg_restore` de ne pas chercher à rendre les tables à leur
+    propriétaire d'origine, qui n'existe pas sur ta machine.
+
+!!! question "Vérifier avant d'aller plus loin"
+    Connecte-toi à la base avec `psql`, puis relève trois choses :
+
+    - le nombre de tables que `\dt` affiche
+    - le nombre de lignes de la table `film`
+    - ce que `\dn+` écrit dans la colonne `Description`
+
+??? warning "Correction : ce que tu dois trouver"
+    ```bash
+    psql -h localhost -U postgres -d imdb
+    ```
+
+    **Huit** tables, et **299 454** films.
+
+    `\dn+` affiche le crédit obligatoire des données d'IMDb. Il n'est pas dans un
+    fichier à côté, il est **dans la base**, et il voyage avec elle quand on la copie.
+
+    Si `\dt` n'affiche aucune table, le chargement a échoué et il faut reprendre à
+    `CREATE DATABASE`.
+
+### Les huit tables
+
+| Table | Ce qu'elle contient | Colonnes |
+|---|---|---|
+| `film` | un film par ligne | `tconst`, `titre`, `titre_original`, `annee`, `duree_minutes` |
+| `personne` | une personne par ligne | `nconst`, `nom`, `naissance`, `deces` |
+| `note` | la note d'un film | `tconst`, `note_moyenne`, `nb_votes` |
+| `genre` | un genre d'un film | `tconst`, `genre` |
+| `metier` | un métier d'une personne | `nconst`, `metier` |
+| `realisation` | qui a réalisé quoi | `tconst`, `nconst` |
+| `scenario` | qui a écrit quoi | `tconst`, `nconst` |
+| `participation` | qui fait quoi dans un film | `tconst`, `rang`, `nconst`, `fonction`, `poste`, `personnages` |
+
+`tconst` identifie un film, `nconst` identifie une personne. Ce sont les clés primaires
+de `film` et de `personne`, et toutes les autres tables s'y réfèrent.
+
+!!! question "Reconnaître le terrain"
+    Trois requêtes à écrire dans `psql`, sur le film `tt0816692`.
+
+    - son titre et son année
+    - ses genres
+    - les lignes de `participation` qui le concernent, triées par `rang`
+
+    Regarde la colonne `fonction` du troisième résultat, et note les valeurs
+    différentes que tu y vois.
+
+??? warning "Correction : reconnaître le terrain"
+    ```sql
+    SELECT titre, annee FROM film WHERE tconst = 'tt0816692';
+
+    SELECT genre FROM genre WHERE tconst = 'tt0816692';
+
+    SELECT * FROM participation WHERE tconst = 'tt0816692' ORDER BY rang;
+    ```
+
+    Le film est `Interstellar`, sorti en 2014, de genres `Adventure` et `Sci-Fi`.
+
+    Ses 21 lignes de `participation` portent dix fonctions différentes :
+    `actor`, `actress`, `director`, `writer`, `producer`, `composer`,
+    `cinematographer`, `editor`, `casting_director` et `production_designer`.
+    La table ne contient donc pas que des acteurs, et c'est la fonction qui le dit.
+
+## 2. Mettre l'application en service
+
+Récupère l'archive et dépose son contenu dans le répertoire `python/` de ton dépôt.
+
+```bash
+cd $(nsi dir)/python
+curl -O https://mmarchand-nsi.github.io/assets/imdb-flask.zip
+unzip imdb-flask.zip
+rm imdb-flask.zip
+```
+
+Tu obtiens un répertoire `python/imdb/`. Les fichiers `__init__.py` y sont déjà.
+
+L'application a besoin de deux bibliothèques, **Flask** pour le serveur web et
+**psycopg** pour parler à PostgreSQL. Depuis la racine de ton dépôt :
+
+```bash
+uv add flask "psycopg[binary]"
+```
+
+Lance-la, toujours depuis la racine de ton dépôt :
+
+```bash
+uv run flask --app imdb.app run --debug
+```
+
+Elle écrit l'adresse à laquelle elle répond, `http://127.0.0.1:5000`. Ouvre-la.
+
+!!! warning "Ce terminal reste occupé"
+    Tant que l'application tourne, ce terminal ne rend pas la main. Ouvre-en un second
+    pour `psql` et pour les tests. `Ctrl+C` arrête le serveur.
+
+    `--debug` relance l'application toute seule à chaque fois que tu enregistres un
+    fichier, et affiche l'erreur dans le navigateur au lieu d'une page blanche.
+
+## 3. Le chemin de l'information
+
+Avant de modifier quoi que ce soit, tu vas établir **par où passe un clic**. Tout ce
+que tu écriras ensuite se place sur ce chemin.
+
+Crée le fichier `python/imdb/reponses.md`. Les réponses de cette partie s'écrivent
+dedans, et elles partent avec `nsi push`.
+
+### 3.1 Observer
+
+!!! question "Trois relevés"
+    Affiche la liste, puis clique sur `Interstellar`. Note dans `reponses.md` :
+
+    - l'URL affichée par le navigateur après le clic
+    - la ligne que le terminal du serveur vient d'ajouter, recopiée telle quelle
+    - dans cette ligne, le mot `GET`, le chemin, et le nombre à trois chiffres
+
+??? warning "Correction : trois relevés"
+    L'URL est `http://127.0.0.1:5000/film/tt0816692`.
+
+    Le serveur a écrit une ligne de cette forme :
+
+    ```
+    127.0.0.1 - - [20/Dec/2026 16:09:51] "GET /film/tt0816692 HTTP/1.1" 200 -
+    ```
+
+    `GET` est la **méthode**, c'est-à-dire ce que le navigateur demande de faire.
+    `/film/tt0816692` est le **chemin** demandé. `200` est le **code** de la réponse,
+    et il veut dire que tout s'est bien passé.
+
+    Ce journal est le seul endroit où tu vois arriver les requêtes. Garde-le sous les
+    yeux pendant tout le projet.
+
+!!! question "Qui a demandé quoi"
+    Il arrive qu'une ligne `GET /favicon.ico` apparaisse dans le journal, alors que tu
+    n'as cliqué sur rien de tel.
+
+    Explique en une phrase ce qui l'a provoquée.
+
+??? warning "Correction : qui a demandé quoi"
+    C'est le navigateur, tout seul, qui réclame l'icône de l'onglet. Elle n'est
+    déclenchée par aucun clic.
+
+    Une requête n'est donc pas toujours la conséquence d'une action de l'utilisateur.
+    Le navigateur en envoie de lui-même, pour l'icône, pour les images, pour les
+    feuilles de style.
+
+### 3.2 L'aller, du clic à la base
+
+Les six étapes ci-dessous sont dans le désordre. Elles décrivent ce qui se passe entre
+le moment où tu cliques sur `Interstellar` et le moment où PostgreSQL travaille.
 
 ```
-imdb/
-├── app.py                      # Point d'entree Flask
-├── database.py                 # Connexion PostgreSQL (pool)
-├── modele.py                   # Modele : dataclasses (Acteur, Film...)
-├── controlers/
-│   └── acteurs_controler.py    # Controleur : gere les routes
-├── services/
-│   └── acteurs_db.py           # Service : requetes SQL
-└── templates/
-    ├── squelette.html.j2       # Vue : template de base
-    ├── liste_acteurs.html.j2   # Vue : liste des acteurs
-    └── detail_acteur.html.j2   # Vue : detail d'un acteur
+A. PostgreSQL exécute la requête et rend des lignes de valeurs.
+B. Le navigateur envoie « GET /film/tt0816692 » au serveur.
+C. `un_film` ouvre une connexion et exécute une requête SQL.
+D. Flask reconnaît l'URL, choisit la fonction `fiche` et lui passe « tt0816692 ».
+E. Tu cliques sur le lien « Interstellar ».
+F. `fiche` demande le film au service, en appelant `films_db.un_film`.
 ```
 
-| Couche | Fichier(s) | Role |
-|--------|-----------|------|
-| **Modele** | `modele.py` | Definit les structures de donnees (dataclasses) |
-| **Vue** | `templates/*.j2` | Genere le HTML a partir des donnees |
-| **Controleur** | `controlers/*.py` | Recoit les requetes, orchestre modele et vue |
-| **Service** | `services/*.py` | Accede a la base de donnees |
+!!! question "Remettre l'aller dans l'ordre"
+    Écris dans `reponses.md` la suite des six lettres, dans l'ordre.
 
----
+    Pour chacune, écris aussi **où** elle se passe : sur ta machine dans le
+    navigateur, ou sur le serveur, ou dans PostgreSQL.
 
-## Client vs Serveur : Qui fait quoi ?
+??? warning "Correction : l'aller"
+    **E, B, D, F, C, A.**
 
-C'est **fondamental** de comprendre ce qui s'execute ou.
+    | Étape | Où |
+    |---|---|
+    | E, tu cliques | navigateur |
+    | B, la requête part | navigateur, puis le réseau |
+    | D, la route est choisie | serveur, `controleurs/films.py` |
+    | F, le service est appelé | serveur, `controleurs/films.py` |
+    | C, la requête SQL part | serveur, `services/films_db.py` |
+    | A, la requête s'exécute | PostgreSQL |
 
-### Ce qui s'execute sur le SERVEUR (Python/Flask)
+    Les trois dernières étapes se passent toutes sur le serveur, et pourtant dans
+    trois fichiers différents. C'est tout le découpage de l'application.
 
-- Le code Python (`app.py`, `controlers/`, `services/`)
-- Les requetes SQL vers PostgreSQL
-- Le rendu des templates Jinja (generation du HTML)
-- La logique metier (calculs, validations...)
+### 3.3 Le retour, de la base à l'écran
 
-### Ce qui s'execute dans le NAVIGATEUR (client)
+```
+G. Le navigateur affiche la page.
+H. Jinja remplace « {{ film.titre }} » par « Interstellar » et produit du HTML.
+I. PostgreSQL rend une ligne de valeurs.
+J. Flask renvoie ce HTML dans une réponse HTTP.
+K. `fiche` passe l'objet `Film` à `render_template`.
+L. `un_film` dépaquette la ligne et fabrique un objet `Film`.
+```
 
-- L'affichage du HTML recu
-- L'execution du JavaScript (menu burger)
-- Les styles CSS (Bulma)
-- Les interactions utilisateur (clics, formulaires)
+!!! question "Remettre le retour dans l'ordre"
+    Écris la suite des six lettres.
 
-!!! warning "Piege classique"
-    Jinja (`{{ variable }}`, `{% for %}`) s'execute **sur le serveur**, pas dans le navigateur !
-    Quand le navigateur recoit la page, tout le code Jinja a deja ete remplace par du HTML pur.
+    Puis réponds à ceci : entre l'étape I et l'étape H, la même information change
+    **trois fois** de forme. Nomme ces trois formes.
 
----
+??? warning "Correction : le retour"
+    **I, L, K, H, J, G.**
 
-## Diagramme de sequence
+    Les trois formes successives sont :
 
-Voici ce qu'il se passe quand un utilisateur clique sur un lien :
+    1. une **ligne de valeurs** rendue par PostgreSQL, `('tt0816692', 'Interstellar', 2014, 169)`
+    2. un **objet Python**, le `Film` fabriqué par `un_film`
+    3. du **texte HTML**, produit par Jinja
+
+    Chaque couche de l'application traduit la forme qu'elle reçoit dans celle que la
+    suivante attend. C'est pour cela qu'au-dessus du service, plus rien ne sait que
+    les données viennent d'une base.
+
+### 3.4 Où s'exécute Jinja
+
+!!! question "Chercher dans ce que le navigateur reçoit"
+    Sur la fiche d'`Interstellar`, affiche le code source reçu par le navigateur avec
+    `Ctrl+U`, puis cherche-y `{%` avec `Ctrl+F`.
+
+    - combien d'occurrences trouves-tu ?
+    - qu'en déduis-tu sur l'endroit où le code Jinja est exécuté ?
+
+??? warning "Correction : où s'exécute Jinja"
+    **Zéro occurrence.**
+
+    Le navigateur ne reçoit jamais de Jinja. Les `{{ ... }}` et les `{% for %}` ont
+    tous été exécutés **sur le serveur**, et remplacés par du HTML, avant que la
+    réponse ne parte.
+
+    C'est la différence avec le JavaScript, qui lui est envoyé tel quel et s'exécute
+    dans le navigateur.
+
+### 3.5 Le chemin complet
+
+Tu peux maintenant vérifier tes deux suites de lettres sur ce diagramme. L'aller est
+la moitié haute, le retour la moitié basse.
 
 ```mermaid
 sequenceDiagram
@@ -93,438 +301,417 @@ sequenceDiagram
     Navigateur->>-Utilisateur: affichage
 ```
 
----
+## 4. Les quatre couches de l'application
 
-## Les fichiers cles
-
-### 1. `app.py` - Point d'entree
-
-```python
-from flask import Flask
-from controlers.acteurs_controler import acteurs_bp
-
-app = Flask(__name__)
-app.register_blueprint(acteurs_bp, url_prefix='/acteurs')
-
-@app.route('/')
-def index():
-    return flask.redirect(flask.url_for('acteurs_bp.liste_acteurs'))
+```
+python/imdb/
+├── app.py                    l'application, et les contrôleurs qu'elle branche
+├── database.py               l'adresse de la base
+├── modele.py                 la forme des données qui circulent
+├── controleurs/
+│   ├── films.py              les routes des films, écrites
+│   └── personnes.py          aucune route, à écrire (partie 6)
+├── services/
+│   ├── films_db.py           les requêtes des films, quatre à écrire
+│   └── personnes_db.py       deux requêtes à écrire (partie 6)
+└── templates/
+    ├── squelette.html.j2     le gabarit commun
+    ├── liste_films.html.j2   la liste
+    ├── detail_film.html.j2   la fiche d'un film
+    └── detail_personne.html.j2   la fiche d'une personne
 ```
 
-Le `register_blueprint` connecte le controleur des acteurs avec le prefixe `/acteurs`.
-Ainsi, la route `/` du blueprint devient `/acteurs/`.
+| Couche | Où | Ce qu'elle sait faire | Ce qu'elle ignore |
+|---|---|---|---|
+| Contrôleur | `controleurs/` | lire une URL, appeler, répondre | le SQL et le HTML |
+| Service | `services/` | interroger la base | qu'il existe un navigateur |
+| Modèle | `modele.py` | porter des valeurs | d'où elles viennent |
+| Vue | `templates/` | produire du HTML | d'où viennent les données |
 
-### 2. `controlers/acteurs_controler.py` - Le controleur
+!!! question "Repérer avant d'écrire"
+    Ouvre `controleurs/films.py` et `services/films_db.py`, et réponds dans
+    `reponses.md` :
 
-```python
-@acteurs_bp.route('/<string:nconst>', methods=['GET'])
-def detail_acteur(nconst: str):
-    # 1. Demander les donnees au service
-    acteur = svc.get_acteur(nconst)
-    films = svc.get_films_acteur(nconst)
+    - quelle ligne de `films.py` décide que l'URL `/film/tt0816692` mène à `fiche` ?
+    - combien de fonctions `fiche` appelle-t-elle dans `films_db` ?
+    - dans `un_film`, à quoi sert le `%s` de la requête SQL, et pourquoi la valeur
+      n'est-elle pas écrite directement dans la chaîne ?
 
-    # 2. Generer le HTML avec le template
-    return render_template('detail_acteur.html.j2',
-                          acteur=acteur,
-                          films=films)
-```
+??? warning "Correction : repérer avant d'écrire"
+    - c'est le décorateur `@films_bp.route("/film/<string:tconst>")`. Le
+      `<string:tconst>` dit que ce morceau de l'URL est variable, et qu'il arrive
+      dans le paramètre `tconst` de la fonction
+    - **cinq** : `un_film`, `note_du_film`, `genres_du_film`, `realisateurs_du_film`
+      et `distribution_du_film`. Les quatre dernières ne font encore rien
+    - le `%s` est un trou. La valeur est passée à part, dans le tuple
+      `(tconst,)`, et c'est `psycopg` qui l'insère en l'échappant. Si on collait la
+      valeur dans la chaîne, un `tconst` fabriqué exprès pourrait refermer la chaîne
+      SQL et ajouter sa propre instruction. C'est l'**injection SQL**
 
-Le controleur :
+!!! info "Les tests sont déjà écrits"
+    Deux fichiers de test accompagnent les services. Depuis la racine de ton dépôt :
 
-1. Recoit la requete HTTP
-2. Extrait les parametres (ici `nconst` depuis l'URL)
-3. Appelle le service pour obtenir les donnees
-4. Passe les donnees au template pour generer le HTML
-
-### 3. `services/acteurs_db.py` - Le service
-
-```python
-def get_acteur(nconst: str) -> Acteur | None:
-    with database.get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("""
-                SELECT nconst, primary_name, birth_year, death_year
-                FROM name
-                WHERE nconst = %s
-            """, (nconst,))
-            row = cur.fetchone()
-            if row is None:
-                return None
-            return Acteur(row[0], row[1], row[2], row[3])
-```
-
-Le service :
-
-1. Ouvre une connexion a la base de donnees
-2. Execute une requete SQL parametree (securisee contre l'injection SQL)
-3. Transforme le resultat en objet Python (dataclass)
-
-### 4. `templates/detail_acteur.html.j2` - La vue
-
-```html
-{% extends "squelette.html.j2" %}
-
-{% block title %}{{ acteur.primary_name }}{% endblock %}
-
-{% block main %}
-<h1>{{ acteur.primary_name }}</h1>
-
-{% for film, principal in films %}
-    <p>{{ film.primary_title }} ({{ film.start_year }})</p>
-{% endfor %}
-{% endblock %}
-```
-
-Le template Jinja :
-
-- `{% extends %}` : herite d'un template parent
-- `{{ variable }}` : affiche une valeur
-- `{% for %}` : boucle sur un itérable
-- `{% if %}` : condition
-
----
-
-## Demarrer l'application
-
-1. Configurer le fichier `.env` avec vos identifiants PostgreSQL
-2. Installer les dependances : `uv add flask psycopg[binary] psycopg-pool python-dotenv`
-3. Lancer : `flask run --debug`
-4. Ouvrir http://127.0.0.1:5000
-
----
-
-## Exercices de prise en main
-
-!!! tip "Methode"
-    Pour chaque exercice :
-
-    1. Identifiez quel(s) fichier(s) modifier
-    2. Faites la modification minimale
-    3. Testez immediatement dans le navigateur
-    4. Commitez si ca fonctionne
-
-### Exercice 1 : Modifier un texte
-
-!!! question "Changer le titre de la page d'accueil"
-    Dans la liste des acteurs, le titre affiche "Liste des acteurs".
-
-    **Mission** : Changez ce titre en "Acteurs et actrices IMDB"
-
-    **Indice** : Regardez dans `templates/liste_acteurs.html.j2`
-
-??? warning "Correction"
-    Dans `templates/liste_acteurs.html.j2`, ligne 8 :
-    ```html
-    <h1 class="title is-2">Acteurs et actrices IMDB</h1>
+    ```bash
+    uv run pytest python/imdb
     ```
 
-### Exercice 2 : Ajouter une colonne
+    Pour l'instant, **10 passent et 7 échouent**. Les sept qui échouent sont
+    exactement les fonctions que tu vas écrire. Ils sont ta façon de savoir que tu as
+    fini, et ils interrogent la vraie base.
 
-!!! question "Afficher la duree de vie"
-    Dans le tableau de la liste des acteurs, on voit l'annee de naissance et l'annee de deces.
+## 5. Compléter la fiche d'un film
 
-    **Mission** : Ajoutez une colonne "Age" qui affiche :
+Les quatre fonctions à écrire sont dans `services/films_db.py`, et elles rendent
+toutes `None` ou une liste vide. Le contrôleur les appelle déjà, le template affiche
+déjà leur résultat : **tu ne touches qu'à ce seul fichier**.
 
-    - L'age au deces si l'acteur est decede
-    - Rien sinon
+Ton modèle est `un_film`, juste au-dessus. Relis-la avant de commencer.
 
-    **Indice** : C'est un calcul Jinja `{{ acteur.death_year - acteur.birth_year }}`
+### 5.1 La note
 
-??? warning "Correction"
-    Dans `templates/liste_acteurs.html.j2` :
+!!! question "`note_du_film`"
+    Écris la requête qui rend `note_moyenne` et `nb_votes` du film demandé, puis
+    fabrique l'objet `Note` qui les porte.
 
-    1. Ajoutez l'en-tete de colonne :
-    ```html
-    <th>Age au deces</th>
+    - la table est `note`, et elle a une ligne au plus par film
+    - si aucune ligne ne revient, la fonction rend `None`
+
+    Vérifie avec `uv run pytest python/imdb`, puis recharge la fiche d'`Interstellar`.
+
+??? warning "Correction : `note_du_film`"
+    ```python
+    def note_du_film(tconst: str) -> Note | None:
+        """Rend la note du film, ou `None` s'il n'est pas noté."""
+        with database.connexion() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT note_moyenne, nb_votes
+                    FROM note
+                    WHERE tconst = %s
+                    """,
+                    (tconst,),
+                )
+                ligne = cur.fetchone()
+                if ligne is None:
+                    return None
+                moyenne, votes = ligne
+                return Note(moyenne, votes)
     ```
 
-    2. Ajoutez la cellule dans la boucle :
+    `fetchone` rend une ligne, ou `None` s'il n'y en a aucune. C'est exactement la
+    structure de `un_film`, avec une autre table et deux autres colonnes.
+
+### 5.2 Les genres
+
+!!! question "`genres_du_film`"
+    Un film a plusieurs genres, donc la requête rend plusieurs lignes. Écris la
+    fonction qui rend la liste de leurs noms, par ordre alphabétique.
+
+    - la table est `genre`, la colonne à lire s'appelle `genre` elle aussi
+    - `fetchall` rend toutes les lignes, chacune étant un tuple
+
+??? warning "Correction : `genres_du_film`"
+    ```python
+    def genres_du_film(tconst: str) -> list[str]:
+        """Rend les genres du film, par ordre alphabétique."""
+        with database.connexion() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT genre
+                    FROM genre
+                    WHERE tconst = %s
+                    ORDER BY genre
+                    """,
+                    (tconst,),
+                )
+                genres = []
+                for (nom_du_genre,) in cur.fetchall():
+                    genres.append(nom_du_genre)
+                return genres
+    ```
+
+    La virgule de `for (nom_du_genre,)` n'est pas une coquille. Chaque ligne est un
+    tuple, même quand la requête ne demande qu'une colonne, et cette écriture en sort
+    la seule valeur.
+
+### 5.3 La réalisation
+
+La table `realisation` ne porte que deux colonnes, `tconst` et `nconst`. Elle dit
+**qui** a réalisé **quoi**, par des identifiants, et elle ne contient aucun nom.
+
+!!! question "`realisateurs_du_film`"
+    Écris la fonction qui rend la liste des `Personne` ayant réalisé ce film, triées
+    par nom.
+
+    - il faut joindre `realisation` et `personne` sur `nconst`
+    - un objet `Personne` se construit avec `nconst`, `nom`, `naissance`, `deces`,
+      dans cet ordre
+
+??? warning "Correction : `realisateurs_du_film`"
+    ```python
+    def realisateurs_du_film(tconst: str) -> list[Personne]:
+        """Rend les personnes qui ont réalisé le film."""
+        with database.connexion() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT personne.nconst, personne.nom,
+                           personne.naissance, personne.deces
+                    FROM realisation
+                    JOIN personne ON realisation.nconst = personne.nconst
+                    WHERE realisation.tconst = %s
+                    ORDER BY personne.nom
+                    """,
+                    (tconst,),
+                )
+                realisateurs = []
+                for nconst, nom, naissance, deces in cur.fetchall():
+                    realisateurs.append(Personne(nconst, nom, naissance, deces))
+                return realisateurs
+    ```
+
+    Le `ON` porte la condition qui **relie** les deux tables, le `WHERE` celle qui
+    **filtre** les lignes. Les deux rôles ne se mélangent pas.
+
+### 5.4 La distribution
+
+C'est la table `participation` qui dit qui joue dans quoi. Elle porte toutes les
+fonctions, pas seulement les acteurs, et sa colonne `rang` donne l'ordre du générique.
+
+!!! question "`distribution_du_film`"
+    Écris la fonction qui rend la liste des `Role` du film, dans l'ordre du générique,
+    en ne gardant que les fonctions `actor` et `actress`.
+
+    Un `Role` se construit avec quatre valeurs dans cet ordre : la `Personne`, le
+    film, la fonction, les personnages. Ici le film vaut `None`, puisqu'on est déjà
+    sur sa page.
+
+??? warning "Correction : `distribution_du_film`"
+    ```python
+    def distribution_du_film(tconst: str) -> list[Role]:
+        """Rend les acteurs et actrices du film, dans l'ordre du générique."""
+        with database.connexion() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT personne.nconst, personne.nom,
+                           personne.naissance, personne.deces,
+                           participation.fonction, participation.personnages
+                    FROM participation
+                    JOIN personne ON participation.nconst = personne.nconst
+                    WHERE participation.tconst = %s
+                      AND (participation.fonction = 'actor'
+                           OR participation.fonction = 'actress')
+                    ORDER BY participation.rang
+                    """,
+                    (tconst,),
+                )
+                distribution = []
+                for nconst, nom, naissance, deces, fonction, personnages in cur.fetchall():
+                    personne = Personne(nconst, nom, naissance, deces)
+                    distribution.append(Role(personne, None, fonction, personnages))
+                return distribution
+    ```
+
+    Les parenthèses autour du `OR` ne sont pas facultatives. Sans elles, la condition
+    se lirait « ce film et acteur, ou bien actrice de n'importe quel film », et la
+    page afficherait toutes les actrices de la base.
+
+!!! question "Vérifier ce que la page montre"
+    Recharge la fiche d'`Interstellar`. Les quatre sections sont remplies, et
+    `uv run pytest python/imdb` annonce 17 tests passés.
+
+    Compare le nombre de noms affichés sous **Distribution** avec le nombre de lignes
+    que `SELECT * FROM participation WHERE tconst = 'tt0816692'` rend dans `psql`.
+    Explique l'écart en une phrase.
+
+??? warning "Correction : vérifier ce que la page montre"
+    **10 noms affichés, 21 lignes dans la table.**
+
+    Les 11 lignes manquantes sont les autres fonctions, de `director` à
+    `production_designer`. C'est le `OR` de la requête qui les écarte.
+
+## 6. La page d'une personne
+
+Sur la fiche d'un film, les noms ne mènent nulle part. Tu vas écrire la page qui
+manque, et cette fois tu touches aux **trois** couches.
+
+Le template `detail_personne.html.j2` est déjà écrit. Il attend deux variables,
+`personne` et `filmographie`.
+
+### 6.1 Le service
+
+!!! question "`personnes_db.py`"
+    Écris les deux fonctions du fichier `services/personnes_db.py`.
+
+    - `une_personne` rend la `Personne` d'identifiant `nconst`, ou `None`
+    - `filmographie` rend la liste de ses `Role`, du film le plus récent au plus
+      ancien. Un `Role` porte ici un film et pas de personne
+
+    Les tests de `personnes_db_test.py` disent quand c'est fait.
+
+??? warning "Correction : `personnes_db.py`"
+    ```python
+    def une_personne(nconst: str) -> Personne | None:
+        """Rend la personne d'identifiant `nconst`, ou `None` si elle n'existe pas."""
+        with database.connexion() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT nconst, nom, naissance, deces
+                    FROM personne
+                    WHERE nconst = %s
+                    """,
+                    (nconst,),
+                )
+                ligne = cur.fetchone()
+                if ligne is None:
+                    return None
+                nconst, nom, naissance, deces = ligne
+                return Personne(nconst, nom, naissance, deces)
+
+
+    def filmographie(nconst: str) -> list[Role]:
+        """Rend ce que cette personne a fait, du film le plus récent au plus ancien."""
+        with database.connexion() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT film.tconst, film.titre, film.annee, film.duree_minutes,
+                           participation.fonction, participation.personnages
+                    FROM participation
+                    JOIN film ON participation.tconst = film.tconst
+                    WHERE participation.nconst = %s
+                    ORDER BY film.annee DESC, film.titre
+                    """,
+                    (nconst,),
+                )
+                roles = []
+                for tconst, titre, annee, duree, fonction, personnages in cur.fetchall():
+                    film = Film(tconst, titre, annee, duree)
+                    roles.append(Role(None, film, fonction, personnages))
+                return roles
+    ```
+
+    C'est la jointure de la partie 5.4, prise par l'autre bout : on partait d'un film
+    pour trouver des personnes, on part d'une personne pour trouver des films. La
+    table `participation` est la même.
+
+### 6.2 La route
+
+Le fichier `controleurs/personnes.py` contient le blueprint et rien d'autre. Il est
+déjà branché dans `app.py` avec le préfixe `/personne`, ce qui veut dire qu'une route
+`/<string:nconst>` écrite ici répondra à l'URL `/personne/nm0000190`.
+
+!!! question "Écrire la route"
+    Écris la route qui affiche la fiche d'une personne. Ton modèle est `fiche` dans
+    `controleurs/films.py`.
+
+    - la fonction doit s'appeler `fiche`
+    - elle répond 404 quand la personne n'existe pas
+    - elle passe `personne` et `filmographie` au template `detail_personne.html.j2`
+
+    Vérifie sur `http://127.0.0.1:5000/personne/nm0000190`.
+
+??? warning "Correction : écrire la route"
+    ```python
+    @personnes_bp.route("/<string:nconst>")
+    def fiche(nconst: str):
+        """La fiche d'une personne, identifiée par son `nconst`."""
+        personne = personnes_db.une_personne(nconst)
+        if personne is None:
+            abort(404)
+
+        return render_template(
+            "detail_personne.html.j2",
+            personne=personne,
+            filmographie=personnes_db.filmographie(nconst),
+        )
+    ```
+
+    Les trois gestes sont les mêmes que pour un film : lire le paramètre de l'URL,
+    demander les données au service, passer les données au template. Le contrôleur
+    n'écrit ni SQL ni HTML.
+
+### 6.3 Relier les deux pages
+
+Les noms de la fiche d'un film ne sont toujours pas cliquables, parce que le template
+affiche du texte et pas un lien.
+
+!!! question "Rendre les noms cliquables"
+    Dans `templates/detail_film.html.j2`, transforme les noms des sections
+    **Réalisation** et **Distribution** en liens vers la fiche de la personne.
+
+    Le modèle est dans `liste_films.html.j2`, où le titre d'un film est déjà un lien.
+    L'adresse ne s'écrit pas à la main : `url_for` la fabrique à partir du nom de la
+    route, ici `personnes.fiche`.
+
+??? warning "Correction : rendre les noms cliquables"
+    Dans la section **Réalisation** :
+
+    ```html
+    <li><a href="{{ url_for('personnes.fiche', nconst=p.nconst) }}">{{ p.nom or "Nom inconnu" }}</a></li>
+    ```
+
+    Dans la section **Distribution** :
+
     ```html
     <td>
-        {% if acteur.death_year and acteur.birth_year %}
-            {{ acteur.death_year - acteur.birth_year }} ans
-        {% else %}
-            -
-        {% endif %}
+      <a href="{{ url_for('personnes.fiche', nconst=role.personne.nconst) }}">
+        {{ role.personne.nom or "Nom inconnu" }}
+      </a>
     </td>
     ```
 
-### Exercice 3 : Comprendre le chemin des donnees
+    `personnes.fiche` se lit « la fonction `fiche` du blueprint `personnes` ». Si tu
+    renommes la route demain, `url_for` suivra, alors qu'une adresse écrite à la main
+    cassera en silence.
 
-!!! question "Tracez le parcours d'une requete"
-    Quand vous accedez a `/acteurs/nm0000001` :
+!!! question "Le tour complet"
+    Pars de la liste, ouvre `Interstellar`, clique sur `Christopher Nolan`, puis sur
+    un de ses films, puis sur un de ses acteurs.
 
-    1. Quel fichier recoit la requete en premier ?
-    2. Quelle fonction du controleur est appelee ?
-    3. Quelle(s) fonction(s) du service sont appelees ?
-    4. Quel template genere le HTML ?
+    Sur la fiche de Nolan, le même film apparaît **trois fois**. Explique pourquoi.
 
-??? success "Correction"
-    1. `app.py` recoit la requete, reconnait le prefixe `/acteurs` et la transmet au blueprint
-    2. `detail_acteur(nconst)` dans `acteurs_controler.py`
-    3. `get_acteur()`, `get_films_acteur()`, `get_professions_acteur()` dans `acteurs_db.py`
-    4. `detail_acteur.html.j2`
+??? warning "Correction : le tour complet"
+    Parce que `participation` porte **une ligne par fonction**, et que Nolan est à la
+    fois réalisateur, scénariste et producteur de ce film. La filmographie affiche ses
+    lignes de participation, pas ses films.
 
-### Exercice 4 : Modifier le nombre de resultats par page
+    Ce n'est pas une erreur de ta requête. C'est ce que la table contient, et la page
+    le montre honnêtement.
 
-!!! question "Changer la pagination"
-    Par defaut, la liste affiche 50 acteurs par page.
+## 7. Pour aller plus loin
 
-    **Mission** : Passez a 20 acteurs par page.
+Ces trois ajouts ne sont pas exigés. Chacun se fait dans les couches que tu connais
+maintenant.
 
-    **Indice** : Cherchez la variable `limit` dans le controleur.
+!!! question "Les scénaristes"
+    La section **Réalisation** a une jumelle qui n'existe pas, celle des scénaristes.
+    La table est `scenario`, et elle a exactement la forme de `realisation`.
 
-??? warning "Correction"
-    Dans `controlers/acteurs_controler.py`, fonction `liste_acteurs()` :
-    ```python
-    limit = 20  # etait 50
-    ```
+    Ajoute la fonction au service, l'appel dans le contrôleur, et la section dans le
+    template.
 
-### Exercice 5 : Ajouter une information
+!!! question "Les métiers d'une personne"
+    La table `metier` donne les métiers déclarés d'une personne. Affiche-les sur sa
+    fiche, sous la forme des étiquettes déjà employées pour les genres d'un film.
 
-!!! question "Afficher le nombre de films dans la liste"
-    Dans la liste des acteurs, on ne voit que le nom et les dates.
+!!! question "Chercher un film par son titre"
+    Ajoute un champ de recherche sur la liste. Le formulaire envoie sa saisie dans
+    l'URL, et le contrôleur la lit comme il lit déjà `page`.
 
-    **Mission** : Ajoutez une colonne "Nb films" qui affiche le nombre de films de chaque acteur.
-
-    **Attention** : Cet exercice necessite de modifier plusieurs fichiers !
-
-??? warning "Correction"
-
-    1. **Modifier le service** (`services/acteurs_db.py`) - ajouter une fonction :
-    ```python
-    def count_films_acteur(nconst: str) -> int:
-        with database.get_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute("""
-                    SELECT COUNT(*) FROM principal WHERE nconst = %s
-                """, (nconst,))
-                return cur.fetchone()[0]
-    ```
-
-    2. **Modifier le controleur** pour enrichir les donnees...
-       Ou mieux : modifier la requete SQL pour inclure le count directement !
-
-    C'est plus complexe. La vraie solution serait de modifier `get_all_acteurs()`
-    pour faire une jointure avec COUNT.
-
-### Exercice 6 : Classement des films par score (moyenne bayesienne)
-
-!!! question "Pourquoi la moyenne simple ne suffit pas ?"
-    Imaginez deux films :
-
-    - **Film A** : note moyenne de 9.5/10 avec 3 votes
-    - **Film B** : note moyenne de 8.2/10 avec 50 000 votes
-
-    Lequel est vraiment le meilleur ? Le film A a une meilleure moyenne, mais avec seulement 3 votes, cette note n'est pas fiable. Le film B a une note legerement inferieure, mais basee sur beaucoup plus d'avis.
-
-    C'est le probleme que resout la **moyenne bayesienne**.
-
-#### Le principe de la moyenne bayesienne
-
-IMDB utilise cette formule pour calculer un score pondere :
-
-$$
-\text{score} = \frac{v}{v + m} \times R + \frac{m}{v + m} \times C
-$$
-
-Ou :
-
-| Variable | Signification |
-|----------|---------------|
-| **R** | Note moyenne du film (`average_rating`) |
-| **v** | Nombre de votes du film (`num_votes`) |
-| **m** | Seuil minimum de votes (ex: 1000) |
-| **C** | Moyenne globale de tous les films |
-
-**Interpretation intuitive :**
-
-- Si un film a **peu de votes** (v petit), son score est "tire" vers la moyenne globale C
-- Si un film a **beaucoup de votes** (v grand), son score se rapproche de sa vraie moyenne R
-- Le parametre **m** controle a partir de combien de votes on fait confiance a la note
-
-**Exemple concret :**
-
-Supposons C = 7.0 (moyenne globale) et m = 1000 (seuil).
-
-| Film | R (moyenne) | v (votes) | Calcul | Score |
-|------|-------------|-----------|--------|-------|
-| Film A | 9.5 | 3 | (3/1003)*9.5 + (1000/1003)*7.0 | **7.01** |
-| Film B | 8.2 | 50000 | (50000/51000)*8.2 + (1000/51000)*7.0 | **8.18** |
-
-Le film B obtient un meilleur score car sa note est basee sur beaucoup plus de votes !
-
-#### Mission
-
-**Etape 1 : Calculer la moyenne globale**
-
-```sql
-SELECT AVG(average_rating) FROM rating;
-```
-
-Notez cette valeur (environ 6.9 pour IMDB).
-
-**Etape 2 : Ajouter une colonne score a la table title**
-
-```sql
-ALTER TABLE title ADD COLUMN score FLOAT;
-```
-
-**Etape 3 : Mettre a jour les scores avec la formule bayesienne**
-Cet update s'appelle un subcorrelated update. c'est completement hors programme. Ca permet de mettre à jour une colonne en fonction de données dans plusieurs tables en effectuant des jointures.
-
-```sql
-UPDATE title t
-SET score = (
-    SELECT
-        (r.num_votes::float / (r.num_votes + 1000)) * r.average_rating
-        + (1000.0 / (r.num_votes + 1000)) * 6.9
-    FROM rating r
-    WHERE r.tconst = t.tconst
-)
-WHERE EXISTS (SELECT 1 FROM rating r WHERE r.tconst = t.tconst);
-```
-
-!!! note "Explication du SQL"
-    - `::float` : convertit en nombre decimal (PostgreSQL)
-    - `1000` : notre seuil m
-    - `6.9` : la moyenne globale C (a adapter selon votre base)
-    - `WHERE EXISTS` : ne met a jour que les films qui ont une note
-
-**Etape 4 : Verifier le resultat**
-
-```sql
-SELECT primary_title, start_year, score
-FROM title
-WHERE score IS NOT NULL
-ORDER BY score DESC
-LIMIT 20;
-```
-
-??? success "Films attendus dans le top"
-    Vous devriez voir des films celebres et bien notes avec beaucoup de votes :
-    The Shawshank Redemption, The Godfather, The Dark Knight, etc.
-
-**Etape 5 : Integrer dans l'application**
-
-1. Modifier la dataclass `Film` dans `modele.py` pour ajouter l'attribut `score`
-2. Modifier les requetes SQL dans `films_db.py` pour inclure le score
-3. Ajouter une option de tri par score dans la liste des films
-
-!!! tip "Pour aller plus loin"
-    - Experimentez avec differentes valeurs de m (500, 2000, 5000...)
-    - Observez comment cela change le classement
-    - Reflechissez : quel m serait adapte pour un site avec peu d'utilisateurs ?
+    La requête SQL compare avec `LIKE`, que tu as rencontré à SQL City, et le motif se
+    construit en Python, pas dans la chaîne SQL.
 
 ---
 
-## Mission finale : Creer une page de recherche de films
+!!! info "D'où viennent ces données"
+    Information courtesy of IMDb (https://www.imdb.com). Used with permission.
 
-Maintenant que vous avez compris l'architecture, votre mission est de creer une fonctionnalite complete : **la recherche et l'affichage des films**.
-
-### Objectif
-
-Creer deux pages :
-
-1. **Liste/Recherche de films** (`/films/`) : affiche les films avec un champ de recherche
-2. **Detail d'un film** (`/films/<tconst>`) : affiche les informations d'un film et son casting
-
-### Etapes guidees
-
-#### Etape 1 : Creer le service `services/films_db.py`
-
-Creez un nouveau fichier avec les fonctions :
-
-```python
-import database
-from modele import Film, Principal, Acteur
-
-def get_all_films(page: int = 1, limit: int = 50) -> list[Film]:
-    """Retourne une liste paginee de films"""
-    # A completer : similaire a get_all_acteurs
-
-def count_films() -> int:
-    """Retourne le nombre total de films"""
-    # A completer
-
-def search_films(search: str, page: int = 1, limit: int = 50) -> list[Film]:
-    """Recherche des films par titre"""
-    # A completer
-
-def count_films_search(search: str) -> int:
-    """Compte les films correspondant a la recherche"""
-    # A completer
-
-def get_film(tconst: str) -> Film | None:
-    """Retourne un film par son ID"""
-    # A completer
-
-def get_acteurs_film(tconst: str) -> list[tuple[Acteur, Principal]]:
-    """Retourne les acteurs d'un film avec leur role"""
-    # A completer : similaire a get_films_acteur mais inverse
-```
-
-!!! tip "Tables utiles"
-    - `title` : contient les films (tconst, primary_title, start_year, ...)
-    - `principal` : table de liaison entre films et acteurs
-    - `name` : contient les acteurs
-
-#### Etape 2 : Creer le controleur `controlers/films_controler.py`
-
-```python
-from flask import Blueprint, request, render_template, abort
-import services.films_db as svc
-
-films_bp = Blueprint('films_bp', __name__)
-
-@films_bp.route('/', methods=['GET'])
-def liste_films():
-    """Liste paginee des films avec recherche"""
-    # A completer : similaire a liste_acteurs
-
-@films_bp.route('/<string:tconst>', methods=['GET'])
-def detail_film(tconst: str):
-    """Detail d'un film"""
-    # A completer : similaire a detail_acteur
-```
-
-#### Etape 3 : Enregistrer le blueprint dans `app.py`
-
-```python
-from controlers.films_controler import films_bp
-
-app.register_blueprint(films_bp, url_prefix='/films')
-```
-
-#### Etape 4 : Creer les templates
-
-- `templates/liste_films.html.j2` : inspirez-vous de `liste_acteurs.html.j2`
-- `templates/detail_film.html.j2` : inspirez-vous de `detail_acteur.html.j2`
-
-### Criteres de reussite
-
-- [ ] La page `/films/` affiche une liste de films paginee
-- [ ] La recherche par titre fonctionne
-- [ ] Cliquer sur un film affiche sa page de detail
-- [ ] La page de detail affiche : titre, annee, type, duree, et liste des acteurs
-- [ ] Cliquer sur un acteur dans le detail d'un film mene a sa page de detail
-
-### Bonus
-
-- [ ] Ajouter un lien vers la fiche IMDB officielle : `https://www.imdb.com/title/{tconst}`
-- [ ] Afficher la note du film si disponible (table `rating`)
-- [ ] Filtrer par type de film (movie, tvSeries, etc.)
-- [ ] Dans le detail d'un acteur, rendre les titres de films cliquables vers `/films/<tconst>`
-
----
-
-## Rappel : Structure de la base de donnees
-
-| Table | Description | Colonnes principales |
-|-------|-------------|---------------------|
-| `name` | Acteurs/realisateurs | nconst, primary_name, birth_year, death_year |
-| `title` | Films/series | tconst, primary_title, title_type, start_year, runtime_minutes |
-| `principal` | Liaisons film-acteur | tconst, nconst, category, characters |
-| `rating` | Notes des films | tconst, average_rating, num_votes |
-| `genre` | Genres | genre_id, name |
-| `title_genre` | Liaison film-genre | tconst, genre_id |
+    Extrait des IMDb Non-Commercial Datasets, filtré sur les longs métrages non
+    adultes sortis après 2010. Usage personnel et non commercial seulement, et la
+    redistribution de ces données est interdite : le fichier `imdb.dump` ne se
+    partage pas.
