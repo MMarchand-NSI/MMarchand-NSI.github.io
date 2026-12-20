@@ -7,28 +7,28 @@ demandent dans presque tous leurs exercices.
 Voici d'abord la base en entier, avec ses trois tables et ce qui les relie.
 
 ```mermaid
-erDiagram
+classDiagram
   direction LR
-  chaine ||--o{ video : "publie"
-  video ||--o{ commentaire : "reçoit"
-  chaine {
-    int id_chaine
-    text nom
-    int abonnes
+  class chaine {
+    id_chaine : int
+    nom : text
+    abonnes : int
   }
-  video {
-    int id_video
-    text titre
-    int duree_s
-    int vues
-    int id_chaine
+  class video {
+    id_video : int
+    titre : text
+    duree_s : int
+    vues : int
+    id_chaine : int
   }
-  commentaire {
-    int id_commentaire
-    text texte
-    text jour
-    int id_video
+  class commentaire {
+    id_commentaire : int
+    texte : text
+    jour : text
+    id_video : int
   }
+  chaine --> video : publie
+  video --> commentaire : reçoit
 ```
 
 Une chaîne publie plusieurs vidéos, une vidéo reçoit plusieurs commentaires. Chaque lien
