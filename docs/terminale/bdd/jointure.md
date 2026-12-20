@@ -84,8 +84,9 @@ commentaire(<u>id_commentaire</u>, texte, jour, #id_video)
 
 ??? warning "Correction de l'exercice 2"
     Le nom est dans `chaine`, le titre est dans `video`. Les deux informations sont donc
-    dans **deux tables différentes**, alors que la clause `FROM` ne nomme qu'une table : la
-    clause `SELECT` ne peut piocher que dans celle-là.
+    dans **deux tables différentes**. Or toutes les requêtes que tu as écrites jusqu'ici ne
+    nommaient qu'une seule table dans le `FROM`, et la clause `SELECT` ne peut piocher que
+    dans ce que le `FROM` nomme.
 
 --8<-- "bdd-donnees.md"
 
@@ -258,40 +259,9 @@ Face à une question qui mélange deux tables.
 Le schéma est l'outil le plus utile de tout l'exercice. S'il ne t'est pas donné, dessine-le
 au brouillon avant d'écrire la moindre requête.
 
-## 6. Une requête acceptée n'est pas une requête juste
-
-Cette requête est censée répondre à : **« Donne le nom de chaque chaîne et le titre de ses
-vidéos. »**
+## 6. Écrire des jointures
 
 !!! question "Exercice 5"
-    Écris ta réponse sur ton cahier.
-
-    **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
-
-    ```sql
-    SELECT chaine.nom, video.titre
-    FROM chaine
-    JOIN video;
-    ```
-
-    1. Combien de lignes la bonne réponse doit-elle compter ?
-    2. Cette requête est-elle refusée ? Combien de lignes rend-elle ?
-    3. Lance-la. Combien de vidéos attribue-t-elle à `Bricologie` ? Est-ce exact ?
-
-??? warning "Correction de l'exercice 5"
-    1. **Quatre**, une par vidéo, chaque vidéo ayant exactement une chaîne.
-    2. **Non, elle n'est pas refusée**, et elle rend **12 lignes**, soit trois fois trop.
-    3. Elle en attribue **quatre** à `Bricologie`, dont `Pâte à crêpes` et
-       `Résoudre un labyrinthe`, qui ne sont pas les siennes. `Bricologie` en a deux.
-
-    Sans `ON`, aucun couple n'est écarté : il n'y a pas de jointure, seulement le produit
-    cartésien. Et cela ne provoque **aucune erreur**. Le résultat est un tableau plausible,
-    chaque ligne portant un nom de chaîne et un titre de vidéo. **C'est le compte des lignes
-    qui trahit la faute, pas leur aspect**, et il faut donc l'avoir prévu avant de lancer.
-
-## 7. Écrire des jointures
-
-!!! question "Exercice 6"
     Écris chaque requête, puis vérifie dans la console. Donne aussi, avant de lancer, le
     nombre de lignes que tu attends.
 
@@ -305,7 +275,7 @@ vidéos. »**
     Ces deux-là ne joignent pas `chaine` et `video`, mais `video` et `commentaire`. Cherche
     la colonne qui est dans ces deux tables.
 
-??? warning "Correction de l'exercice 6"
+??? warning "Correction de l'exercice 5"
     ```sql
     SELECT video.titre
     FROM chaine
@@ -322,7 +292,7 @@ vidéos. »**
     JOIN commentaire ON video.id_video = commentaire.id_video
     WHERE video.titre = 'Réparer un robinet';
 
-    SELECT chaine.nom
+    SELECT DISTINCT chaine.nom
     FROM chaine
     JOIN video ON chaine.id_chaine = video.id_chaine
     WHERE video.vues > 50000;
@@ -334,8 +304,64 @@ vidéos. »**
 
     Elles rendent 2, 1, 2, 2 et 2 lignes.
 
-    La 5 est la seule qui a besoin de `DISTINCT` : sans lui elle rend **3** lignes, parce que
-    `Réparer un robinet` porte deux commentaires et ressort donc deux fois.
+    **Les deux dernières demandent `DISTINCT`, et pour la même raison.** Dès qu'une question
+    dit « au moins un », une même ligne peut être trouvée plusieurs fois, une fois par
+    partenaire qui la fait entrer. La 5 le montre tout de suite : sans `DISTINCT` elle rend
+    **3** lignes, `Réparer un robinet` portant deux commentaires.
+
+    La 4 est plus traître, parce que **sur ces données elle donne le bon résultat sans
+    `DISTINCT`** : il se trouve qu'aucune chaîne n'a deux vidéos au-dessus de 50000 vues.
+    Change le seuil pour 10000 et lance les deux versions : sans `DISTINCT`, `Bricologie`
+    sort **deux fois**. Une requête juste sur un jeu de données ne l'est pas sur un autre.
+
+## 7. Un schéma que tu n'as jamais vu
+
+Au bac, le schéma t'est donné et tu ne l'as jamais manipulé. Il ne ressemble pas forcément
+au nôtre : rien n'oblige une clé primaire à s'appeler `id_quelque_chose`, ni une clé
+étrangère à porter le même nom que la clé primaire qu'elle désigne.
+
+<pre>
+auteur(<u>id_auteur</u>, nom, pays)
+livre(<u>isbn</u>, titre, annee, #ecrit_par)
+</pre>
+
+!!! question "Exercice 6"
+    Sur ton cahier, sans console, comme au bac.
+
+    1. Quelle est la clé primaire de `livre` ? Quelle est sa clé étrangère, et quelle clé
+       primaire désigne-t-elle ?
+    2. Écris la requête qui donne le titre de chaque livre et le nom de son auteur.
+    3. Écris la requête qui donne les titres des livres dont l'auteur est français, c'est-à-dire
+       dont le `pays` vaut `'France'`.
+    4. Un élève écrit `JOIN auteur ON livre.id_auteur = auteur.id_auteur`. Que répond la
+       machine, et pourquoi ?
+
+??? success "Correction de l'exercice 6"
+    1. Clé primaire `isbn`, qui n'est pas un numéro inventé pour la table mais le numéro
+       international du livre. Clé étrangère `ecrit_par`, qui désigne `auteur.id_auteur`.
+
+    2. Le titre de chaque livre et le nom de son auteur.
+
+        ```sql
+        SELECT livre.titre, auteur.nom
+        FROM livre
+        JOIN auteur ON livre.ecrit_par = auteur.id_auteur;
+        ```
+
+    3. Les mêmes tables, plus une condition sur l'auteur.
+
+        ```sql
+        SELECT livre.titre
+        FROM livre
+        JOIN auteur ON livre.ecrit_par = auteur.id_auteur
+        WHERE auteur.pays = 'France';
+        ```
+
+    4. Elle répond `no such column: livre.id_auteur`. Cette colonne n'existe pas, la clé
+       étrangère s'appelant ici `ecrit_par`. Égaliser deux colonnes **parce qu'elles portent
+       le même nom** est une habitude prise sur un seul schéma, et elle ne survit pas au
+       premier autre. Ce que le schéma te dit, c'est quelle colonne **en désigne** une autre,
+       et c'est cela qui s'écrit après `ON`.
 
 ## 8. Trois requêtes à juger
 
@@ -343,14 +369,15 @@ Voici trois requêtes censées répondre à la question : **« Donne le titre de
 chaîne Bricologie. »**
 
 !!! question "Exercice 7"
-    Pour chacune, dis dans laquelle des trois situations elle se trouve, et justifie en une
-    phrase.
+    **Ne lance rien tant que tu n'as pas écrit tes réponses.**
 
-    - elle répond à la question,
-    - elle est refusée,
-    - elle est acceptée, mais elle ne répond pas à la question posée.
+    1. Commence par là : combien de lignes la bonne réponse doit-elle compter ?
+    2. Pour chacune des trois requêtes, dis dans laquelle des trois situations elle se
+       trouve, et justifie en une phrase.
 
-    **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
+        - elle répond à la question,
+        - elle est refusée,
+        - elle est acceptée, mais elle ne répond pas à la question posée.
 
     ```sql
     -- Requête A
@@ -366,22 +393,27 @@ chaîne Bricologie. »**
 
     -- Requête C
     SELECT video.titre
-    FROM chaine, video
+    FROM chaine
+    JOIN video
     WHERE chaine.nom = 'Bricologie';
     ```
 
 ??? warning "Correction de l'exercice 7"
-    - **A : refusée.** `no such column: chaine.nom`. La table `chaine` n'est pas dans le
-      `FROM`, donc ses colonnes n'existent pas pour cette requête. Celle-là se repère **à la
-      lecture seule**, sans la lancer.
-    - **B : elle répond.** 2 lignes, `Réparer un robinet` et `Poser une étagère`.
-    - **C : acceptée, et fausse.** 4 lignes : les 4 titres de la base. La condition filtre
-      bien les chaînes, mais aucune égalité de clés ne vient réduire le produit cartésien.
-      Le résultat a l'air d'une réponse, il contient deux titres de trop.
+    1. **Deux**, `Bricologie` ayant deux vidéos.
+    2. Les trois cas y sont, un par requête.
 
-    C est le cas qu'aucun message ne signale : requête acceptée, tableau plausible, mauvaise
-    question. Le seul moyen de le repérer est d'avoir compté les lignes attendues avant de
-    lancer.
+        - **A : refusée.** `no such column: chaine.nom`. La table `chaine` n'est pas dans le
+          `FROM`, donc ses colonnes n'existent pas pour cette requête. Celle-là se repère
+          **à la lecture seule**, sans la lancer.
+        - **B : elle répond.** 2 lignes, `Réparer un robinet` et `Poser une étagère`.
+        - **C : acceptée, et fausse.** 4 lignes, c'est-à-dire les 4 titres de la base. Il
+          manque le `ON`, donc aucun couple n'est écarté : il n'y a pas de jointure, mais le
+          produit cartésien, que le `WHERE` réduit aux 4 couples de `Bricologie`.
+
+    **C est le cas qu'aucun message ne signale**, et c'est le plus coûteux. La requête est
+    acceptée, le tableau est plausible, chaque ligne portant un titre de vidéo. Rien dans son
+    aspect ne trahit la faute : **c'est le compte des lignes**, deux attendues et quatre
+    obtenues. D'où la question 1, qui n'est pas un préliminaire mais l'outil de détection.
 
 ## 9. Pour aller plus loin : trois tables
 
