@@ -8,8 +8,8 @@ caché trois choses.
   tout ce que tu avais écrit disparaissait avec l'ancienne.
 - **Personne ne se connectait.** Pas de compte, pas de mot de passe, rien à nommer.
 
-Un vrai système de gestion de bases de données n'est rien de tout cela. Il tourne en
-permanence sur une machine, il garde ce qu'on lui écrit, et il faut s'y connecter pour lui
+Un vrai système de gestion de bases de données est l'inverse sur ces trois points. Il tourne
+en permanence sur une machine, il garde ce qu'on lui écrit, et il faut s'y connecter pour lui
 parler. C'est ici que tu passes à un vrai, et c'est le dernier SQL que tu écriras dans ce
 chapitre : tu vas installer **PostgreSQL**, créer ta base, et la remplir toi-même.
 
@@ -52,22 +52,14 @@ L'invite devient `videos=#`. Les lignes qui commencent par `\` ne sont pas du SQ
 des commandes de `psql` lui-même. `\c` change de base, `\q` quitte, `\dt` liste les tables,
 `\d chaine` décrit une table.
 
-!!! question "Exercice 1"
-    Connecte-toi, crée la base `videos`, entre dedans, puis lance `\dt`. Que répond le
-    serveur, et pourquoi ?
-
-??? warning "Correction de l'exercice 1"
-    ```
-    Did not find any relations.
-    ```
-
-    La base existe, elle est **vide** : créer une base ne crée aucune table. C'est la
-    différence entre l'armoire et ce qu'on range dedans.
+Lance `\dt` tout de suite : le serveur répond `Did not find any relations.` Ta base existe et
+elle est **vide**, car créer une base ne crée aucune table. C'est la différence entre l'armoire
+et ce qu'on range dedans.
 
 ## 2. Où tu écris tes requêtes
 
 Tu peux taper une requête directement après l'invite, et c'est pratique pour une ligne. Mais
-une requête qu'on tape disparaît.
+une requête tapée ne se relit pas, ne se corrige pas et ne se rend pas.
 
 Dans VS Code, crée un répertoire `sgbd` à la racine de ton dépôt. Tes requêtes y vivront dans
 des fichiers `.sql`, que tu pourras relire, corriger et rendre. Pour exécuter un fichier :
@@ -138,8 +130,10 @@ Crée le fichier `sgbd/videos.sql` et copie ce qui suit dedans, puis lance `\i s
     ```
 
 Le serveur répond `CREATE TABLE` trois fois, puis `INSERT 0 4`, `INSERT 0 4` et `INSERT 0 3`.
-Ce dernier nombre est **le nombre de lignes ajoutées** : PostgreSQL te dit toujours combien de
-lignes une requête a touchées, ce que la console du navigateur ne faisait pas.
+Dans `INSERT 0 3`, c'est le **second** nombre qui compte, le 3 : c'est le nombre de lignes
+ajoutées. Le premier vaut toujours 0 et ne te servira jamais. Retiens surtout ceci :
+PostgreSQL te dit **toujours** combien de lignes une requête a touchées, ce que la console du
+navigateur ne faisait pas.
 
 Lance maintenant `\d chaine`. Il affiche les colonnes, mais aussi deux lignes que tu reverras :
 
@@ -155,20 +149,18 @@ la clé primaire et à la clé étrangère. Retiens-les : ce sont ces noms-là q
 quand tu feras une faute.
 
 !!! warning "Repartir d'une base intacte"
-    Tu vas casser des choses, et c'est le but. Pour tout remettre à neuf, il faut d'abord
-    sortir de la base qu'on veut supprimer, car on ne supprime pas celle où l'on se trouve :
+    Tu vas casser des choses, et c'est le but. Prépare donc un second fichier,
+    `sgbd/neuf.sql`, qui tient en deux lignes :
 
     ```sql
-    \c postgres
-    DROP DATABASE videos;
-    CREATE DATABASE videos;
-    \c videos
+    DROP TABLE IF EXISTS commentaire, video, chaine;
     \i sgbd/videos.sql
     ```
 
-    Garde cette séquence sous la main dans un fichier `sgbd/neuf.sql`. Attention, les deux
-    premières lignes ne peuvent pas aller dans un fichier exécuté depuis `videos` : tu les
-    tapes, puis tu lances le reste.
+    Un `\i sgbd/neuf.sql` te rend alors une base intacte. Les trois tables sont nommées dans
+    une **seule** instruction, et c'est ce qui permet de ne pas se soucier de leur ordre.
+    Supprimées une par une, il faudrait commencer par `commentaire`, pour la raison qui fait
+    tout l'objet de la section 7.
 
 --8<-- "bdd-donnees.md"
 
@@ -182,14 +174,14 @@ VALUES (7, 'Atelier vidéo', 0);
 On nomme la table, puis les colonnes entre parenthèses, puis les valeurs dans le **même
 ordre**. Le texte entre apostrophes simples, les nombres sans.
 
-!!! question "Exercice 2"
+!!! question "Exercice 1"
     Lance la requête ci-dessus, puis `SELECT * FROM chaine;` pour vérifier que la ligne est
     là. Combien la table compte-t-elle de lignes ?
 
     Ajoute ensuite une vidéo de ton choix publiée par cette nouvelle chaîne, avec le numéro
     20.
 
-??? warning "Correction de l'exercice 2"
+??? warning "Correction de l'exercice 1"
     La table `chaine` compte **5** lignes.
 
     ```sql
@@ -216,7 +208,7 @@ La base ne se laisse pas écrire n'importe comment. Pour chacun des trois cas qu
 
 ### Refus 1
 
-!!! question "Exercice 3"
+!!! question "Exercice 2"
     Cette requête passe-t-elle ?
 
     **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
@@ -226,7 +218,7 @@ La base ne se laisse pas écrire n'importe comment. Pour chacun des trois cas qu
     VALUES (2, 'Autre chaine', 10);
     ```
 
-??? warning "Correction de l'exercice 3"
+??? warning "Correction de l'exercice 2"
     Elle échoue :
 
     ```
@@ -246,7 +238,7 @@ La base ne se laisse pas écrire n'importe comment. Pour chacun des trois cas qu
 Une nouvelle chaîne publie sa première vidéo. Quelqu'un écrit les deux requêtes dans cet
 ordre.
 
-!!! question "Exercice 4"
+!!! question "Exercice 3"
     Laquelle des deux échoue, et pourquoi ?
 
     **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
@@ -262,7 +254,7 @@ ordre.
     Puis recommence en les lançant **dans l'autre ordre**, avec les numéros 15 et 6. Que se
     passe-t-il ?
 
-??? warning "Correction de l'exercice 4"
+??? warning "Correction de l'exercice 3"
     Dans cet ordre, la **première** échoue :
 
     ```
@@ -279,7 +271,7 @@ ordre.
 
 ### Refus 3
 
-!!! question "Exercice 5"
+!!! question "Exercice 4"
     Que fait cette requête ?
 
     **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
@@ -289,7 +281,7 @@ ordre.
     WHERE id_chaine = 1;
     ```
 
-??? warning "Correction de l'exercice 5"
+??? warning "Correction de l'exercice 4"
     Elle échoue :
 
     ```
@@ -332,7 +324,7 @@ SET titre = 'Réparer un robinet qui fuit', duree_s = 560
 WHERE id_video = 10;
 ```
 
-!!! question "Exercice 6"
+!!! question "Exercice 5"
     Dans cet ordre.
 
     1. La chaîne `Nuit du code` vient de gagner 400 abonnés. Mets son nombre d'abonnés à jour
@@ -341,7 +333,7 @@ WHERE id_video = 10;
     3. Toutes les vidéos de moins de 200 secondes passent à 0 vue. Écris la requête, **prédis
        combien de lignes elle touche**, puis vérifie sur la réponse du serveur.
 
-??? warning "Correction de l'exercice 6"
+??? warning "Correction de l'exercice 5"
     ```sql
     UPDATE chaine
     SET abonnes = abonnes + 400
@@ -371,11 +363,11 @@ WHERE id_commentaire = 102;
 
 Même remarque que pour `UPDATE`, en pire : `DELETE FROM commentaire;` vide la table entière.
 
-!!! question "Exercice 7"
+!!! question "Exercice 6"
     Écris la requête qui supprime tous les commentaires de la vidéo 10. Combien de lignes
     sont supprimées ?
 
-??? warning "Correction de l'exercice 7"
+??? warning "Correction de l'exercice 6"
     ```sql
     DELETE FROM commentaire
     WHERE id_video = 10;
@@ -385,7 +377,9 @@ Même remarque que pour `UPDATE`, en pire : `DELETE FROM commentaire;` vide la t
 
 ## 7. Supprimer dans le bon ordre
 
-Reprends le refus 3 : on veut vraiment supprimer la chaîne 1, avec tout ce qui en dépend.
+Repars d'une base intacte (`\i sgbd/neuf.sql`), car l'exercice précédent a déjà vidé les
+commentaires de la vidéo 10. Reprends ensuite le refus 3 : on veut vraiment supprimer la
+chaîne 1, avec tout ce qui en dépend.
 
 Puisqu'une ligne ne peut pas être supprimée tant que quelque chose la désigne, il faut
 commencer par ce qui désigne et finir par ce qui est désigné.
@@ -418,14 +412,15 @@ Tu n'as pas à croire ces nombres sur parole, c'est le serveur qui les donne. Le
 le plus instructif : la vidéo 11 n'a aucun commentaire, donc la requête ne supprime rien, et
 **ne supprimer rien n'est pas une erreur**.
 
-!!! question "Exercice 8"
+!!! question "Exercice 7"
     Repars d'une base intacte, puis réponds sur ton cahier avant de lancer quoi que ce soit.
+    Les décomptes ci-dessous n'ont de sens que sur une base neuve.
 
     1. On veut supprimer la chaîne 2. Écris la suite complète de requêtes, dans l'ordre.
     2. Combien de lignes chacune supprime-t-elle ?
     3. Que se passerait-il si on lançait ta dernière requête en premier ?
 
-??? warning "Correction de l'exercice 8"
+??? warning "Correction de l'exercice 7"
     ```sql
     DELETE FROM commentaire
     WHERE id_video = 12;
