@@ -45,15 +45,14 @@ entre `video` et `commentaire`.
 « Donne le nom des chaînes et le titre de leurs vidéos de plus de 50000 vues. »
 
 !!! question "Exercice 1"
-    Essaie d'y répondre avec ce que tu sais déjà, puis lance ta requête.
-
-    **Pourquoi** n'y arrives-tu pas ? Regarde le schéma ci-dessus avant de répondre.
+    **Pourquoi** ne peux-tu pas répondre à cette question avec ce que tu connais ? Regarde
+    le schéma ci-dessus, et dis dans quelle table se trouve chacune des deux informations
+    demandées.
 
 ??? warning "Correction de l'exercice 1"
-    Parce que tu ne sais interroger qu'**une table à la fois**, et que la réponse en demande
-    deux : le nom est dans `chaine`, le titre est dans `video`. La clause `FROM` ne nomme
-    qu'une table, donc la clause `SELECT` ne peut piocher que dans celle-là. Si tu as essayé
-    `SELECT nom, titre FROM video;`, tu as obtenu `no such column: nom`.
+    Le nom est dans `chaine`, le titre est dans `video`. Les deux informations sont donc
+    dans **deux tables différentes**, alors que la clause `FROM` ne nomme qu'une table : la
+    clause `SELECT` ne peut piocher que dans celle-là.
 
     Le schéma dit aussi par où la réponse va passer : les deux tables partagent la colonne
     `id_chaine`.
