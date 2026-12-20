@@ -122,8 +122,15 @@
 
 code, pre, .highlight code {
   font-family: 'JetBrains Mono', monospace !important;
-  font-variant-ligatures: common-ligatures;
-  font-feature-settings: 'liga' 1, 'calt' 1;
+  /* Ligatures DESACTIVEES le 20/12/2026, mesure au navigateur. JetBrains Mono
+     est une police a ligatures de programmation : avec 'liga' et 'calt'
+     actives, `<>` s'affichait en losange, `!=` en signe different, `<=` et
+     `>=` en symboles mathematiques, `->` en fleche. Sur un site de cours
+     c'est ce qu'il ne faut pas : l'eleve doit pouvoir TAPER ce qu'il lit, et
+     un losange ne se tape pas. Les deux proprietes sont necessaires, la
+     seconde seule ne suffit pas. */
+  font-variant-ligatures: none;
+  font-feature-settings: normal;
   font-size: 0.95em;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -156,8 +163,15 @@ code, pre, .highlight code {
 
 p code, li code, td code {
   font-family: 'JetBrains Mono', monospace !important;
-  font-variant-ligatures: common-ligatures;
-  font-feature-settings: 'liga' 1, 'calt' 1;
+  /* Ligatures DESACTIVEES le 20/12/2026, mesure au navigateur. JetBrains Mono
+     est une police a ligatures de programmation : avec 'liga' et 'calt'
+     actives, `<>` s'affichait en losange, `!=` en signe different, `<=` et
+     `>=` en symboles mathematiques, `->` en fleche. Sur un site de cours
+     c'est ce qu'il ne faut pas : l'eleve doit pouvoir TAPER ce qu'il lit, et
+     un losange ne se tape pas. Les deux proprietes sont necessaires, la
+     seconde seule ne suffit pas. */
+  font-variant-ligatures: none;
+  font-feature-settings: normal;
 }
 
 /* =========================
@@ -1078,3 +1092,147 @@ details.gated-locked > summary::after {
                font-family: var(--md-code-font); font-size: .78em; opacity: .85; }
 .fdp-ok { color: var(--md-typeset-color); font-weight: bold; }
 .fdp-ko { color: #d32f2f; }
+
+/* --- Console SQL flottante (docs/javascripts/sql-flottant.js) ---
+   Même habillage que la console Python flottante, mais le contenu est la
+   console du greffon sqlite-console, simplement déplacée. */
+
+#sql-flottant {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 560px;
+  height: 420px;
+  background: white;
+  border: 2px solid #009688;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+}
+
+[data-md-color-scheme="slate"] #sql-flottant {
+  background: #1e1e1e;
+  border-color: #26a69a;
+}
+
+#sql-flottant.reduit {
+  height: auto;
+}
+
+#sql-flottant-corps {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  padding: 10px 12px 12px;
+}
+
+/* La console du greffon occupe tout le corps, l'éditeur en haut et le
+   résultat dessous, seul le résultat défilant. */
+#sql-flottant-corps > div[id^="ide"] {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+#sql-flottant-corps label,
+#sql-flottant-corps br {
+  display: none;
+}
+
+/* min-height : la page apprend a ecrire UNE CLAUSE PAR LIGNE, donc une requete
+   courante fait trois ou quatre lignes. L'editeur s'ouvrait sur une seule et
+   grandissait a la frappe, ce qui donne l'impression qu'on ecrit dans un champ
+   de recherche. Quatre lignes des l'ouverture. */
+#sql-flottant-corps .CodeMirror {
+  flex: 0 0 auto;
+  min-height: 5.5em;
+  max-height: 40%;
+  border: 1px solid rgba(0,0,0,0.2);
+  border-radius: 4px;
+}
+
+[data-md-color-scheme="slate"] #sql-flottant-corps .CodeMirror {
+  border-color: rgba(255,255,255,0.2);
+}
+
+#sql-flottant-corps .sqlbutton {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin: 8px 0;
+}
+
+#sql-flottant-corps .sqloutput {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+}
+
+/* Le greffon centre ses tableaux (margin:auto), ce qui laisse le resultat
+   flottant au milieu du vide dans un panneau haut. On le cale a gauche,
+   sous le bouton. */
+#sql-flottant-corps .sqltable {
+  margin: 0 0 10px 0;
+}
+
+#sql-flottant-corps .sqlerror {
+  margin: 0 0 8px 0;
+}
+
+#sql-flottant-rappel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  min-width: 50px;
+  height: 50px;
+  padding: 0 14px;
+  background: #009688;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 9998;
+  display: none;
+  transition: transform 0.2s;
+}
+
+#sql-flottant-rappel:hover {
+  transform: scale(1.08);
+}
+
+.sql-flottant-place {
+  border-left: 4px solid #009688;
+  padding: 0.2em 0 0.2em 1em;
+  margin: 1em 0;
+}
+
+.sql-flottant-place p {
+  margin: 0.4em 0;
+}
+
+.sql-flottant-ouvrir {
+  font: inherit;
+  cursor: pointer;
+  padding: 0.25em 0.9em;
+  border: none;
+  border-radius: 4px;
+  background: var(--md-primary-fg-color);
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  #sql-flottant {
+    width: calc(100vw - 24px);
+    height: 55vh;
+    bottom: 10px;
+    right: 12px;
+  }
+}
