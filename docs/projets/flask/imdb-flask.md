@@ -121,7 +121,7 @@ L'application a besoin de deux bibliothèques, **Flask** pour le serveur web et
 **psycopg** pour parler à PostgreSQL. Depuis la racine de ton dépôt :
 
 ```bash
-uv add flask "psycopg[binary]"
+uv add flask "psycopg[binary,pool]"
 ```
 
 Lance-la, toujours depuis la racine de ton dépôt :
@@ -173,8 +173,8 @@ dedans, et elles partent avec `nsi push`.
     yeux pendant tout le projet.
 
 !!! question "Qui a demandé quoi"
-    Il arrive qu'une ligne `GET /favicon.ico` apparaisse dans le journal, alors que tu
-    n'as cliqué sur rien de tel.
+    Une ligne `GET /static/favicon.ico` apparaît dans le journal, alors que tu n'as
+    cliqué sur rien de tel.
 
     Explique en une phrase ce qui l'a provoquée.
 
@@ -194,7 +194,7 @@ le moment où tu cliques sur `Interstellar` et le moment où PostgreSQL travaill
 ```
 A. PostgreSQL exécute la requête et rend des lignes de valeurs.
 B. Le navigateur envoie « GET /film/tt0816692 » au serveur.
-C. `un_film` ouvre une connexion et exécute une requête SQL.
+C. `un_film` prend une connexion à la base et exécute une requête SQL.
 D. Flask reconnaît l'URL, choisit la fonction `fiche` et lui passe « tt0816692 ».
 E. Tu cliques sur le lien « Interstellar ».
 F. `fiche` demande le film au service, en appelant `films_db.un_film`.
@@ -306,7 +306,7 @@ sequenceDiagram
 ```
 python/imdb/
 ├── app.py                    l'application, et les contrôleurs qu'elle branche
-├── database.py               l'adresse de la base
+├── database.py               l'adresse de la base, et le pool de connexions
 ├── modele.py                 la forme des données qui circulent
 ├── controleurs/
 │   ├── films.py              les routes des films, écrites
@@ -314,11 +314,13 @@ python/imdb/
 ├── services/
 │   ├── films_db.py           les requêtes des films, quatre à écrire
 │   └── personnes_db.py       deux requêtes à écrire (partie 6)
-└── templates/
-    ├── squelette.html.j2     le gabarit commun
-    ├── liste_films.html.j2   la liste
-    ├── detail_film.html.j2   la fiche d'un film
-    └── detail_personne.html.j2   la fiche d'une personne
+├── templates/
+│   ├── squelette.html.j2     le gabarit commun
+│   ├── liste_films.html.j2   la liste
+│   ├── detail_film.html.j2   la fiche d'un film
+│   └── detail_personne.html.j2   la fiche d'une personne
+└── static/
+    └── favicon.ico           l'icône de l'onglet
 ```
 
 | Couche | Où | Ce qu'elle sait faire | Ce qu'elle ignore |
