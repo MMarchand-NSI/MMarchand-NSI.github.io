@@ -15,6 +15,11 @@ renvoie à quelque chose que tu as manipulé.
 | **clé étrangère** | l'attribut qui renvoie à la clé primaire d'une autre table | `id_chaine` dans `video` |
 | **schéma relationnel** | la liste des tables avec leurs attributs et leurs clés | ci-dessous |
 
+Deux d'entre eux ne sont pas nouveaux : tu t'es servi de la **clé primaire** et de la **clé
+étrangère** dès la page sur la [jointure](jointure.md), puisque ce sont elles qui disent
+quels couples garder. Les quatre autres nomment des choses que tu manipules depuis la
+première page.
+
 !!! warning "Ce sont les six mots du programme, et il n'y en a pas d'autres"
     Tu peux croiser ailleurs les mots *surclé*, *clé candidate*, *n-uplet*, *instance* ou
     *algèbre relationnelle*. Ils ne sont **pas au programme** et ne sont jamais demandés au
