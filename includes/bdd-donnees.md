@@ -14,6 +14,7 @@
     | 1 | Bricologie | 14200 |
     | 2 | Cuisine du dimanche | 8300 |
     | 3 | Nuit du code | 2100 |
+    | 4 | Potager urbain | 600 |
 
     `video`
 

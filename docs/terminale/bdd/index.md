@@ -38,7 +38,7 @@ La base contient trois tables : `chaine`, `video` et `commentaire`.
     nombre de lignes et le nom de ses colonnes.
 
 ??? warning "Correction de l'exercice 1"
-    `chaine` : 3 lignes, colonnes `id_chaine`, `nom`, `abonnes`.
+    `chaine` : 4 lignes, colonnes `id_chaine`, `nom`, `abonnes`.
 
     `video` : 4 lignes, colonnes `id_video`, `titre`, `duree_s`, `vues`, `id_chaine`.
 
@@ -132,7 +132,7 @@ et c'est leur seul intérêt quand il est déjà le bon.
     WHERE nom = 'Nuit du code';
     ```
 
-    Elles rendent 3, 2, 3, 1 et 1 ligne.
+    Elles rendent 3, 3, 3, 1 et 1 ligne.
 
     Attention à la 1 : « au moins 300 » s'écrit `>= 300`, pas `> 300`.
 
@@ -176,7 +176,7 @@ Tu les as toutes écrites. Elles ne font pas la même chose, et c'est une questi
     ```
 
 ??? warning "Correction de l'exercice 4"
-    3 lignes et 3 colonnes. Puis 3 lignes et 1 colonne : sans `WHERE`, aucune ligne n'est
+    4 lignes et 3 colonnes. Puis 4 lignes et 1 colonne : sans `WHERE`, aucune ligne n'est
     retirée. Puis 2 lignes et 2 colonnes. Puis 3 lignes et 1 colonne.
 
 ## 5. Trier, compter, dédoublonner
@@ -268,9 +268,9 @@ FROM commentaire;
     ```
 
     La 1 rend 4 lignes, en tête `Résoudre un labyrinthe` et ses 900 secondes. La 2 rend une
-    seule ligne contenant **3**. La 4 de même, contenant **3** : les vidéos 10, 11 et 12.
+    seule ligne contenant **4**. La 4 de même, contenant **3** : les vidéos 10, 11 et 12.
 
-    La 5 rend **161500** vues, la 6 **900** secondes, la 7 **8200** abonnés. Chacune est une
+    La 5 rend **161500** vues, la 6 **900** secondes, la 7 **6300** abonnés. Chacune est une
     table d'une ligne et une colonne.
 
     Pour la 8 : **3 lignes** sans `DISTINCT`, **2** avec. La première répond à « combien de

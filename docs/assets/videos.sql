@@ -2,6 +2,10 @@
 -- Trois relations, deux clés étrangères, une instance minuscule : elle tient
 -- à l'oeil, ce qui permet de prédire le résultat d'une requête avant de
 -- l'exécuter.
+--
+-- La chaîne 4 n'a DÉLIBÉRÉMENT aucune vidéo, et les vidéos 11 et 13 aucun
+-- commentaire : sans cela, aucune jointure de ce chapitre ne perdrait de
+-- ligne, et les élèves croiraient qu'une jointure conserve tout.
 
 PRAGMA foreign_keys = ON;
 
@@ -31,7 +35,8 @@ CREATE TABLE commentaire (
 INSERT INTO chaine (id_chaine, nom, abonnes) VALUES
     (1, 'Bricologie',          14200),
     (2, 'Cuisine du dimanche',  8300),
-    (3, 'Nuit du code',         2100);
+    (3, 'Nuit du code',         2100),
+    (4, 'Potager urbain',        600);
 
 INSERT INTO video (id_video, titre, duree_s, vues, id_chaine) VALUES
     (10, 'Réparer un robinet',     540, 91000, 1),

@@ -127,7 +127,7 @@ FROM chaine, video;
     1. **Quatre couples**, cette chaîne étant accolée à chacune des quatre vidéos :
        (Nuit du code, Réparer un robinet), (Nuit du code, Poser une étagère),
        (Nuit du code, Pâte à crêpes), (Nuit du code, Résoudre un labyrinthe).
-    2. **12 couples**, soit $3 \times 4$, et **8 colonnes**, soit $3 + 5$. Les colonnes des
+    2. **16 couples**, soit $4 \times 4$, et **8 colonnes**, soit $3 + 5$. Les colonnes des
        deux tables sont mises bout à bout : le produit porte sur les lignes, jamais sur les
        colonnes.
     3. **Un seul**, `Résoudre un labyrinthe`. Les trois autres accolent cette chaîne à des
@@ -153,8 +153,14 @@ FROM chaine, video
 WHERE chaine.id_chaine = video.id_chaine;
 ```
 
-Douze couples en entrée, quatre en sortie, un par vidéo. Une jointure n'est donc pas un
+Seize couples en entrée, quatre en sortie, un par vidéo. Une jointure n'est donc pas un
 collage de deux tableaux côte à côte : c'est un **filtre sur les couples**.
+
+Regarde aussi qui n'est plus là. La chaîne `Potager urbain` n'a publié aucune vidéo, donc
+aucun couple la concernant ne vérifie l'égalité des clés, et elle ne survit à aucune
+jointure. **Une jointure fait disparaître les lignes qui n'ont pas de partenaire dans
+l'autre table.** Les quatre chaînes sont toujours dans la base, c'est le résultat de la
+requête qui n'en montre que trois.
 
 !!! fondamental "L'écriture attendue au bac"
     La même jointure s'écrit avec le mot `JOIN`, et le résultat est **strictement
@@ -184,8 +190,10 @@ collage de deux tableaux côte à côte : c'est un **filtre sur les couples**.
 Il reste alors à filtrer les lignes voulues, puis à choisir les colonnes à afficher.
 
 !!! question "Exercice 4"
-    Avant de les lancer, écris combien de lignes et combien de colonnes rend chacune de ces
-    deux requêtes.
+    1. Avant de les lancer, écris combien de lignes et combien de colonnes rend chacune de
+       ces deux requêtes.
+    2. Combien de chaînes différentes apparaissent dans le résultat de la jointure de cette
+       section, celle sans `WHERE` ? Et combien la table `chaine` en compte-t-elle ?
 
     ```sql
     SELECT *
@@ -200,17 +208,22 @@ Il reste alors à filtrer les lignes voulues, puis à choisir les colonnes à af
     ```
 
 ??? warning "Correction de l'exercice 4"
-    La première rend **2 lignes et 8 colonnes**, la seconde **2 lignes et 2 colonnes**.
+    1. La première rend **2 lignes et 8 colonnes**, la seconde **2 lignes et 2 colonnes**.
 
-    Le `WHERE` fait passer de 4 couples à 2. Le `SELECT` ne change pas le nombre de lignes,
-    il change le nombre de colonnes.
+        Le `WHERE` fait passer de 4 couples à 2. Le `SELECT` ne change pas le nombre de
+        lignes, il change le nombre de colonnes.
 
-    | nom | titre |
-    |---|---|
-    | Bricologie | Réparer un robinet |
-    | Cuisine du dimanche | Pâte à crêpes |
+        | nom | titre |
+        |---|---|
+        | Bricologie | Réparer un robinet |
+        | Cuisine du dimanche | Pâte à crêpes |
 
-    C'est la réponse à la question de la section 2.
+        C'est la réponse à la question de la section 2.
+
+    2. **Trois** chaînes apparaissent, sur **quatre** dans la table. `Potager urbain` manque,
+       faute d'avoir publié quoi que ce soit. Une jointure ne garde que ce qui a un
+       partenaire, et une question comme « combien ai-je de chaînes » ne se répond donc
+       jamais sur le résultat d'une jointure.
 
 ??? note "La même chose en Python"
     Si les deux tables étaient des listes de dictionnaires, tu saurais déjà écrire cette

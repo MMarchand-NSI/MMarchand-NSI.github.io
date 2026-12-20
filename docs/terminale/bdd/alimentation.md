@@ -23,7 +23,7 @@ le bac en demande au moins un dans presque tous ses exercices.
 
 ```sql
 INSERT INTO chaine (id_chaine, nom, abonnes)
-VALUES (4, 'Atelier vidéo', 0);
+VALUES (7, 'Atelier vidéo', 0);
 ```
 
 On nomme la table, puis les colonnes entre parenthèses, puis les valeurs dans le **même
@@ -37,14 +37,14 @@ ordre**. Le texte entre apostrophes simples, les nombres sans.
     20.
 
 ??? warning "Correction de l'exercice 1"
-    La table `chaine` compte **4** lignes.
+    La table `chaine` compte **5** lignes.
 
     ```sql
     INSERT INTO video (id_video, titre, duree_s, vues, id_chaine)
-    VALUES (20, 'Premier montage', 250, 0, 4);
+    VALUES (20, 'Premier montage', 250, 0, 7);
     ```
 
-    Le dernier nombre est **4** : il dit que la vidéo appartient à la chaîne 4.
+    Le dernier nombre est **7** : il dit que la vidéo appartient à la chaîne 7.
 
 Les sujets de bac écrivent aussi la forme courte, sans la liste des colonnes :
 
