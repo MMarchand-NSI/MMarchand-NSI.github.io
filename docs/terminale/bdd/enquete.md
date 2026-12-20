@@ -3,11 +3,13 @@
 Un meurtre a été commis à SQL City le 15 janvier 2018. L'enquête n'a jamais abouti et le
 dossier est resté ouvert.
 
-La police locale ne t'envoie pas un rapport. Elle t'envoie le **dump** de sa base de données,
-c'est-à-dire le contenu entier de ses tables exporté dans un fichier de texte : les ordres
-`CREATE TABLE` qui décrivent le schéma, puis toutes les lignes. Un dump est ce qu'on garde
-quand on sauvegarde une base, et ce qu'on rejoue quand on la remet en service ailleurs. Celui
-de SQL City pèse près de trois mégaoctets et contient dix mille personnes.
+La police locale ne t'envoie pas un rapport. Elle t'envoie le **dump** de sa base de données :
+le schéma de ses tables et tout ce qu'elles contiennent, dans un seul fichier. Un dump est ce
+qu'on garde quand on sauvegarde une base, et ce qu'on rejoue quand on la remet en service
+ailleurs. Celui de SQL City pèse un peu plus d'un mégaoctet et contient dix mille personnes.
+
+N'essaie pas de l'ouvrir dans ton éditeur, il est compressé et illisible. Il ne se lit qu'en
+le rejouant dans un serveur, puis en l'interrogeant.
 
 Tout ce que la police sait est dedans. Personne ne t'indiquera quelle table regarder.
 
@@ -18,7 +20,7 @@ ton répertoire personnel.
 
 ```bash
 cd ~
-curl -O https://mmarchand-nsi.github.io/assets/police.sql
+curl -O https://mmarchand-nsi.github.io/assets/police.dump
 ```
 
 Crée ensuite une base vide pour l'accueillir :
@@ -27,46 +29,52 @@ Crée ensuite une base vide pour l'accueillir :
 psql -h localhost -U postgres -c "CREATE DATABASE police;"
 ```
 
-Puis rejoue le dump dedans. L'option `-f` donne à `psql` un fichier à exécuter, sans entrer
-dans une session :
+Puis rejoue le dump dedans. `pg_restore` est l'outil qui fait cela, et il s'installe avec
+PostgreSQL :
 
 ```bash
-psql -h localhost -U postgres -d police -f police.sql
+pg_restore -h localhost -U postgres -d police police.dump
 ```
 
-Le serveur répond une ligne par ordre exécuté. Les lignes `COPY 10011` et `COPY 20011`
-annoncent le nombre de lignes chargées dans chaque table. Le chargement prend quelques
-secondes.
+Il ne dit rien, et c'est bon signe : il ne parle que pour signaler une erreur. Le chargement
+prend quelques secondes.
 
-!!! fondamental "Pourquoi un fichier et pas `\i`"
-    Un dump reconfigure la session pendant son chargement. Si tu le rejoues par `\i` depuis une
-    session de travail, les tables seront bien créées, mais la même session ne les verra plus
-    et te répondra `relation "person" does not exist`. Charger par `-f` tient le chargement à
-    part, et ta session de travail commence après, propre.
+!!! fondamental "Un dump n'est pas une base"
+    Le fichier que tu viens de télécharger n'est pas interrogeable. C'est une **copie**, que
+    seul un serveur sait relire. La base, elle, est maintenant dans ton PostgreSQL, et elle y
+    restera quand tu fermeras tout. Tu peux effacer le fichier, et tu peux aussi le rejouer
+    sur une autre machine : c'est précisément ce que la police a fait pour te l'envoyer.
 
-Connecte-toi enfin pour travailler :
+Connecte-toi pour travailler :
 
 ```bash
 psql -h localhost -U postgres -d police
 ```
+
+Vérifie tout de suite avec `\dt` : **neuf** tables. Si tu n'en vois aucune, le chargement a
+échoué et il faut reprendre au `CREATE DATABASE`.
 
 ## 2. Reconnaître le terrain
 
 Avant de chercher qui que ce soit, regarde ce que la police possède.
 
 !!! question "Exercice 1"
-    Liste les tables de la base, puis décris celles qui te paraissent utiles. Pour chacune,
-    note en une ligne ce qu'une de ses lignes représente, et quelle colonne est sa clé
-    primaire.
+    Décris les tables qui te paraissent utiles. Pour chacune, note en une ligne ce qu'une de
+    ses lignes représente, et quelle colonne est sa clé primaire. Une des tables n'a pas de
+    clé primaire du tout : nomme-la, et dis ce que la police perd en ne lui en ayant pas
+    donné.
 
     ??? tip "Indice léger"
-        Deux commandes de `psql` suffisent, et tu les connais toutes les deux.
+        Une commande de `psql` te donne tout cela table par table.
 
     ??? tip "Indice plus précis"
-        `\dt` liste les tables. `\d person` décrit une table : ses colonnes, leur type, et
-        les contraintes posées dessus.
+        `\d person` décrit une table : ses colonnes, leur type, et les contraintes posées
+        dessus. Quand une clé primaire existe, elle apparaît sous `Indexes`, suivie de la
+        colonne entre parenthèses.
 
-Neuf tables, dont une vide. La table `solution` servira à la fin.
+Huit tables portent des données, la neuvième est vide : `solution` servira à la fin. Et rien
+n'empêche aujourd'hui la police d'enregistrer deux fois le même rapport de scène de crime,
+puisque aucune colonne n'y est déclarée unique.
 
 !!! question "Exercice 2"
     La table `person` a une colonne `license_id`, qui désigne une ligne de `drivers_license`.
