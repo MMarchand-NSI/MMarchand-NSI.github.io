@@ -101,18 +101,6 @@ $$A \times B = \{(1, x), (1, y), (1, z), (2, x), (2, y), (2, z)\}$$
 
 Six couples, c'est-à-dire $2 \times 3$. D'où le nom de produit.
 
-!!! question "Exercice 3"
-    Sur ton cahier, avec $A = \{x, y, z\}$ et $B = \{\alpha, \beta\}$.
-
-    1. Écris $A \times B$.
-    2. Écris $A \times A$, aussi noté $A^2$.
-    3. Combien d'éléments compte $B \times B \times B$, aussi noté $B^3$ ? Écris-les.
-
-??? warning "Correction de l'exercice 3"
-    1. $A \times B = \{(x, \alpha), (x, \beta), (y, \alpha), (y, \beta), (z, \alpha), (z, \beta)\}$, soit 6 couples.
-    2. $A^2 = \{(x, x), (x, y), (x, z), (y, x), (y, y), (y, z), (z, x), (z, y), (z, z)\}$, soit 9 couples.
-    3. $2 \times 2 \times 2 = 8$ triplets : $(\alpha, \alpha, \alpha)$, $(\alpha, \alpha, \beta)$, $(\alpha, \beta, \alpha)$, $(\alpha, \beta, \beta)$, $(\beta, \alpha, \alpha)$, $(\beta, \alpha, \beta)$, $(\beta, \beta, \alpha)$, $(\beta, \beta, \beta)$.
-
 **SQL sait faire cela sur deux tables.** Il suffit d'en nommer deux dans le `FROM`, séparées
 par une virgule. Chaque ligne du résultat est un couple, une ligne de `chaine` accolée à une
 ligne de `video`.
@@ -122,20 +110,31 @@ SELECT *
 FROM chaine, video;
 ```
 
-!!! question "Exercice 4"
-    Avant de lancer la requête, écris ta réponse. `chaine` a 3 lignes et 3 colonnes, `video`
-    a 4 lignes et 5 colonnes.
+!!! question "Exercice 3"
+    Sur ton cahier, **avant** de lancer la requête.
 
-    1. Combien de **lignes** ce produit cartésien rend-il ?
-    2. Combien de **colonnes** ?
+    1. Écris tous les couples (nom, titre) que ce produit cartésien forme pour la seule
+       chaîne `Nuit du code`. Combien y en a-t-il ?
+    2. Combien de couples le produit cartésien compte-t-il **en tout** ? Combien de colonnes ?
+    3. Parmi les couples de la question 1, combien correspondent à une vidéo réellement
+       publiée par `Nuit du code` ?
+    4. Et sur les couples du produit entier, combien ont un sens ? Pourquoi ce nombre-là ?
 
-    Lance ensuite la requête pour vérifier.
+    Lance ensuite la requête pour vérifier tes comptes.
 
-??? warning "Correction de l'exercice 4"
-    1. **12 lignes**, soit $3 \times 4$ : chaque chaîne est accolée à **chacune** des quatre
-       vidéos.
-    2. **8 colonnes**, soit $3 + 5$ : les colonnes des deux tables sont mises bout à bout.
-       Le produit porte sur les lignes, jamais sur les colonnes.
+??? warning "Correction de l'exercice 3"
+    1. **Quatre couples**, cette chaîne étant accolée à chacune des quatre vidéos :
+       (Nuit du code, Réparer un robinet), (Nuit du code, Poser une étagère),
+       (Nuit du code, Pâte à crêpes), (Nuit du code, Résoudre un labyrinthe).
+    2. **12 couples**, soit $3 \times 4$, et **8 colonnes**, soit $3 + 5$. Les colonnes des
+       deux tables sont mises bout à bout : le produit porte sur les lignes, jamais sur les
+       colonnes.
+    3. **Un seul**, `Résoudre un labyrinthe`. Les trois autres accolent cette chaîne à des
+       vidéos qui ne sont pas les siennes.
+    4. **Quatre**, un par vidéo. Chaque vidéo appartient à exactement une chaîne, donc chaque
+       ligne de `video` donne exactement un couple qui a un sens. Retiens-le pour prédire le
+       résultat d'une jointure : **le nombre de couples utiles est le nombre de lignes de la
+       table qui porte la clé étrangère.**
 
 Regarde ces 12 lignes. On y lit que `Nuit du code` a publié `Pâte à crêpes`, et aussi
 `Réparer un robinet`, et aussi les deux autres vidéos. Sur les 12 couples, **8 sont faux** :
@@ -185,7 +184,7 @@ collage de deux tableaux côte à côte : c'est un **filtre sur les couples**.
 
 Il reste alors à filtrer les lignes voulues, puis à choisir les colonnes à afficher.
 
-!!! question "Exercice 5"
+!!! question "Exercice 4"
     Avant de les lancer, écris combien de lignes et combien de colonnes rend chacune de ces
     deux requêtes.
 
@@ -201,7 +200,7 @@ Il reste alors à filtrer les lignes voulues, puis à choisir les colonnes à af
     WHERE video.vues > 50000;
     ```
 
-??? warning "Correction de l'exercice 5"
+??? warning "Correction de l'exercice 4"
     La première rend **2 lignes et 8 colonnes**, la seconde **2 lignes et 2 colonnes**.
 
     Le `WHERE` fait passer de 4 couples à 2. Le `SELECT` ne change pas le nombre de lignes,
@@ -213,15 +212,6 @@ Il reste alors à filtrer les lignes voulues, puis à choisir les colonnes à af
     | Cuisine du dimanche | Pâte à crêpes |
 
     C'est la réponse à la question de la section 2.
-
-**Trois choses à retenir, et elles valent pour toutes les jointures.**
-
-1. **L'unité de travail est la ligne, pas la table.** Le produit cartésien et le `JOIN`
-   manipulent des **couples de lignes**, le `WHERE` des lignes. La seule clause qui parle de
-   colonnes est le `SELECT`.
-2. **Le `JOIN` filtre, il n'assemble pas.** Il part des 12 couples et en jette 8.
-3. **`ON` et `WHERE` ne travaillent pas au même moment.** `ON` dit quels couples ont un sens,
-   `WHERE` dit quelles lignes on garde ensuite.
 
 ??? note "La même chose en Python"
     Si les deux tables étaient des listes de dictionnaires, tu saurais déjà écrire cette
@@ -270,7 +260,10 @@ au brouillon avant d'écrire la moindre requête.
 
 ## 6. Une requête acceptée n'est pas une requête juste
 
-!!! question "Exercice 6"
+Cette requête est censée répondre à : **« Donne le nom de chaque chaîne et le titre de ses
+vidéos. »**
+
+!!! question "Exercice 5"
     Écris ta réponse sur ton cahier.
 
     **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
@@ -281,24 +274,24 @@ au brouillon avant d'écrire la moindre requête.
     JOIN video;
     ```
 
-    1. Cette requête est-elle refusée ?
-    2. Combien de lignes rend-elle ?
-    3. Le résultat a-t-il l'air faux quand on le regarde ?
+    1. Combien de lignes la bonne réponse doit-elle compter ?
+    2. Cette requête est-elle refusée ? Combien de lignes rend-elle ?
+    3. Lance-la. Combien de vidéos attribue-t-elle à `Bricologie` ? Est-ce exact ?
 
-??? warning "Correction de l'exercice 6"
-    1. **Non.** Elle est acceptée sans le moindre message.
-    2. **12 lignes**, c'est-à-dire le produit cartésien tout entier.
-    3. **Non, et c'est tout le problème.** Chaque ligne a l'air correcte : un nom de chaîne,
-       un titre de vidéo. Rien ne signale que `Nuit du code` est présentée comme l'autrice de
-       `Pâte à crêpes`.
+??? warning "Correction de l'exercice 5"
+    1. **Quatre**, une par vidéo, chaque vidéo ayant exactement une chaîne.
+    2. **Non, elle n'est pas refusée**, et elle rend **12 lignes**, soit trois fois trop.
+    3. Elle en attribue **quatre** à `Bricologie`, dont `Pâte à crêpes` et
+       `Résoudre un labyrinthe`, qui ne sont pas les siennes. `Bricologie` en a deux.
 
-    Sans `ON`, aucune paire n'est écartée : il n'y a pas de jointure, seulement le produit
-    cartésien. Et cela ne provoque **aucune erreur**. Le seul moyen de le repérer est de
-    **compter les lignes attendues avant de lancer la requête**.
+    Sans `ON`, aucun couple n'est écarté : il n'y a pas de jointure, seulement le produit
+    cartésien. Et cela ne provoque **aucune erreur**. Le résultat est un tableau plausible,
+    chaque ligne portant un nom de chaîne et un titre de vidéo. **C'est le compte des lignes
+    qui trahit la faute, pas leur aspect**, et il faut donc l'avoir prévu avant de lancer.
 
 ## 7. Écrire des jointures
 
-!!! question "Exercice 7"
+!!! question "Exercice 6"
     Écris chaque requête, puis vérifie dans la console. Donne aussi, avant de lancer, le
     nombre de lignes que tu attends.
 
@@ -312,7 +305,7 @@ au brouillon avant d'écrire la moindre requête.
     Ces deux-là ne joignent pas `chaine` et `video`, mais `video` et `commentaire`. Cherche
     la colonne qui est dans ces deux tables.
 
-??? warning "Correction de l'exercice 7"
+??? warning "Correction de l'exercice 6"
     ```sql
     SELECT video.titre
     FROM chaine
@@ -349,7 +342,7 @@ au brouillon avant d'écrire la moindre requête.
 Voici trois requêtes censées répondre à la question : **« Donne le titre des vidéos de la
 chaîne Bricologie. »**
 
-!!! question "Exercice 8"
+!!! question "Exercice 7"
     Pour chacune, dis dans laquelle des trois situations elle se trouve, et justifie en une
     phrase.
 
@@ -377,7 +370,7 @@ chaîne Bricologie. »**
     WHERE chaine.nom = 'Bricologie';
     ```
 
-??? warning "Correction de l'exercice 8"
+??? warning "Correction de l'exercice 7"
     - **A : refusée.** `no such column: chaine.nom`. La table `chaine` n'est pas dans le
       `FROM`, donc ses colonnes n'existent pas pour cette requête. Celle-là se repère **à la
       lecture seule**, sans la lancer.
