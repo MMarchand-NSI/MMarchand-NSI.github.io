@@ -17,10 +17,13 @@ le bac en demande au moins un dans presque tous ses exercices.
 
 <div data-sql-flottant="true"></div>
 
+--8<-- "bdd-donnees.md"
+
 ## 1. Ajouter une ligne
 
 ```sql
-INSERT INTO chaine (id_chaine, nom, abonnes) VALUES (4, 'Atelier vidéo', 0);
+INSERT INTO chaine (id_chaine, nom, abonnes)
+VALUES (4, 'Atelier vidéo', 0);
 ```
 
 On nomme la table, puis les colonnes entre parenthèses, puis les valeurs dans le **même
@@ -38,7 +41,7 @@ ordre**. Le texte entre apostrophes simples, les nombres sans.
 
     ```sql
     INSERT INTO video (id_video, titre, duree_s, vues, id_chaine)
-      VALUES (20, 'Premier montage', 250, 0, 4);
+    VALUES (20, 'Premier montage', 250, 0, 4);
     ```
 
     Le dernier nombre est **4** : il dit que la vidéo appartient à la chaîne 4.
@@ -46,7 +49,8 @@ ordre**. Le texte entre apostrophes simples, les nombres sans.
 Les sujets de bac écrivent aussi la forme courte, sans la liste des colonnes :
 
 ```sql
-INSERT INTO chaine VALUES (9, 'Atelier son', 0);
+INSERT INTO chaine
+VALUES (9, 'Atelier son', 0);
 ```
 
 Elle marche, mais elle oblige à donner **toutes** les valeurs, dans l'ordre exact de la
@@ -65,7 +69,8 @@ La base ne se laisse pas écrire n'importe comment. Pour chacun des trois cas qu
     **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
 
     ```sql
-    INSERT INTO chaine (id_chaine, nom, abonnes) VALUES (2, 'Autre chaine', 10);
+    INSERT INTO chaine (id_chaine, nom, abonnes)
+    VALUES (2, 'Autre chaine', 10);
     ```
 
 ??? warning "Correction de l'exercice 2"
@@ -90,8 +95,10 @@ ordre.
 
     ```sql
     INSERT INTO video (id_video, titre, duree_s, vues, id_chaine)
-      VALUES (14, 'Premier montage', 250, 0, 5);
-    INSERT INTO chaine (id_chaine, nom, abonnes) VALUES (5, 'Studio du soir', 0);
+    VALUES (14, 'Premier montage', 250, 0, 5);
+
+    INSERT INTO chaine (id_chaine, nom, abonnes)
+    VALUES (5, 'Studio du soir', 0);
     ```
 
     Puis recommence en les lançant **dans l'autre ordre**, avec les numéros 15 et 6. Que se
@@ -118,7 +125,8 @@ ordre.
     **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
 
     ```sql
-    DELETE FROM chaine WHERE id_chaine = 1;
+    DELETE FROM chaine
+    WHERE id_chaine = 1;
     ```
 
 ??? warning "Correction de l'exercice 4"
@@ -137,7 +145,9 @@ ordre.
 ## 3. Modifier des lignes
 
 ```sql
-UPDATE video SET vues = 91500 WHERE id_video = 10;
+UPDATE video
+SET vues = 91500
+WHERE id_video = 10;
 ```
 
 Trois morceaux, et chacun compte.
@@ -154,7 +164,9 @@ Trois morceaux, et chacun compte.
 On peut modifier plusieurs colonnes en une fois, séparées par des virgules :
 
 ```sql
-UPDATE video SET titre = 'Réparer un robinet qui fuit', duree_s = 560 WHERE id_video = 10;
+UPDATE video
+SET titre = 'Réparer un robinet qui fuit', duree_s = 560
+WHERE id_video = 10;
 ```
 
 !!! question "Exercice 5"
@@ -168,9 +180,17 @@ UPDATE video SET titre = 'Réparer un robinet qui fuit', duree_s = 560 WHERE id_
 
 ??? warning "Correction de l'exercice 5"
     ```sql
-    UPDATE chaine SET abonnes = abonnes + 400 WHERE nom = 'Nuit du code';
-    UPDATE video  SET titre = 'Sortir du labyrinthe' WHERE id_video = 13;
-    UPDATE video  SET vues = 0 WHERE duree_s < 200;
+    UPDATE chaine
+    SET abonnes = abonnes + 400
+    WHERE nom = 'Nuit du code';
+
+    UPDATE video
+    SET titre = 'Sortir du labyrinthe'
+    WHERE id_video = 13;
+
+    UPDATE video
+    SET vues = 0
+    WHERE duree_s < 200;
     ```
 
     La troisième touche **une seule** ligne, la vidéo 12 qui dure 180 secondes.
@@ -181,7 +201,8 @@ UPDATE video SET titre = 'Réparer un robinet qui fuit', duree_s = 560 WHERE id_
 ## 4. Supprimer des lignes
 
 ```sql
-DELETE FROM commentaire WHERE id_commentaire = 102;
+DELETE FROM commentaire
+WHERE id_commentaire = 102;
 ```
 
 Même remarque que pour `UPDATE`, en pire : `DELETE FROM commentaire;` vide la table entière.
@@ -192,7 +213,8 @@ Même remarque que pour `UPDATE`, en pire : `DELETE FROM commentaire;` vide la t
 
 ??? warning "Correction de l'exercice 6"
     ```sql
-    DELETE FROM commentaire WHERE id_video = 10;
+    DELETE FROM commentaire
+    WHERE id_video = 10;
     ```
 
     **Deux** lignes, les commentaires 100 et 101.
@@ -205,10 +227,17 @@ Puisqu'une ligne ne peut pas être supprimée tant que quelque chose la désigne
 commencer par ce qui désigne et finir par ce qui est désigné.
 
 ```sql
-DELETE FROM commentaire WHERE id_video = 10;
-DELETE FROM commentaire WHERE id_video = 11;
-DELETE FROM video       WHERE id_chaine = 1;
-DELETE FROM chaine      WHERE id_chaine = 1;
+DELETE FROM commentaire
+WHERE id_video = 10;
+
+DELETE FROM commentaire
+WHERE id_video = 11;
+
+DELETE FROM video
+WHERE id_chaine = 1;
+
+DELETE FROM chaine
+WHERE id_chaine = 1;
 ```
 
 Les commentaires des vidéos de la chaîne, puis les vidéos de la chaîne, puis la chaîne. Les
@@ -224,9 +253,14 @@ décomptes sont 2, 0, 2 et 1 ligne.
 
 ??? warning "Correction de l'exercice 7"
     ```sql
-    DELETE FROM commentaire WHERE id_video = 12;
-    DELETE FROM video       WHERE id_chaine = 2;
-    DELETE FROM chaine      WHERE id_chaine = 2;
+    DELETE FROM commentaire
+    WHERE id_video = 12;
+
+    DELETE FROM video
+    WHERE id_chaine = 2;
+
+    DELETE FROM chaine
+    WHERE id_chaine = 2;
     ```
 
     1 ligne, puis 1 ligne, puis 1 ligne. La chaîne 2 n'a qu'une vidéo, la 12, qui porte un

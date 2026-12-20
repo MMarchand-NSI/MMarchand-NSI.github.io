@@ -9,6 +9,9 @@ hooks:
 # toujours un redémarrage.
 watch:
   - corrections.yml
+  # includes/ vit hors de docs/ pour ne pas devenir une page du site : sans
+  # cette ligne, mkdocs serve ne verrait pas ses modifications.
+  - includes
 
 site_url: https://mmarchand-nsi.github.io/
 
@@ -64,6 +67,14 @@ extra:
 
 markdown_extensions:
   - admonition
+  # Les donnees du chapitre « Bases de donnees » vivent une seule fois, dans
+  # includes/bdd-donnees.md, et sont incluses par les trois pages a console :
+  # une correction ne peut pas contredire la base chargee. check_paths fait
+  # ECHOUER le build sur une inclusion introuvable, au lieu de la laisser
+  # passer en silence.
+  - pymdownx.snippets:
+      base_path: ['includes']
+      check_paths: true
   - attr_list
   - footnotes
   - md_in_html

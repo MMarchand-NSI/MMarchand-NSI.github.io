@@ -1144,8 +1144,13 @@ details.gated-locked > summary::after {
   display: none;
 }
 
+/* min-height : la page apprend a ecrire UNE CLAUSE PAR LIGNE, donc une requete
+   courante fait trois ou quatre lignes. L'editeur s'ouvrait sur une seule et
+   grandissait a la frappe, ce qui donne l'impression qu'on ecrit dans un champ
+   de recherche. Quatre lignes des l'ouverture. */
 #sql-flottant-corps .CodeMirror {
   flex: 0 0 auto;
+  min-height: 5.5em;
   max-height: 40%;
   border: 1px solid rgba(0,0,0,0.2);
   border-radius: 4px;

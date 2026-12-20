@@ -23,6 +23,8 @@ Les deux tables ont pourtant un point commun : la colonne `id_chaine` est dans l
 Dans `chaine` elle numérote les chaînes, dans `video` elle dit **à quelle chaîne la vidéo
 appartient**. C'est par là que la réponse passera.
 
+--8<-- "bdd-donnees.md"
+
 ## 2. Les quatre étapes, et il faut les produire soi-même
 
 Une requête sur deux tables se construit en quatre temps. **Remplis le tableau avant de
@@ -44,18 +46,22 @@ lancer quoi que ce soit** : c'est en comptant toi-même que le mécanisme s'inst
     **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
 
     ```sql
-    SELECT * FROM chaine, video;
+    SELECT *
+    FROM chaine, video;
 
-    SELECT * FROM chaine
-      JOIN video ON chaine.id_chaine = video.id_chaine;
+    SELECT *
+    FROM chaine
+    JOIN video ON chaine.id_chaine = video.id_chaine;
 
-    SELECT * FROM chaine
-      JOIN video ON chaine.id_chaine = video.id_chaine
-      WHERE video.vues > 50000;
+    SELECT *
+    FROM chaine
+    JOIN video ON chaine.id_chaine = video.id_chaine
+    WHERE video.vues > 50000;
 
-    SELECT chaine.nom, video.titre FROM chaine
-      JOIN video ON chaine.id_chaine = video.id_chaine
-      WHERE video.vues > 50000;
+    SELECT chaine.nom, video.titre
+    FROM chaine
+    JOIN video ON chaine.id_chaine = video.id_chaine
+    WHERE video.vues > 50000;
     ```
 
 ??? warning "Correction de l'exercice 2"
@@ -130,7 +136,9 @@ Face à une question qui mélange deux tables.
     **Ne lance pas la requête tant que tu n'as pas écrit ta réponse.**
 
     ```sql
-    SELECT chaine.nom, video.titre FROM chaine JOIN video;
+    SELECT chaine.nom, video.titre
+    FROM chaine
+    JOIN video;
     ```
 
     1. Cette requête est-elle refusée ?
@@ -166,24 +174,29 @@ Face à une question qui mélange deux tables.
 
 ??? warning "Correction de l'exercice 4"
     ```sql
-    SELECT video.titre FROM chaine
-      JOIN video ON chaine.id_chaine = video.id_chaine
-      WHERE chaine.nom = 'Bricologie';
+    SELECT video.titre
+    FROM chaine
+    JOIN video ON chaine.id_chaine = video.id_chaine
+    WHERE chaine.nom = 'Bricologie';
 
-    SELECT chaine.nom FROM chaine
-      JOIN video ON chaine.id_chaine = video.id_chaine
-      WHERE video.titre = 'Pâte à crêpes';
+    SELECT chaine.nom
+    FROM chaine
+    JOIN video ON chaine.id_chaine = video.id_chaine
+    WHERE video.titre = 'Pâte à crêpes';
 
-    SELECT commentaire.texte FROM video
-      JOIN commentaire ON video.id_video = commentaire.id_video
-      WHERE video.titre = 'Réparer un robinet';
+    SELECT commentaire.texte
+    FROM video
+    JOIN commentaire ON video.id_video = commentaire.id_video
+    WHERE video.titre = 'Réparer un robinet';
 
-    SELECT chaine.nom FROM chaine
-      JOIN video ON chaine.id_chaine = video.id_chaine
-      WHERE video.vues > 50000;
+    SELECT chaine.nom
+    FROM chaine
+    JOIN video ON chaine.id_chaine = video.id_chaine
+    WHERE video.vues > 50000;
 
-    SELECT DISTINCT video.titre FROM video
-      JOIN commentaire ON video.id_video = commentaire.id_video;
+    SELECT DISTINCT video.titre
+    FROM video
+    JOIN commentaire ON video.id_video = commentaire.id_video;
     ```
 
     Elles rendent 2, 1, 2, 2 et 2 lignes.
@@ -208,15 +221,20 @@ chaîne Bricologie. »**
 
     ```sql
     -- Requête A
-    SELECT video.titre FROM video WHERE chaine.nom = 'Bricologie';
+    SELECT video.titre
+    FROM video
+    WHERE chaine.nom = 'Bricologie';
 
     -- Requête B
-    SELECT video.titre FROM chaine
-      JOIN video ON chaine.id_chaine = video.id_chaine
-      WHERE chaine.nom = 'Bricologie';
+    SELECT video.titre
+    FROM chaine
+    JOIN video ON chaine.id_chaine = video.id_chaine
+    WHERE chaine.nom = 'Bricologie';
 
     -- Requête C
-    SELECT video.titre FROM chaine, video WHERE chaine.nom = 'Bricologie';
+    SELECT video.titre
+    FROM chaine, video
+    WHERE chaine.nom = 'Bricologie';
     ```
 
 ??? warning "Correction de l'exercice 5"
