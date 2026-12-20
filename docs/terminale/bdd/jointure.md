@@ -137,14 +137,10 @@ FROM chaine, video;
        résultat d'une jointure : **le nombre de couples utiles est le nombre de lignes de la
        table qui porte la clé étrangère.**
 
-Regarde ces 12 lignes. On y lit que `Nuit du code` a publié `Pâte à crêpes`, et aussi
-`Réparer un robinet`, et aussi les deux autres vidéos. Sur les 12 couples, **8 sont faux** :
-ils accolent une chaîne à une vidéo qui n'est pas la sienne.
-
-Il n'y en a que 4 qui ont un sens, et la base dit lesquels. C'est exactement ce que porte la
-clé étrangère : `video.id_chaine` annonce à quelle ligne de `chaine` la vidéo appartient. Les
-bons couples sont donc ceux où cette **clé étrangère est égale à la clé primaire** qu'elle
-désigne.
+Ce que tu viens de compter à la main, la base sait le faire seule, et c'est la **clé
+étrangère** qui le lui dit : `video.id_chaine` annonce à quelle ligne de `chaine` chaque
+vidéo appartient. Les bons couples sont donc ceux où cette **clé étrangère est égale à la
+clé primaire** qu'elle désigne.
 
 ## 4. Une jointure est un sous-ensemble du produit cartésien
 
@@ -178,8 +174,10 @@ collage de deux tableaux côte à côte : c'est un **filtre sur les couples**.
     Trois règles d'écriture.
 
     - Après `JOIN`, la seconde table, puis `ON` et l'égalité des deux clés.
-    - Quand un nom de colonne existe dans les deux tables, il faut le préfixer par sa table,
-      comme `chaine.id_chaine`.
+    - Quand un nom de colonne existe dans les deux tables, il **faut** le préfixer par sa
+      table, comme `chaine.id_chaine`. Préfixer est toujours autorisé, même quand ce n'est
+      pas obligatoire, et c'est ce que fait toute cette page : tu n'as alors pas à te
+      demander si le nom est ambigu, et la requête dit d'où vient chaque colonne.
     - L'égalité du `ON` relie **la clé étrangère à la clé primaire qu'elle désigne**, jamais
       deux colonnes choisies au hasard.
 
@@ -242,8 +240,9 @@ Il reste alors à filtrer les lignes voulues, puis à choisir les colonnes à af
     est la jointure : il n'en garde que 4.
 
     Ce que SQL apporte n'est pas le calcul, que tu sais écrire. C'est que tu dis **ce que tu
-    veux** sans dire comment le chercher, et que le système choisit lui-même la façon la plus
-    rapide de le faire.
+    veux** sans dire **comment** le chercher : c'est le système qui décide par où passer. Sur
+    quatre vidéos, la double boucle Python suffit. Sur quelques millions, le système dispose
+    de chemins qu'elle n'a pas, et c'est tout l'intérêt de ne pas lui avoir imposé le sien.
 
 ## 5. La méthode, en trois temps
 
