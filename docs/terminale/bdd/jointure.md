@@ -45,9 +45,7 @@ entre `video` et `commentaire`.
 « Donne le nom des chaînes et le titre de leurs vidéos de plus de 50000 vues. »
 
 !!! question "Exercice 1"
-    **Pourquoi** ne peux-tu pas répondre à cette question avec ce que tu connais ? Regarde
-    le schéma ci-dessus, et dis dans quelle table se trouve chacune des deux informations
-    demandées.
+    **Pourquoi** ne peux-tu pas répondre à cette question avec ce que tu connais ?
 
 ??? warning "Correction de l'exercice 1"
     Le nom est dans `chaine`, le titre est dans `video`. Les deux informations sont donc
