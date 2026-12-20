@@ -3,9 +3,9 @@
 Jusqu'ici tu as travaillé dans la console du navigateur. Elle t'a rendu service, et elle t'a
 caché trois choses.
 
-- **Il n'y avait pas de serveur.** La base tournait dans ton onglet, et nulle part ailleurs.
-- **Il n'y avait pas de base.** Elle renaissait à chaque rechargement de la page, toujours
-  identique.
+- **Il n'y avait pas de serveur.** Le moteur tournait dans ton onglet, et nulle part ailleurs.
+- **Rien n'était conservé.** La base renaissait identique à chaque rechargement de la page, et
+  tout ce que tu avais écrit disparaissait avec l'ancienne.
 - **Personne ne se connectait.** Pas de compte, pas de mot de passe, rien à nommer.
 
 Un vrai système de gestion de bases de données n'est rien de tout cela. Il tourne en
@@ -40,7 +40,8 @@ Le mot de passe est `postgres`. L'invite change et devient `postgres=#` : tu es 
 `-U postgres` dit sous quel nom, et `postgres` est le compte administrateur, celui qui a tous
 les droits. `-h localhost` dit sur quelle machine, ici la tienne.
 
-Le serveur ne contient encore aucune base utile. Crée la tienne, puis entre dedans :
+Tu es entré dans une base nommée `postgres`, qui sert à l'administration du serveur et où tu
+n'as rien à faire. Crée la tienne, puis entre dedans :
 
 ```sql
 CREATE DATABASE videos;
@@ -50,20 +51,6 @@ CREATE DATABASE videos;
 L'invite devient `videos=#`. Les lignes qui commencent par `\` ne sont pas du SQL : ce sont
 des commandes de `psql` lui-même. `\c` change de base, `\q` quitte, `\dt` liste les tables,
 `\d chaine` décrit une table.
-
-`\d chaine` mérite un essai dès que tes tables seront chargées. Il affiche les colonnes, mais
-aussi deux lignes que tu reverras :
-
-```
-Indexes:
-    "chaine_pkey" PRIMARY KEY, btree (id_chaine)
-Referenced by:
-    TABLE "video" CONSTRAINT "video_id_chaine_fkey" FOREIGN KEY (id_chaine) REFERENCES chaine(id_chaine)
-```
-
-`chaine_pkey` et `video_id_chaine_fkey` sont les **noms** que le serveur a donnés tout seul à
-la clé primaire et à la clé étrangère. Retiens-les : ce sont ces noms-là qu'il te renverra
-quand tu feras une faute.
 
 !!! question "Exercice 1"
     Connecte-toi, crée la base `videos`, entre dedans, puis lance `\dt`. Que répond le
@@ -153,6 +140,19 @@ Crée le fichier `sgbd/videos.sql` et copie ce qui suit dedans, puis lance `\i s
 Le serveur répond `CREATE TABLE` trois fois, puis `INSERT 0 4`, `INSERT 0 4` et `INSERT 0 3`.
 Ce dernier nombre est **le nombre de lignes ajoutées** : PostgreSQL te dit toujours combien de
 lignes une requête a touchées, ce que la console du navigateur ne faisait pas.
+
+Lance maintenant `\d chaine`. Il affiche les colonnes, mais aussi deux lignes que tu reverras :
+
+```
+Indexes:
+    "chaine_pkey" PRIMARY KEY, btree (id_chaine)
+Referenced by:
+    TABLE "video" CONSTRAINT "video_id_chaine_fkey" FOREIGN KEY (id_chaine) REFERENCES chaine(id_chaine)
+```
+
+`chaine_pkey` et `video_id_chaine_fkey` sont les **noms** que le serveur a donnés tout seul à
+la clé primaire et à la clé étrangère. Retiens-les : ce sont ces noms-là qu'il te renverra
+quand tu feras une faute.
 
 !!! warning "Repartir d'une base intacte"
     Tu vas casser des choses, et c'est le but. Pour tout remettre à neuf, il faut d'abord
