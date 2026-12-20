@@ -1,27 +1,62 @@
 # La jointure
 
-Jusqu'ici chaque requête n'interrogeait qu'**une** table. Cette page apprend à en interroger
-deux à la fois, ce que les sujets de bac demandent dans presque tous leurs exercices.
+Jusqu'ici chaque requête n'interrogeait qu'**une** table : la clause `FROM` n'en nommait
+qu'une seule. Cette page apprend à en interroger deux à la fois, ce que les sujets de bac
+demandent dans presque tous leurs exercices.
+
+Voici d'abord la base en entier, avec ses trois tables et ce qui les relie.
+
+```mermaid
+erDiagram
+  direction LR
+  chaine ||--o{ video : "publie"
+  video ||--o{ commentaire : "reçoit"
+  chaine {
+    int id_chaine
+    text nom
+    int abonnes
+  }
+  video {
+    int id_video
+    text titre
+    int duree_s
+    int vues
+    int id_chaine
+  }
+  commentaire {
+    int id_commentaire
+    text texte
+    text jour
+    int id_video
+  }
+```
+
+Une chaîne publie plusieurs vidéos, une vidéo reçoit plusieurs commentaires. Chaque lien
+tient à **une colonne présente dans les deux tables** : `id_chaine` numérote les chaînes dans
+`chaine`, et dit dans `video` à quelle chaîne la vidéo appartient. Même chose pour `id_video`
+entre `video` et `commentaire`.
 
 {{sqlide titre="Console SQL:" init="assets/videos.sql" espace="videos"}}
 
 <div data-sql-flottant="true"></div>
 
-## 1. Le problème
+## 1. Ce que tu ne sais pas encore faire
 
 « Donne le nom des chaînes et le titre de leurs vidéos de plus de 50000 vues. »
 
 !!! question "Exercice 1"
-    Essaie d'y répondre avec ce que tu sais déjà, puis lance ta requête. Que se passe-t-il ?
+    Essaie d'y répondre avec ce que tu sais déjà, puis lance ta requête.
+
+    **Pourquoi** n'y arrives-tu pas ? Regarde le schéma ci-dessus avant de répondre.
 
 ??? warning "Correction de l'exercice 1"
-    Impossible. Le nom est dans `chaine`, le titre est dans `video`, et un `SELECT` sur une
-    seule table ne peut pas sortir les deux. Si tu as essayé
+    Parce que tu ne sais interroger qu'**une table à la fois**, et que la réponse en demande
+    deux : le nom est dans `chaine`, le titre est dans `video`. La clause `FROM` ne nomme
+    qu'une table, donc la clause `SELECT` ne peut piocher que dans celle-là. Si tu as essayé
     `SELECT nom, titre FROM video;`, tu as obtenu `no such column: nom`.
 
-Les deux tables ont pourtant un point commun : la colonne `id_chaine` est dans les deux.
-Dans `chaine` elle numérote les chaînes, dans `video` elle dit **à quelle chaîne la vidéo
-appartient**. C'est par là que la réponse passera.
+    Le schéma dit aussi par où la réponse va passer : les deux tables partagent la colonne
+    `id_chaine`.
 
 --8<-- "bdd-donnees.md"
 
