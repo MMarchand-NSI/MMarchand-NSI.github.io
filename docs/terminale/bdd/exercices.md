@@ -59,6 +59,12 @@ stocker cette lettre. Ce n'est pas une faute de frappe, et ce n'est pas réparé
        plus 250000 km².
     4. La capitale de la Côte d'Ivoire (`Côte d'Ivoire`).
 
+??? info "Ce que tu dois obtenir"
+    Dans l'ordre : **1, 3, 8 et 1 ligne**.
+
+    La 1 rend **80716000**. La 2 rend `Denmark` 5634437, `Norway` 5124383 et `Sweden`
+    9675885. La 3 va de `Belarus` à `United Kingdom`. La 4 rend `Yamoussoukro`.
+
 ??? warning "Correction de l'exercice 6"
     ```sql
     SELECT population
@@ -78,9 +84,6 @@ stocker cette lettre. Ce n'est pas une faute de frappe, et ce n'est pas réparé
     WHERE name = 'Côte d''Ivoire';
     ```
 
-    Elles rendent 1, 3, 8 et 1 lignes. La population de l'Allemagne est 80716000, la
-    capitale de la Côte d'Ivoire est Yamoussoukro.
-
     La 2 demande trois conditions reliées par `OR` : une ligne est gardée si elle remplit
     l'une **ou** l'autre.
 
@@ -97,6 +100,14 @@ stocker cette lettre. Ce n'est pas une faute de frappe, et ce n'est pas réparé
        d'habitants.
     6. Le nom et la population des pays d'Océanie (`Oceania`), du plus peuplé au moins
        peuplé.
+
+??? info "Ce que tu dois obtenir"
+    Dans l'ordre : **195, 5, 4, 8, 6 et 14 lignes**.
+
+    La 2 rend `Brazil`, `China`, `India`, `Indonesia` et `United States`. La 3 rend
+    `Djibouti`, `Luxembourg`, `San Marino` et `Singapore`. La 5 ajoute `Bangladesh`, `Japan`
+    et `Pakistan` aux trois pays d'Asie de la 2. La 6 commence par `Australia` et finit par
+    `Nauru`.
 
 ??? warning "Correction de l'exercice 7"
     ```sql
@@ -125,13 +136,10 @@ stocker cette lettre. Ce n'est pas une faute de frappe, et ce n'est pas réparé
     ORDER BY population DESC;
     ```
 
-    Elles rendent 195, 5, 4, 8, 6 et 14 lignes.
+    La 4 rend trois pays de plus que la 2 : le `OR` ajoute l'Australie, le Canada et la
+    Russie, qui sont vastes sans être très peuplés.
 
-    La 2 en rend cinq (Brésil, Chine, Inde, Indonésie, États-Unis), la 4 en rend huit : le
-    `OR` ajoute l'Australie, le Canada et la Russie, qui sont vastes sans être très peuplés.
-
-    La 3 compare **deux colonnes** au lieu de comparer une colonne à un texte, et rend
-    Djibouti, le Luxembourg, Saint-Marin et Singapour.
+    La 3 compare **deux colonnes** au lieu de comparer une colonne à un texte.
 
 ## 3. Les prix Nobel
 
@@ -150,6 +158,11 @@ trois colonnes et 907 lignes.
     7. L'année, le domaine et le lauréat des prix de 1980 qui ne sont ni en chimie ni en
        médecine.
     8. L'année et le domaine du prix reçu par Eugene O'Neill.
+
+??? info "Ce que tu dois obtenir"
+    Dans l'ordre : **8, 1, 1, 35, 10, 3, 4 et 1 ligne**.
+
+    La 2 rend `John Steinbeck`. La 3 rend 1921 et `physics`. La 8 rend 1936 et `literature`.
 
 ??? warning "Correction de l'exercice 8"
     ```sql
@@ -186,9 +199,6 @@ trois colonnes et 907 lignes.
     WHERE winner = 'Eugene O''Neill';
     ```
 
-    Elles rendent 8, 1, 1, 35, 10, 3, 4 et 1 lignes. Einstein a reçu le prix de physique de
-    1921, Eugene O'Neill le prix de littérature de 1936.
-
     Les parenthèses de la 6 ne changent pas le résultat, `AND` étant déjà évalué avant `OR`.
     Elles sont là pour que le regroupement se voie.
 
@@ -203,6 +213,12 @@ Tu ne peux plus vérifier à l'œil : la table a 195 lignes. C'est la machine qu
     4. Le nombre de pays dont la superficie dépasse 1000000 km².
     5. La superficie du plus grand pays.
     6. La population moyenne des pays d'Europe (`Europe`).
+
+??? info "Ce que tu dois obtenir"
+    Chacune rend **une seule ligne**, sauf la 2 qui en rend **8**.
+
+    Dans l'ordre : **7094523310** habitants, les 8 continents, **1776575000000** dollars,
+    **28** pays, **17125242** km², et une moyenne que la console écrit `13869587.5`.
 
 ??? warning "Correction de l'exercice 9"
     ```sql
@@ -228,8 +244,7 @@ Tu ne peux plus vérifier à l'œil : la table a 195 lignes. C'est la machine qu
     WHERE continent = 'Europe';
     ```
 
-    Résultats : 7094523310 habitants, 8 continents, 1776575000000 dollars, 28 pays,
-    17125242 km² pour la Russie, et 13869587,5 habitants en moyenne.
+    Les 17125242 km² de la 5 sont ceux de la Russie.
 
     La 6 rend un nombre à virgule : une moyenne n'a aucune raison de tomber juste.
 

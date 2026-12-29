@@ -67,7 +67,7 @@ commentaire(<u>id_commentaire</u>, texte, jour, #id_video)
     3. La table `chaine` a-t-elle une clé étrangère ?
     4. Pour savoir **qui** a publié `Pâte à crêpes`, dans quelles tables faut-il regarder ?
 
-??? warning "Correction de l'exercice 1"
+??? success "Correction de l'exercice 1"
     1. Clé primaire `id_commentaire`, clé étrangère `id_video`.
     2. Vers `video`, dont `id_video` est la clé primaire.
     3. **Non.** Elle ne renvoie à aucune autre table. Ce sont `video` et `commentaire` qui
@@ -82,7 +82,7 @@ commentaire(<u>id_commentaire</u>, texte, jour, #id_video)
 !!! question "Exercice 2"
     **Pourquoi** ne peux-tu pas répondre à cette question avec ce que tu connais ?
 
-??? warning "Correction de l'exercice 2"
+??? success "Correction de l'exercice 2"
     Le nom est dans `chaine`, le titre est dans `video`. Les deux informations sont donc
     dans **deux tables différentes**. Or toutes les requêtes que tu as écrites jusqu'ici ne
     nommaient qu'une seule table dans le `FROM`, et la clause `SELECT` ne peut piocher que
@@ -287,6 +287,14 @@ au brouillon avant d'écrire la moindre requête.
     Ces deux-là ne joignent pas `chaine` et `video`, mais `video` et `commentaire`. Cherche
     la colonne qui est dans ces deux tables.
 
+??? info "Ce que tu dois obtenir"
+    Dans l'ordre : **2, 1, 2, 2 et 2 lignes**.
+
+    La 1 rend `Réparer un robinet` et `Poser une étagère`, la 2 `Cuisine du dimanche`, la 4
+    `Bricologie` et `Cuisine du dimanche`, la 5 `Réparer un robinet` et `Pâte à crêpes`.
+
+    Si la 5 t'en rend 3, il manque `DISTINCT`.
+
 ??? warning "Correction de l'exercice 5"
     ```sql
     SELECT video.titre
@@ -313,8 +321,6 @@ au brouillon avant d'écrire la moindre requête.
     FROM video
     JOIN commentaire ON video.id_video = commentaire.id_video;
     ```
-
-    Elles rendent 2, 1, 2, 2 et 2 lignes.
 
     **Les deux dernières demandent `DISTINCT`, et pour la même raison.** Dès qu'une question
     dit « au moins un », une même ligne peut être trouvée plusieurs fois, une fois par

@@ -181,9 +181,11 @@ ordre**. Le texte entre apostrophes simples, les nombres sans.
     Ajoute ensuite une vidéo de ton choix publiée par cette nouvelle chaîne, avec le numéro
     20.
 
-??? warning "Correction de l'exercice 1"
-    La table `chaine` compte **5** lignes.
+??? info "Ce que tu dois obtenir"
+    La table `chaine` compte **5** lignes. Le serveur répond `INSERT 0 1` à chacun de tes
+    deux ajouts.
 
+??? warning "Correction de l'exercice 1"
     ```sql
     INSERT INTO video (id_video, titre, duree_s, vues, id_chaine)
     VALUES (20, 'Premier montage', 250, 0, 7);
@@ -333,6 +335,10 @@ WHERE id_video = 10;
     3. Toutes les vidéos de moins de 200 secondes passent à 0 vue. Écris la requête, **prédis
        combien de lignes elle touche**, puis vérifie sur la réponse du serveur.
 
+??? info "Ce que tu dois obtenir"
+    Chacune des trois touche **une seule** ligne, donc le serveur répond trois fois
+    `UPDATE 1`. `Nuit du code` passe à **2500** abonnés.
+
 ??? warning "Correction de l'exercice 5"
     ```sql
     UPDATE chaine
@@ -348,8 +354,7 @@ WHERE id_video = 10;
     WHERE duree_s < 200;
     ```
 
-    La troisième touche **une seule** ligne, la vidéo 12 qui dure 180 secondes, et le serveur
-    répond donc `UPDATE 1`.
+    La troisième ne touche que la vidéo 12, la seule qui dure moins de 200 secondes.
 
     Sur la première : `abonnes = abonnes + 400` se lit « la nouvelle valeur est l'ancienne
     plus 400 ». C'est la même idée que `a = a + 1` en Python.
@@ -367,13 +372,16 @@ Même remarque que pour `UPDATE`, en pire : `DELETE FROM commentaire;` vide la t
     Écris la requête qui supprime tous les commentaires de la vidéo 10. Combien de lignes
     sont supprimées ?
 
+??? info "Ce que tu dois obtenir"
+    **Deux** lignes, et le serveur répond `DELETE 2`.
+
 ??? warning "Correction de l'exercice 6"
     ```sql
     DELETE FROM commentaire
     WHERE id_video = 10;
     ```
 
-    **Deux** lignes, les commentaires 100 et 101, et le serveur répond `DELETE 2`.
+    Ce sont les commentaires 100 et 101, les deux seuls que porte la vidéo 10.
 
 ## 7. Supprimer dans le bon ordre
 

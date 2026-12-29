@@ -26,8 +26,17 @@ show_corrections:
 #   ??? success  "Correction..."                      ouvrable (exercice sur le cahier)
 #   ??? question "Avant d'ouvrir la correction..."    masqué, avec sa correction
 #   ??? note     "Avant d'ouvrir la correction..."    ouvrable, comme sa correction
+#   ??? info     "Ce que tu dois obtenir"            jamais masqué : le RÉSULTAT seul
 #
 # Les indices (tip) et les blocs de test (info) restent toujours visibles.
+#
+# LE RÉSULTAT N'EST PAS LA CORRECTION (29/12/2026). Les pages SQL de terminale
+# mettaient dans le même bloc masqué le résultat attendu et la requête qui le
+# produit, si bien que l'élève n'avait aucun moyen de savoir s'il avait bon :
+# les quatre premières pages du chapitre livraient 24 énoncés et zéro retour.
+# Le résultat est donc passé en bloc `info`, la requête restant en `warning`.
+# Ce qui le permet en SQL et pas en Python : connaître le résultat ne donne pas
+# la requête, toute la difficulté étant la formulation.
 #
 # La clé « hide_solutions » qui vivait ici a été SUPPRIMÉE le 08/11/2026 : elle
 # désignait deux pages où les blocs « Solution » devaient être masqués comme

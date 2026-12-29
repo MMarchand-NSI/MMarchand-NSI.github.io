@@ -62,6 +62,9 @@ FROM video;
     2. Le nom et le nombre d'abonnés de chaque chaîne.
     3. Le texte et le jour de chaque commentaire.
 
+??? info "Ce que tu dois obtenir"
+    Trois résultats de **4**, **4** et **3** lignes, avec respectivement 1, 2 et 2 colonnes.
+
 ??? warning "Correction de l'exercice 2"
     ```sql
     SELECT titre
@@ -109,6 +112,13 @@ et c'est leur seul intérêt quand il est déjà le bon.
     4. Le texte des commentaires qui ne portent pas sur la vidéo 10.
     5. Le nombre d'abonnés de la chaîne `Nuit du code`.
 
+??? info "Ce que tu dois obtenir"
+    Dans l'ordre : **3, 3, 3, 1 et 1 ligne**.
+
+    La 1 garde toutes les vidéos sauf `Pâte à crêpes`, la 2 toutes les chaînes sauf
+    `Bricologie`, la 3 toutes les vidéos sauf `Résoudre un labyrinthe`. La 4 rend
+    `Beaucoup trop de sucre`, la 5 rend **2100**.
+
 ??? warning "Correction de l'exercice 3"
     ```sql
     SELECT titre
@@ -131,8 +141,6 @@ et c'est leur seul intérêt quand il est déjà le bon.
     FROM chaine
     WHERE nom = 'Nuit du code';
     ```
-
-    Elles rendent 3, 3, 3, 1 et 1 ligne.
 
     Attention à la 1 : « au moins 300 » s'écrit `>= 300`, pas `> 300`.
 
@@ -240,6 +248,15 @@ FROM commentaire;
        FROM commentaire;
        ```
 
+??? info "Ce que tu dois obtenir"
+    **4 lignes** pour la 1 et la 3, **une seule** pour la 2, la 4, la 5, la 6 et la 7.
+
+    La 1 commence par `Résoudre un labyrinthe` et ses 900 secondes, la 3 par `Potager urbain`
+    et ses 600 abonnés. La 2 rend **4**, la 4 **3**, la 5 **161500**, la 6 **900**, la 7
+    **6300**.
+
+    Pour la 8 : **3 lignes** sans `DISTINCT`, **2** avec.
+
 ??? warning "Correction de l'exercice 5"
     ```sql
     SELECT titre, duree_s
@@ -267,15 +284,12 @@ FROM commentaire;
     FROM chaine;
     ```
 
-    La 1 rend 4 lignes, en tête `Résoudre un labyrinthe` et ses 900 secondes. La 2 rend une
-    seule ligne contenant **4**. La 4 de même, contenant **3** : les vidéos 10, 11 et 12.
+    Les 2, 4, 5, 6 et 7 rendent chacune une table d'**une ligne et une colonne**, et la 4
+    compte les vidéos 10, 11 et 12.
 
-    La 5 rend **161500** vues, la 6 **900** secondes, la 7 **6300** abonnés. Chacune est une
-    table d'une ligne et une colonne.
-
-    Pour la 8 : **3 lignes** sans `DISTINCT`, **2** avec. La première répond à « combien de
-    commentaires y a-t-il, et sur quelles vidéos », la seconde à « quelles vidéos ont reçu au
-    moins un commentaire ».
+    Pour la 8, la version sans `DISTINCT` répond à « combien de commentaires y a-t-il, et sur
+    quelles vidéos », celle avec `DISTINCT` à « quelles vidéos ont reçu au moins un
+    commentaire ».
 
 !!! warning "Deux écritures à ne pas confondre"
     - `IS` est réservé à `NULL`, pour tester une valeur absente : `WHERE titre IS NULL`.

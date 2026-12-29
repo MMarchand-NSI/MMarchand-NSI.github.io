@@ -57,6 +57,11 @@ def _should_show_corrections(page_path: str) -> bool:
 #   ??? success  "Correction..."                      ouvrable (exercice sur le cahier)
 #   ??? question "Avant d'ouvrir la correction..."    masqué, avec sa correction
 #   ??? note     "Avant d'ouvrir la correction..."    ouvrable, comme sa correction
+#   ??? info     "Ce que tu dois obtenir"            jamais masqué : le RÉSULTAT seul
+#
+# Le bloc `info` « Ce que tu dois obtenir » porte le RÉSULTAT attendu et jamais
+# la requête : il n'est reconnu par aucun motif d'ici, et c'est voulu. Motif
+# détaillé dans corrections.yml.
 #
 # Pourquoi cette réécriture. Le motif précédent exigeait le titre EXACT
 # « Correction », si bien qu'un synonyme portant le bon type, `warning
