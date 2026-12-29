@@ -716,6 +716,8 @@ les trouve tous les deux très bons, ou tous les deux inacceptables.
 Le **jugement majoritaire** demande autre chose. Il a été proposé en 2007 par
 deux chercheurs du CNRS, Michel Balinski et Rida Laraki.
 
+![Michel Balinski et Rida Laraki](balinski-laraki.png)
+
 ## Comment on vote
 
 L'électeur attribue une **mention** à **chaque** candidat, indépendamment des
@@ -724,6 +726,14 @@ autres. Il y en a sept :
 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|
 | Excellent | Très bien | Bien | Assez bien | Passable | Insuffisant | À rejeter |
+
+Sur le papier, cela donne une ligne par candidat et une croix par ligne :
+
+![Un bulletin de jugement majoritaire : une ligne par candidat, une colonne par mention, une croix à cocher par ligne](bulletin-jugement-majoritaire.png)
+
+Les mentions y sont imprimées de la pire à la meilleure, dans l'autre sens que
+le tableau ci-dessus. Ce qui compte est la mention reçue, pas sa place sur le
+papier.
 
 Rien n'empêche de donner la même mention à deux candidats. Le fichier
 `data/jugement.csv` porte ce vote-là, sur la **même population** de 10 000
@@ -744,6 +754,8 @@ Le vainqueur est celui dont la mention majoritaire est la meilleure.
 
 Autrement dit : on cumule les mentions depuis « Excellent », et la mention
 majoritaire est celle où le cumul atteint la moitié des bulletins.
+
+![Les mentions reçues par un candidat, rangées de la pire à la meilleure, avec une flèche qui désigne le bulletin du milieu et la mention « Bien »](mention-majoritaire.png)
 
 ## Exercice 12 : compter les mentions
 
@@ -972,6 +984,9 @@ La ligne rouge marque la moitié des bulletins.
     candidat sur ce dessin**, sans calcul. Puis dis ce que la barre de Shaneze
     montre d'un coup d'œil.
 
+??? info "Ce que tu dois obtenir"
+    ![Diagramme en barres empilées des sept mentions pour les cinq candidats, avec une ligne rouge à la moitié des bulletins](mentions-attendu.png)
+
 ??? warning "Correction du bonus 2"
     La mention majoritaire d'un candidat est **la couleur que la ligne rouge
     traverse** dans sa barre : la ligne est à la moitié des bulletins, et la
@@ -988,6 +1003,8 @@ La ligne rouge marque la moitié des bulletins.
 
 Ce que tu as produit aux exercices 9 et 15 n'est pas une curiosité de ce jeu de
 bulletins. C'est un résultat démontré, et il y en a deux.
+
+![Kenneth Arrow](kenneth-arrow.png)
 
 **Kenneth Arrow, 1950.** Dès qu'il y a au moins trois candidats, aucune méthode
 fondée sur des **classements** ne peut satisfaire en même temps ces trois
