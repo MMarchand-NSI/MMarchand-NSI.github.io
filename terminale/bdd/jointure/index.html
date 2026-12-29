@@ -8783,6 +8783,92 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_11" id="__nav_6_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistiques et structures de données
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Statistiques et structures de données
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projets/statistiques/n-grammes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prédire le mot suivant : le modèle n-gramme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -9870,12 +9956,30 @@ commentaire(<u>id_commentaire</u>, texte, jour, #id_video)
 <li>Pour savoir <strong>qui</strong> a publié <code>Pâte à crêpes</code>, dans quelles tables faut-il regarder ?</li>
 </ol>
 </div>
+<details class="success">
+<summary>Correction de l'exercice 1</summary>
+<ol>
+<li>Clé primaire <code>id_commentaire</code>, clé étrangère <code>id_video</code>.</li>
+<li>Vers <code>video</code>, dont <code>id_video</code> est la clé primaire.</li>
+<li><strong>Non.</strong> Elle ne renvoie à aucune autre table. Ce sont <code>video</code> et <code>commentaire</code> qui
+   renvoient vers elle, de proche en proche.</li>
+<li>Dans les <strong>deux</strong> : <code>video</code> donne le numéro de la chaîne, et <code>chaine</code> donne le nom qui
+   va avec ce numéro.</li>
+</ol>
+</details>
 <h2 id="2-ce-que-tu-ne-sais-pas-encore-faire">2. Ce que tu ne sais pas encore faire</h2>
 <p>« Donne le nom des chaînes et le titre de leurs vidéos de plus de 50000 vues. »</p>
 <div class="admonition question">
 <p class="admonition-title">Exercice 2</p>
 <p><strong>Pourquoi</strong> ne peux-tu pas répondre à cette question avec ce que tu connais ?</p>
 </div>
+<details class="success">
+<summary>Correction de l'exercice 2</summary>
+<p>Le nom est dans <code>chaine</code>, le titre est dans <code>video</code>. Les deux informations sont donc
+dans <strong>deux tables différentes</strong>. Or toutes les requêtes que tu as écrites jusqu'ici ne
+nommaient qu'une seule table dans le <code>FROM</code>, et la clause <code>SELECT</code> ne peut piocher que
+dans ce que le <code>FROM</code> nomme.</p>
+</details>
 <!-- Contenu de docs/assets/videos.sql, inclus par les pages du chapitre
      « Bases de donnees » (pymdownx.snippets). UNE SEULE copie, pour qu'une
      correction ne puisse jamais contredire la base reellement chargee. Toute
@@ -10137,6 +10241,13 @@ nombre de lignes que tu attends.</p>
 <p>Ces deux-là ne joignent pas <code>chaine</code> et <code>video</code>, mais <code>video</code> et <code>commentaire</code>. Cherche
 la colonne qui est dans ces deux tables.</p>
 </details>
+<details class="info">
+<summary>Ce que tu dois obtenir</summary>
+<p>Dans l'ordre : <strong>2, 1, 2, 2 et 2 lignes</strong>.</p>
+<p>La 1 rend <code>Réparer un robinet</code> et <code>Poser une étagère</code>, la 2 <code>Cuisine du dimanche</code>, la 4
+<code>Bricologie</code> et <code>Cuisine du dimanche</code>, la 5 <code>Réparer un robinet</code> et <code>Pâte à crêpes</code>.</p>
+<p>Si la 5 t'en rend 3, il manque <code>DISTINCT</code>.</p>
+</details>
 <h2 id="7-un-schema-que-tu-nas-jamais-vu">7. Un schéma que tu n'as jamais vu</h2>
 <p>Au bac, le schéma t'est donné et tu ne l'as jamais manipulé. Il ne ressemble pas forcément
 au nôtre : rien n'oblige une clé primaire à s'appeler <code>id_quelque_chose</code>, ni une clé
@@ -10273,7 +10384,7 @@ sont pas exigibles.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 01:44:47 UTC">December 20, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 29, 2026 15:54:40 UTC">December 29, 2026</span>
   </span>
 
     
