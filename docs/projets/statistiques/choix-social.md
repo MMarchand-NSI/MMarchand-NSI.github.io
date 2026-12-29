@@ -8,8 +8,9 @@ title: "Cinq scrutins, cinq vainqueurs"
 
 Dix mille électeurs, cinq candidats. Chaque électeur a classé les cinq
 candidats du premier au dernier, et son bulletin est une ligne d'un fichier.
-Personne ne change d'avis, personne ne se trompe, et il n'y a pas une seule
-égalité à départager.
+Personne ne change d'avis, personne ne se trompe, et aucun dépouillement ne
+tombe sur une égalité. On ne traite donc jamais les cas d'égalité. Ne cherche
+pas, il n'y en a pas.
 
 Tu vas programmer **cinq façons de dépouiller ces mêmes bulletins**. Elles sont
 toutes employées quelque part dans le monde, et elles paraissent toutes
@@ -71,7 +72,7 @@ commande, **depuis la racine de ton dépôt** :
 uv run pytest
 ```
 
-Il y a vingt-six tests, et **aucun ne passe au départ** : chacun attend soit du
+Il y a vingt-quatre tests, et **aucun ne passe au départ** : chacun attend soit du
 code, soit une assertion que tu dois écrire.
 
 Pour voir un scrutin tourner sur les vrais bulletins, toujours depuis la racine
@@ -190,19 +191,17 @@ candidat, celui qui en a le plus gagne**. C'est le scrutin des élections
 législatives britanniques, et celui du premier tour chez nous.
 
 !!! question "Exercice 3"
-    Écris le corps de `classer` et de `scrutin_1tour`, puis complète les
-    assertions manquantes de `test_classer` et de
-    `test_classer_departage_les_egalites_par_le_nom`.
+    Écris le corps de `classer` et de `scrutin_1tour`, puis complète
+    l'assertion manquante de `test_classer`.
 
     Lance ensuite, depuis la racine du dépôt,
     `uv run python python/choix_social/resultats.py 1tour`, et note le
     vainqueur dans `reponses.md`.
 
 ??? tip "Indice"
-    Pour trier du plus grand au plus petit **et** départager les égalités par
-    le nom, une seule clé suffit, à condition qu'elle rende deux valeurs :
-    `sorted(scores, key=lambda nom: (-scores[nom], nom))`. Le moins inverse
-    l'ordre sur le score, le nom tranche quand les scores sont égaux.
+    `sorted` trie du plus petit au plus grand, et `reverse=True` renverse cet
+    ordre. La clé dit sur quoi comparer, et tu l'as déjà écrite à l'exercice 2 :
+    ici c'est le score qu'on compare, pas le rang.
 
 ??? info "Ce que tu dois obtenir"
     ```text
@@ -219,20 +218,14 @@ législatives britanniques, et celui du premier tour chez nous.
 ??? warning "Correction de l'exercice 3"
     ```python
     def classer(scores: Scores) -> list[str]:
-        return sorted(scores, key=lambda nom: (-scores[nom], nom))
+        return sorted(scores, key=lambda nom: scores[nom], reverse=True)
 
 
     def scrutin_1tour(bulletins: Bulletins) -> str:
         return classer(compter_voix(bulletins))[0]
     ```
 
-    Les assertions : `classer({"A": 1, "C": 9, "B": 5}) == ["C", "B", "A"]` et
-    `classer({"B": 7, "A": 7}) == ["A", "B"]`.
-
-    Sans la règle de départage, le résultat dépendrait de l'ordre dans lequel
-    les clés se présentent, donc de l'ordre du fichier. Un programme dont la
-    réponse change parce qu'on a trié les lignes autrement est un programme
-    faux.
+    L'assertion : `classer({"A": 1, "C": 9, "B": 5}) == ["C", "B", "A"]`.
 
 ## Exercice 4 : retirer des candidats d'un bulletin
 
@@ -741,7 +734,7 @@ bulletin = {"Shaneze": 6, "Sachiko": 1, "Oscar": 1, "Piotr": 4, "Rydian": 3}
 ```
 
 Cet électeur trouve Sachiko et Oscar également excellents, et la partie A
-l'obligeait à en départager un.
+l'obligeait à les classer quand même.
 
 ## Comment on calcule le vainqueur
 
@@ -844,9 +837,8 @@ majoritaire est celle où le cumul atteint la moitié des bulletins.
     prédiction dans `reponses.md`.
 
     Écris ensuite le corps de `mentions_majoritaires` et de
-    `vainqueur_jugement`, et complète les assertions de
-    `test_mentions_majoritaires` et de
-    `test_vainqueur_jugement_departage_les_egalites_par_le_nom`.
+    `vainqueur_jugement`, et complète l'assertion de
+    `test_mentions_majoritaires`.
 
     **Ne lance pas le programme tant que tu n'as pas écrit ta réponse.**
 
@@ -876,18 +868,15 @@ majoritaire est celle où le cumul atteint la moitié des bulletins.
     def vainqueur_jugement(bulletins: Bulletins) -> str:
         majoritaires = mentions_majoritaires(bulletins)
         return min(majoritaires,
-                   key=lambda nom: (MENTIONS.index(majoritaires[nom]), nom))
+                   key=lambda nom: MENTIONS.index(majoritaires[nom]))
     ```
 
-    Les assertions : `mentions_majoritaires(CINQ) == {"Ada": "Très bien", "Bo": "Assez bien"}`
-    et `vainqueur_jugement(egalite) == "Ada"`.
+    L'assertion :
+    `mentions_majoritaires(CINQ) == {"Ada": "Très bien", "Bo": "Assez bien"}`.
 
     Piotr est le seul à atteindre « Passable », les trois autres restent à
-    « Insuffisant » et Shaneze à « À rejeter ». Note que trois candidats sont
-    à égalité de mention majoritaire : le jugement majoritaire a une règle pour
-    les départager, qui regarde la répartition de part et d'autre de la
-    mention, et elle n'est pas au programme ici. Elle ne sert pas, puisque le
-    premier est seul.
+    « Insuffisant » et Shaneze à « À rejeter ». Le vainqueur est donc seul en
+    tête, comme partout ailleurs dans cette activité.
 
 ## Exercice 15 : confronter les deux parties
 
