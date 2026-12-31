@@ -83,7 +83,7 @@ Au cinéma, tu as droit au tarif réduit si tu as moins de 18 ans OU si tu es é
 - Si tu n'es ni l'un ni l'autre, tu n'y as pas droit.
 
 !!! warning "Le « ou » de tous les jours"
-    Au restaurant, « fromage ou dessert » veut dire l'un ou l'autre, **pas les deux**. Ce « ou »-là est exclusif. Le OU logique, lui, est inclusif : il est vrai aussi quand les deux sont vrais. Méfie-toi des mots de tous les jours quand tu traduis une phrase en expression booléenne.
+    Un « ou » seul est ambigu dans la vie courante. Quand on veut dire l'un ou l'autre, mais pas les deux, on dit « ou bien » ou « soit… soit » : c'est le OU EXCLUSIF.
 
 ### NON
 **Répond à la question "Est-ce que c'est Faux ?"**
@@ -96,14 +96,14 @@ Le NON inverse une affirmation.
 ### OU EXCLUSIF
 **Répond à la question "Est-ce que les deux sont différents?"**
 
-Une sandwicherie impose une règle : chaque sandwich contient du jambon OU du poulet, mais pas les deux.
+Au restaurant, la formule comprend un plat, et **soit** une entrée, **soit** un dessert.
 
-- Jambon seul : accepté.
-- Poulet seul : accepté.
-- Jambon et poulet : refusé.
-- Ni jambon ni poulet : refusé.
+- Entrée seule : c'est la formule.
+- Dessert seul : c'est la formule.
+- Entrée et dessert : ce n'est plus la formule, le deuxième se paie en plus.
+- Ni l'un ni l'autre : ce n'est pas la formule non plus.
 
-Le sandwich est accepté exactement quand les deux réponses à « jambon ? » et « poulet ? » sont différentes.
+Le plateau correspond à la formule exactement quand les réponses à « entrée ? » et « dessert ? » sont différentes.
 
 ## Notation booléenne
 
