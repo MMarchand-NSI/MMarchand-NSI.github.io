@@ -67,41 +67,43 @@ D'ailleurs, en Python, ces deux comparaisons valent `True` :
 ### ET
 **Répond à la question "Est-ce que les 2 sont vrais ?"**
 
-Exemple : Pour qu'une lampe s'allume dans un circuit de sécurité, il faut que l'interrupteur ET la porte soient fermés.
+Pour avoir le permis de conduire, il faut réussir le code ET la conduite.
 
-Si l'interrupteur est ON (fermé) ET la porte est fermée, alors la lampe s'allume.
-
-Si l'un des deux (ou les deux) est ouvert, la lampe reste éteinte.
-
+- Si tu réussis les deux, tu as le permis.
+- Si tu en rates un seul, ou les deux, tu ne l'as pas.
 
 ### OU (inclusif)
 **Répond à la question "Est-ce qu'au moins un des deux est vrai ?"**
 
-Pour qu'une alarme se déclenche, il suffit que l'une des conditions suivantes soit vraie : une fenêtre OU une porte est ouverte.
-Si la fenêtre est ouverte, l'alarme sonne.
-Si la porte est ouverte, l'alarme sonne.
-Si les deux sont ouvertes, l'alarme sonne également.
-Si les deux sont fermées, l'alarme ne sonne pas.
+Au cinéma, tu as droit au tarif réduit si tu as moins de 18 ans OU si tu es étudiant.
+
+- Si tu as moins de 18 ans, tu y as droit.
+- Si tu es étudiant, tu y as droit.
+- Si tu es les deux à la fois, tu y as droit aussi.
+- Si tu n'es ni l'un ni l'autre, tu n'y as pas droit.
+
+!!! warning "Le « ou » de tous les jours"
+    Au restaurant, « fromage ou dessert » veut dire l'un ou l'autre, **pas les deux**. Ce « ou »-là est exclusif. Le OU logique, lui, est inclusif : il est vrai aussi quand les deux sont vrais. Méfie-toi des mots de tous les jours quand tu traduis une phrase en expression booléenne.
 
 ### NON
 **Répond à la question "Est-ce que c'est Faux ?"**
 
-Imaginons une porte avec un voyant lumineux.
-Si la porte est fermée, le voyant lumineux est éteint.
-Si la porte est ouverte, le voyant lumineux s'allume.
-En logique, cela revient à dire : si la porte est NON fermée, alors le voyant est allumé.
+Le NON inverse une affirmation.
 
+- Quand il pleut, « il pleut » est vrai et « il ne pleut pas » est faux.
+- Quand il ne pleut pas, c'est l'inverse.
 
 ### OU EXCLUSIF
 **Répond à la question "Est-ce que les deux sont différents?"**
 
-Deux interrupteurs dans une pièce actionnent la même lampe.
+Une sandwicherie impose une règle : chaque sandwich contient du jambon OU du poulet, mais pas les deux.
 
-- S'ils sont dans la même position, alors la lampe sera éteinte.
-- S'ils sont dans une position différente, alors la lampe sera allumée.
+- Jambon seul : accepté.
+- Poulet seul : accepté.
+- Jambon et poulet : refusé.
+- Ni jambon ni poulet : refusé.
 
-Le mécanisme qui est derrière ce comportement est un ou exclusif.
-
+Le sandwich est accepté exactement quand les deux réponses à « jambon ? » et « poulet ? » sont différentes.
 
 ## Notation booléenne
 
