@@ -32,7 +32,7 @@ len([x for x in range(0, {{n:5..9}}) if x % 2 == 0])
         2. **Dans** la boucle, avant la mise à jour de l'accumulateur. L'initialisation reste avant, le résultat s'utilise après.
         3. `"form"` : les indices `2`, `3`, `4` et `5`, la borne `6` étant exclue.
 
-    Toute cette page ne fait que **réécrire plus court** ce que tu viens d'écrire dans la question 1. Aucune nouvelle capacité n'y est introduite : si tu sais accumuler avec un `for`, tu sais déjà tout ce qu'une compréhension exprime.
+    Une compréhension de liste n'est qu'une **écriture plus courte** de ce que tu viens d'écrire dans la question 1 : une accumulation avec un `for`.
 
 Les **compréhensions de liste** (*list comprehensions*) sont une façon **concise et élégante** d'écrire des boucles qui construisent des listes. C'est une syntaxe très utilisée en Python.
 
@@ -375,8 +375,6 @@ Les compréhensions de liste sont très utiles pour **filtrer ou transformer** d
         C'est encore une accumulation : l'accumulateur est simplement un **dictionnaire vide** au lieu de `0`, `""` ou `[]`.
 
 !!! abstract "Comment lire ton résultat"
-    Les trois questions ne mesurent pas la même chose, et **rater la troisième en réussissant la première n'est pas un signe de faiblesse**. Lire du code, le compléter et l'écrire de zéro sont trois compétences distinctes, qui se travaillent séparément.
-
     - Tu réussis les trois : passe à la suite.
-    - Tu réussis 1 et 2 mais pas 3 : tu comprends le mécanisme, il te manque la **mise en route**. Refais des exercices d'écriture courts, pas de la relecture.
-    - Tu rates la 1 : reprends le traçage avant tout le reste. Écrire du code qu'on ne sait pas lire ne mène nulle part.
+    - Tu réussis 1 et 2 mais pas 3 : refais des exercices d'écriture courts.
+    - Tu rates la 1 : reprends les exercices où il faut prédire ce qu'affiche un programme, avant tout le reste.

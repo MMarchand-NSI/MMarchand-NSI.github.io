@@ -60,7 +60,7 @@ n
     ??? success "Correction"
         1. `return` **rend une valeur** au reste du programme, qui peut la ranger et la réutiliser. `print` ne fait que l'**afficher** : la valeur est perdue pour le programme.
         2. La **valeur renvoyée** remplace l'appel. La ligne devient `b = 25` : un appel de fonction se comporte comme la valeur qu'il renvoie.
-        3. Elle renvoie `None`. Une fonction renvoie **toujours** quelque chose ; sans `return`, c'est `None`. D'où le piège `return` contre `print`.
+        3. Elle renvoie `None`. Une fonction renvoie **toujours** quelque chose. Sans `return`, c'est `None`. D'où le piège `return` contre `print`.
 
 La **portée** (*scope*) d'une variable détermine les parties du code où cette variable est accessible. Comprendre la portée permet d'éviter des bugs subtils et d'écrire du code plus clair.
 
@@ -148,7 +148,7 @@ incrementer_x()
 
 Python voit `x = ...` dans la fonction et décide que `x` est une **variable locale** pour toute la fonction. Donc quand il lit `x + 1`, il cherche une variable locale `x` qui n'a pas encore été créée → **erreur**.
 
-!!! danger "Erreur conceptuelle courante"
+!!! danger "Python décide avant d'exécuter"
     Beaucoup pensent que Python "lit d'abord la variable globale puis crée une locale", mais c'est **faux**. Python analyse la fonction **avant** de l'exécuter et décide que toute variable assignée (`=`) est locale. L'erreur se produit **avant** la lecture.
 
 ### Modifier une variable globale avec `global`
@@ -419,8 +419,6 @@ Ici, la fonction crée une **nouvelle variable locale** `compteur` qui masque la
         Toute solution correcte convient. Ce qui est vérifié ici, c'est que la signature soit **typée**, que la docstring dise ce que fait la fonction, et que les `assert` portent sur des cas **différents**, dont un cas limite.
 
 !!! abstract "Comment lire ton résultat"
-    Les trois questions ne mesurent pas la même chose, et **rater la troisième en réussissant la première n'est pas un signe de faiblesse**. Lire du code, le compléter et l'écrire de zéro sont trois compétences distinctes, qui se travaillent séparément.
-
     - Tu réussis les trois : passe à la suite.
-    - Tu réussis 1 et 2 mais pas 3 : tu comprends le mécanisme, il te manque la **mise en route**. Refais des exercices d'écriture courts, pas de la relecture.
-    - Tu rates la 1 : reprends le traçage avant tout le reste. Écrire du code qu'on ne sait pas lire ne mène nulle part.
+    - Tu réussis 1 et 2 mais pas 3 : refais des exercices d'écriture courts.
+    - Tu rates la 1 : reprends les exercices où il faut prédire ce qu'affiche un programme, avant tout le reste.
