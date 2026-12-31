@@ -30,24 +30,24 @@ Nous avons vu que le CPU était capable d'effectuer des calculs, par exemple ave
 
 ## Histoire
 
-![alt text](image-2.png)
+![Portrait de Gottfried Wilhelm Leibniz](image-2.png)
 
 En 1703, [Gottfried Wilhelm Leibniz](https://fr.wikipedia.org/wiki/Gottfried_Wilhelm_Leibniz) publie un système d'opérations à partir de 0 et de 1, le binaire, dans son article "Explication de l'Arithmétique Binaire". Il n'est pas le premier à y penser. On retrouve des traces de précédentes tentatives en Chine dans le [Yi Jing](https://fr.wikipedia.org/wiki/Yi_Jing), le livre des mutations, au 9ème siècle avant notre ère. Et l'Anglais Thomas Harriot calculait déjà en binaire vers 1600, dans des manuscrits restés inconnus jusqu'en 1922.
 
 Les nombres binaires étaient au centre de la théologie de Leibniz. Il croyait que les nombres binaires étaient symboliques de l'idée chrétienne de creatio ex nihilo ou de création à partir de rien. Leibniz essayait de trouver un système qui convertisse les déclarations verbales de la logique en un système purement mathématique.
 
-![alt text](image-3.png)
+![Portrait de George Boole](image-3.png)
 
 À partir de 1847, [George Boole](https://fr.wikipedia.org/wiki/George_Boole) propose un mode de calcul permettant de
 traduire des raisonnements logiques par des opérations mathématiques.
 Il crée ainsi une branche des mathématiques qui définit des opérations dans
 un ensemble qui ne contient que 2 éléments.
 
-![alt text](image-7.png)
+![Portrait de Claude Shannon](image-7.png)
 
 En 1938, [Claude Shannon](https://fr.wikipedia.org/wiki/Claude_Shannon) montre que les circuits à relais, c'est-à-dire des interrupteurs commandés électriquement, se décrivent et se simplifient avec la logique de Boole.
 
-![alt text](image-8.png)
+![Portrait d'Alan Turing](image-8.png)
 
 Avec les travaux d'[Alan Turing](https://fr.wikipedia.org/wiki/Alan_Turing) de 1936, ceci constitue le fondement de ce qui deviendra l'informatique.
 
@@ -65,7 +65,7 @@ D'ailleurs, en Python, ces deux comparaisons valent `True` :
 ```
 
 ### NON
-**Répond à la question "Est-ce que c'est Faux ?"**
+**Répond à la question "Est-ce que c'est faux ?"**
 
 Le NON inverse une affirmation.
 
@@ -76,7 +76,7 @@ Le NON inverse une affirmation.
     Un booléen n'a que deux valeurs, vrai ou faux : il n'en existe pas de troisième. Donc ce qui n'est pas faux est vrai, et ce qui n'est pas vrai est faux.
 
 ### ET
-**Répond à la question "Est-ce que les 2 sont vrais ?"**
+**Répond à la question "Est-ce que les deux sont vrais ?"**
 
 Pour avoir le permis de conduire, il faut réussir le code ET la conduite.
 
@@ -97,7 +97,7 @@ Au cinéma, tu as droit au tarif réduit si tu as moins de 18 ans OU si tu es é
     Dans la vie courante, on entend souvent « ou » comme « l'un ou l'autre, mais pas les deux ». En logique, le OU est inclusif : il est vrai aussi quand les deux sont vrais. Pour dire « pas les deux », le français dit « soit… soit » : c'est le OU EXCLUSIF.
 
 ### OU EXCLUSIF
-**Répond à la question "Est-ce que les deux sont différents?"**
+**Répond à la question "Est-ce que les deux sont différents ?"**
 
 Au restaurant, la formule comprend un plat, et **soit** une entrée, **soit** un dessert.
 
@@ -116,10 +116,10 @@ En logique booléenne, on utilise une notation mathématique précise pour écri
 | --- | --- | --- |
 | ET | $.$ (point) | $a.b$ |
 | OU | $+$ | $a+b$ |
-| OU EXCLUSIF | $\oplus$ | $a \oplus b$ |
+| OU EXCLUSIF (XOR, de l'anglais *exclusive or*) | $\oplus$ | $a \oplus b$ |
 | NON | $\bar{\ }$ (barre) | $\bar{a}$ |
 
-Comme en calcul, où la multiplication passe avant l'addition, les opérations ont un ordre : **NON d'abord, puis ET, puis OU**. Ainsi, "NON a ET b OU c" s'écrit $\bar{a}.b + c$ et se lit « (NON a ET b) OU c ». Pour changer cet ordre, on met des parenthèses : $\bar{a}.(b + c)$ est une autre expression.
+Comme en calcul, où la multiplication passe avant l'addition, les opérations ont un ordre : **NON d'abord, puis ET, puis OU**. Ainsi, "NON a ET b OU c" s'écrit $\bar{a}.b + c$ et se lit « (NON a ET b) OU c ». Pour changer cet ordre, on met des parenthèses : $\bar{a}.(b + c)$ est une autre expression. Le $\oplus$ se place comme le $+$ : $x.y \oplus x.z$ se lit $(x.y) \oplus (x.z)$.
 
 !!! warning "Attention"
     Sur $\{0, 1\}$, le point $a.b$ donne le même résultat que la multiplication : $0 \times 1 = 0$ et $1 \times 1 = 1$. C'est le $+$ qui piège : en logique, $1 + 1$ vaut $1$, et non $2$. Le $+$ est un OU, pas une addition.
@@ -148,9 +148,7 @@ Tu peux vérifier tes tables de vérité sur [ce site](https://www.dcode.fr/tabl
 
 #### Table NON
 
-"NON a" renvoie le "contraire" de a.
-
-Ici, il n'y a que a qui peut simplement prendre les valeurs 0 et 1.
+$\bar{a}$ vaut 1 quand $a$ vaut 0, et 0 quand $a$ vaut 1.
 
 | a   | $\bar{a}$ |
 | --- | --------- |
@@ -158,11 +156,8 @@ Ici, il n'y a que a qui peut simplement prendre les valeurs 0 et 1.
 | 1   | 0         |
 
 #### Table ET
-La table de vérité donne toutes les possibilités de résultats.
 
-$a.b$ ne répond Vrai que lorsque les deux sont vrais.
-
-Ici, a et b peuvent être dans 4 configurations qu'on sait énumérer.
+$a.b$ ne vaut 1 que lorsque les deux valent 1.
 
 | $a$ | $b$ | $a.b$ |
 | --- | --- | ----- |
@@ -172,6 +167,8 @@ Ici, a et b peuvent être dans 4 configurations qu'on sait énumérer.
 | 1   | 1   | 1     |
 
 #### Table OU
+
+$a+b$ vaut 1 dès qu'au moins un des deux vaut 1.
 
 | $a$ | $b$ | $a+b$ |
 | --- | --- | ----- |
@@ -183,7 +180,7 @@ Ici, a et b peuvent être dans 4 configurations qu'on sait énumérer.
 
 #### Table OU EXCLUSIF
 
-$a\oplus b$ n'est vrai que lorsque les deux sont différents.
+$a\oplus b$ ne vaut 1 que lorsque les deux sont différents.
 
 | $a$ | $b$ | $a\oplus b$ |
 | --- | --- | ----------- |
@@ -274,6 +271,74 @@ Ce n'est pas évident à première vue, mais la table de vérité le prouve !
         | 1   | 1   | 1   | 0         | 0           | **1**           | 1     | **0**           |
 
         Elles diffèrent sur deux lignes, celles où $a$ et $c$ valent 1. Sur la ligne $a = 1$, $b = 0$, $c = 1$ par exemple, la première vaut 1 et la seconde 0.
+
+!!! question "Traduire une phrase en expression"
+    Pour chaque phrase, choisis une lettre pour chaque affirmation, puis écris l'expression booléenne qui dit la même chose. Dresse ensuite sa table, et vérifie sur **les quatre lignes**, y compris celle où tout vaut 0, que l'expression et la phrase sont d'accord.
+
+    1. « Tu peux sortir si tu as fini tes devoirs et rangé ta chambre. »
+    2. « Le portail s'ouvre si on présente le badge ou si on tape le code. »
+    3. « Le match a lieu s'il ne pleut pas et s'il y a assez de joueurs. »
+    4. « Au goûter, tu prends soit une pomme, soit une banane. »
+    5. « Tu ne dois pas manger à la fois le gâteau et la glace. »
+
+    ??? tip "Indice pour la phrase 5"
+        Que dit la phrase si tu ne manges ni le gâteau ni la glace ?
+
+    ??? success "Correction"
+        **1.** $d$ : « tu as fini tes devoirs », $r$ : « tu as rangé ta chambre ». L'expression est $d.r$.
+
+        | $d$ | $r$ | $d.r$ |
+        | --- | --- | ----- |
+        | 0   | 0   | 0     |
+        | 0   | 1   | 0     |
+        | 1   | 0   | 0     |
+        | 1   | 1   | 1     |
+
+        ---
+
+        **2.** $b$ : « on présente le badge », $c$ : « on tape le code ». L'expression est $b + c$ : avec le badge et le code à la fois, le portail s'ouvre aussi.
+
+        | $b$ | $c$ | $b + c$ |
+        | --- | --- | ------- |
+        | 0   | 0   | 0       |
+        | 0   | 1   | 1       |
+        | 1   | 0   | 1       |
+        | 1   | 1   | 1       |
+
+        ---
+
+        **3.** $p$ : « il pleut », $j$ : « il y a assez de joueurs ». L'expression est $\bar{p}.j$.
+
+        | $p$ | $j$ | $\bar{p}$ | $\bar{p}.j$ |
+        | --- | --- | --------- | ----------- |
+        | 0   | 0   | 1         | 0           |
+        | 0   | 1   | 1         | 1           |
+        | 1   | 0   | 0         | 0           |
+        | 1   | 1   | 0         | 0           |
+
+        ---
+
+        **4.** $p$ : « tu prends une pomme », $b$ : « tu prends une banane ». « Soit… soit » est un OU EXCLUSIF : l'expression est $p \oplus b$.
+
+        | $p$ | $b$ | $p \oplus b$ |
+        | --- | --- | ------------ |
+        | 0   | 0   | 0            |
+        | 0   | 1   | 1            |
+        | 1   | 0   | 1            |
+        | 1   | 1   | 0            |
+
+        ---
+
+        **5.** $g$ : « tu manges le gâteau », $l$ : « tu manges la glace ». La phrase interdit seulement les deux à la fois : l'expression est $\overline{g.l}$, qui s'écrit aussi $\bar{g} + \bar{l}$ par la loi de De Morgan.
+
+        | $g$ | $l$ | $g.l$ | $\overline{g.l}$ | $g \oplus l$ |
+        | --- | --- | ----- | ---------------- | ------------ |
+        | 0   | 0   | 0     | **1**            | **0**        |
+        | 0   | 1   | 0     | 1                | 1            |
+        | 1   | 0   | 0     | 1                | 1            |
+        | 1   | 1   | 1     | 0                | 0            |
+
+        Si tu as écrit $g \oplus l$, regarde la première ligne : tu ne manges ni le gâteau ni la glace, la phrase est respectée, et pourtant $g \oplus l$ vaut 0. Les deux expressions ne diffèrent que sur cette ligne, et c'est pour cela qu'il faut toujours la vérifier.
 
 !!! question "Pour les curieux : soit lundi, soit mardi, soit mercredi"
     « Marie ira au cinéma soit lundi, soit mardi, soit mercredi » veut dire qu'elle ira **un seul** de ces trois jours. On note $a$ pour « Marie va au cinéma lundi », $b$ pour mardi et $c$ pour mercredi.
@@ -470,7 +535,7 @@ Les exercices qui suivent n'apportent rien de neuf. Ils servent à rendre le cal
 
         **6. $a + \bar{a} = 1$**
 
-        En français : "$a$ OU (NON $a$)". L'un des deux est toujours vrai, donc le résultat est toujours 1.
+        En français : "$a$ OU (NON $a$)". L'un des deux est toujours vrai, donc le résultat est toujours 1. C'est le principe du tiers exclu, vu avec le NON, écrit en calcul.
 
         | $a$ | $\bar{a}$ | $a + \bar{a}$ |
         | --- | --------- | ------------- |
@@ -620,7 +685,7 @@ On a utilisé successivement : le fait que $x.1 = x$, la distributivité de $.$ 
 
         Chaque accolade est une absorption, $a + a.b = a$, avec $a = x.y$ puis $a = \bar{x}.z$. Le terme $y.z$ était donc inutile : un circuit qui le calcule fait du travail pour rien.
 
-## Pour finir : simplifier, un problème difficile
+## Pour finir : simplifier, une question ouverte
 
 Tu sais maintenant prouver qu'une expression est égale à une autre, par une table ou par le calcul. Mais **trouver** l'expression la plus courte possible, celle qui fait le circuit le plus petit, est une autre affaire.
 
