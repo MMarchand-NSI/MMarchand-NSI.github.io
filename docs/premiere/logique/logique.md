@@ -83,7 +83,7 @@ Au cinéma, tu as droit au tarif réduit si tu as moins de 18 ans OU si tu es é
 - Si tu n'es ni l'un ni l'autre, tu n'y as pas droit.
 
 !!! warning "Le « ou » de tous les jours"
-    Un « ou » seul est ambigu dans la vie courante. Quand on veut dire l'un ou l'autre, mais pas les deux, on dit « ou bien » ou « soit… soit » : c'est le OU EXCLUSIF.
+    Un « ou » seul est ambigu dans la vie courante. Quand on veut dire l'un ou l'autre, mais pas les deux, on dit « soit… soit » : c'est le OU EXCLUSIF.
 
 ### NON
 **Répond à la question "Est-ce que c'est Faux ?"**
