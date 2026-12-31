@@ -72,6 +72,9 @@ Le NON inverse une affirmation.
 - Quand il pleut, « il pleut » est vrai et « il ne pleut pas » est faux.
 - Quand il ne pleut pas, c'est l'inverse.
 
+!!! fondamental "Le principe du tiers exclu"
+    Un booléen n'a que deux valeurs, vrai ou faux : il n'en existe pas de troisième. Donc ce qui n'est pas faux est vrai, et ce qui n'est pas vrai est faux.
+
 ### ET
 **Répond à la question "Est-ce que les 2 sont vrais ?"**
 
