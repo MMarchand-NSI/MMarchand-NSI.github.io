@@ -428,55 +428,127 @@ Le passage de l'un à l'autre suit une règle, et une seule :
         print(bissextile)
         ```
 
-!!! question "Projet : livre dont vous êtes le héros"
-    Implémente l'histoire suivante avec des conditionnelles et des saisies utilisateur.
+!!! question "Projet : une nuit au lycée"
+    Tu vas écrire un petit jeu dont le joueur choisit la suite. Chaque choix est un `input`, et chaque embranchement une conditionnelle.
+
+    **L'histoire.** Le joueur a fait une sieste au fond du CDI. Quand il rouvre les yeux, il est 22 h et le lycée est fermé. Sur le bureau, il y a une **lampe de poche** et un **post-it** où quelqu'un a écrit `4815`. Il doit sortir, et trois chemins s'offrent à lui.
 
     ```mermaid
     flowchart TD
-        A((Début)) --> C{Choisir la forêt ?}
-        C -- Vrai --> D[Cabane forêt]
-        D --> E{Frapper ?}
-        E -- Vrai --> K1[cle = True] --> H[Arrive à la grille]
-        E -- Faux --> L1[Échec : piège] --> Z(((Fin)))
-        H --> G{cle ?}
-        G -- Vrai --> V1[Victoire] --> Z
-        G -- Faux --> L2[Échec : grille fermée] --> Z
-        C -- Faux --> M[Entrée caverne]
-        M --> N{Torche ?}
-        N -- Vrai --> P[Avancer]
-        P --> Q{Courir ?}
-        Q -- Vrai --> V2[Victoire] --> Z
-        Q -- Faux --> L3[Échec : perdu] --> Z
-        N -- Faux --> L4[Échec : trou] --> Z
+        A((Début)) --> L{"Prendre la lampe ?"}
+        L --> S{"Quel chemin ?"}
+        S -- "1" --> F["Fenêtre"]
+        F --> F1{"lampe ?"}
+        F1 -- Vrai --> G1["Gouttière : gagné"]
+        F1 -- Faux --> P1["Trop noir : perdu"]
+        S -- "2" --> C["Couloir : le gardien"]
+        C --> C1{"L'appeler ?"}
+        C1 -- Vrai --> G2["Raccompagné : gagné"]
+        C1 -- Faux --> P2["Enfermé : perdu"]
+        S -- "3" --> D["Salle info : digicode"]
+        D --> D1{"lampe et bon code ?"}
+        D1 -- Vrai --> G3["Porte ouverte : gagné"]
+        D1 -- Faux --> D2{"pas de lampe ?"}
+        D2 -- Vrai --> P3["Touches ratées : perdu"]
+        D2 -- Faux --> P4["Mauvais code : perdu"]
     ```
+
+    **Ce que tu dois écrire.**
+
+    1. Affiche le début de l'histoire, demande au joueur s'il prend la lampe (`o` ou `n`), et range la réponse dans un **booléen** `lampe`.
+    2. Demande le chemin (`1`, `2` ou `3`), et écris les trois branches avec `if`, `elif` et `else`.
+    3. Dans chaque branche, affiche ce qui arrive, avec une nouvelle question si le schéma en pose une.
+
+    La lampe est choisie au tout début, et elle ne sert que plus tard, sur deux des trois chemins. C'est pour cela qu'on la range dans une variable.
+
+    Tu peux écrire tes propres textes, mais garde les mêmes chemins. Il y a **sept** fins possibles : teste-les toutes.
+
+    ??? tip "Indice"
+        Le début du programme :
+        ```python
+        reponse = input("Prends-tu la lampe ? (o/n) ")
+        lampe = reponse == "o"
+        ```
+        `reponse == "o"` est une condition, donc un booléen : `lampe` vaut `True` ou `False`.
+
+    ??? tip "Indice plus précis"
+        Les branches 1 et 2 contiennent chacune un `if ... else` **à l'intérieur** de la branche. La branche 3 demande le code, puis teste dans l'ordre : `lampe and code == "4815"`, puis `not lampe`, puis le reste. L'ordre compte : le `elif not lampe` n'est atteint que si le premier test est faux.
+
+    ??? success "Correction"
+        ```python
+        print("Tu as fait une sieste au fond du CDI. Quand tu rouvres les yeux, il est 22 h, et le lycée est fermé.")
+        print("Les lumières de secours éclairent faiblement la salle.")
+        print("Sur le bureau, il y a une lampe de poche, et un post-it où quelqu'un a écrit : 4815.")
+
+        reponse = input("Prends-tu la lampe ? (o/n) ")
+        lampe = reponse == "o"
+
+        print("Trois chemins s'offrent à toi : 1. la fenêtre, 2. le couloir, 3. la salle info.")
+        sortie = input("Lequel prends-tu ? (1/2/3) ")
+
+        if sortie == "1":
+            print("Le CDI est au premier étage.")
+            if lampe:
+                print("Ta lampe éclaire une gouttière solide. Tu descends, et te voilà dehors. Gagné !")
+            else:
+                print("Il fait trop noir pour voir où poser les pieds. Tu passes la nuit sur un pouf. Perdu.")
+        elif sortie == "2":
+            print("Des pas approchent : c'est le gardien qui fait sa ronde.")
+            choix = input("L'appelles-tu, ou te caches-tu ? (a/c) ")
+            if choix == "a":
+                print("Il sursaute, puis te raccompagne à la sortie en soupirant. Gagné, mais tes parents seront prévenus.")
+            else:
+                print("Tu te caches derrière un casier. Le gardien ferme le couloir à clé en partant. Perdu.")
+        else:
+            print("La porte de secours de la salle info donne sur la cour. Elle est fermée par un digicode.")
+            code = input("Quel code tapes-tu ? ")
+            if lampe and code == "4815":
+                print("La porte s'ouvre sur la cour. Gagné !")
+            elif not lampe:
+                print("Dans le noir, tes doigts ratent les touches. L'alarme se déclenche. Perdu.")
+            else:
+                print("Mauvais code. L'alarme se déclenche. Perdu.")
+        ```
+
+    **Pour aller plus loin.** Le post-it est sur le bureau, dans la pénombre : fais en sorte que le joueur ne puisse lire le code **que s'il a pris la lampe**. Puis invente un quatrième chemin.
 
 ## Avec ce qu'on sait déjà : des fonctions qui décident
 
-Tu sais écrire des fonctions : une conditionnelle se place maintenant **dans** leur corps, et chaque branche peut renvoyer sa propre valeur.
+Tu sais écrire des fonctions. Une fonction qui répond par oui ou par non renvoie un **booléen**, et ce booléen est le résultat d'une condition : il n'y a pas besoin de `if` pour le calculer.
+
+!!! tip "Renvoyer la condition, pas `True` ou `False`"
+    ```python
+    # Correct, mais lourd
+    if n > 0:
+        return True
+    else:
+        return False
+
+    # La même chose, écrite directement
+    return n > 0
+    ```
+    `n > 0` vaut déjà `True` ou `False` : on le renvoie tel quel.
 
 !!! question "Automatismes"
-    Écris la signature, la docstring **puis** le code de :
+    Écris la docstring **puis** le code de ces deux fonctions, **sans `if`** :
 
-    1. `pair_ou_impair(n)` : renvoie `"pair"` ou `"impair"`.
-    2. `plus_petit(a, b)` : renvoie le plus petit des deux entiers.
+    1. `est_pair(n: int) -> bool` : renvoie `True` si l'entier `n` est pair, `False` sinon.
+    2. `meme_signe(a: int, b: int) -> bool` : renvoie `True` si les entiers `a` et `b` sont tous les deux positifs, ou tous les deux négatifs. En France, `0` est à la fois positif et négatif. `meme_signe(3, 7)`, `meme_signe(-2, -5)` et `meme_signe(0, 4)` valent `True`, `meme_signe(3, -7)` vaut `False`.
 
     ??? warning "Correction"
         ```python
-        def pair_ou_impair(n: int) -> str:
-            """Renvoie 'pair' ou 'impair' selon la parité de n"""
-            if n % 2 == 0:
-                return "pair"
-            return "impair"
+        def est_pair(n: int) -> bool:
+            """Renvoie True si n est pair"""
+            return n % 2 == 0
 
-        def plus_petit(a: int, b: int) -> int:
-            """Renvoie le plus petit des deux entiers"""
-            if a < b:
-                return a
-            return b
+        def meme_signe(a: int, b: int) -> bool:
+            """Renvoie True si a et b sont tous deux positifs, ou tous deux négatifs"""
+            return (a >= 0 and b >= 0) or (a <= 0 and b <= 0)
         ```
+        Positif veut dire `>= 0`, et négatif `<= 0`. Avec `>` et `<`, `meme_signe(0, 4)` vaudrait `False`, alors que `0` et `4` sont tous les deux positifs.
 
 !!! question "IMC"
-    1. Écris `imc(poids, taille)` qui renvoie l'indice de masse corporelle (formule sur [Wikipédia](https://fr.wikipedia.org/wiki/Indice_de_masse_corporelle)).
+    1. Écris `imc(poids: float, taille: float) -> float`, qui renvoie l'indice de masse corporelle (formule sur [Wikipédia](https://fr.wikipedia.org/wiki/Indice_de_masse_corporelle)).
     2. Écris un programme qui demande poids et taille, puis affiche l'IMC et un message d'interprétation.
     3. Affiche une réserve claire : cette information ne doit pas servir à un autodiagnostic, il faut préférer l'avis d'un médecin.
 
@@ -484,7 +556,7 @@ Tu sais écrire des fonctions : une conditionnelle se place maintenant **dans** 
         La question 1 et la question 2 ne demandent pas la même chose. La fonction **calcule et renvoie**, elle n'affiche rien et ne demande rien à l'utilisateur. Tout ce qui est saisie et affichage se passe **en dehors** d'elle.
 
     ??? tip "Indice plus précis"
-        `def imc(poids: float, taille: float) -> float:` renvoie `poids / (taille * taille)`, avec la taille en mètres. Le programme de la question 2 appelle cette fonction, range le résultat dans une variable, puis enchaîne des `elif` sur cette variable. Si tu as mis un `print` dans `imc`, relis le piège `return` contre `print`.
+        `imc` renvoie `poids / (taille * taille)`, avec la taille en mètres. Le programme de la question 2 appelle cette fonction, range le résultat dans une variable, puis enchaîne des `elif` sur cette variable. Si tu as mis un `print` dans `imc`, relis le piège `return` contre `print`.
 
 ## Point d'étape : où en es-tu vraiment ?
 
