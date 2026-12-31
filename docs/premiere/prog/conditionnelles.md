@@ -37,7 +37,7 @@ n != 4 {{op:or|and}} n != 8
 <script src="/javascripts/silent_teacher.js" defer></script>
 
 !!! note "Rappel d'ouverture (5 minutes, cours fermé)"
-    Réponds **sans rouvrir** les pages précédentes, en écrivant tes réponses. Se tester est ce qui fixe les acquis ; relire ne le fait pas.
+    Réponds **sans rouvrir** les pages précédentes, en écrivant tes réponses.
 
     1. Après `a = 3` puis `a = a + 2`, que vaut `a` ? Dans quel ordre la machine fait-elle le calcul et le rangement ?
     2. Écris la **signature typée** d'une fonction `est_majeur` qui prend un âge entier et renvoie un booléen.
@@ -196,7 +196,7 @@ if majeur:
 ```
 
 !!! tip "Écrire `if majeur`, pas `if majeur == True`"
-    Si `majeur` vaut `True`, alors `majeur == True` vaut aussi `True` ; s'il vaut `False`, `majeur == True` vaut `False`. Tester `majeur` ou `majeur == True` revient donc au même. On écrit simplement :
+    Si `majeur` vaut `True`, alors `majeur == True` vaut aussi `True`. S'il vaut `False`, `majeur == True` vaut `False`. Tester `majeur` ou `majeur == True` revient donc au même. On écrit simplement :
     ```python
     if majeur:        # et non : if majeur == True
     ```
@@ -228,7 +228,7 @@ else:
     print("Ajourné")
 ```
 
-!!! abstract "Le mécanisme caché : Python s'arrête au premier vrai"
+!!! abstract "Python s'arrête au premier vrai"
     Python teste les conditions **dans l'ordre**. **Dès qu'une est vraie**, il exécute son bloc et **ignore toutes les suivantes**. Évaluer la condition d'un `elif` signifie donc que **toutes les précédentes étaient fausses**. Le `else` final ne sert que si aucune n'a été vraie.
 
 !!! danger "L'ordre des `elif` compte"
@@ -244,7 +244,7 @@ else:
     Résultat : `"passable"` ! Car `15 >= 10` est vrai en premier, et Python s'arrête là. Il faut tester **du cas le plus exigeant au moins exigeant**.
 
 !!! question "Exercices (`elif`)"
-    1. **Mention au bac.** À partir d'une moyenne sur 20 : `[0;8)` Recalé, `[8;10)` Rattrapage, `[10;12)` Sans mention, `[12;14)` Assez bien, `[14;16)` Bien, `[16;18)` Très bien, `[18;20]` Félicitations.
+    1. **Mention au bac.** À partir d'une moyenne sur 20 : `[0 ; 8)` Recalé, `[8 ; 10)` Rattrapage, `[10 ; 12)` Sans mention, `[12 ; 14)` Assez bien, `[14 ; 16)` Bien, `[16 ; 18)` Très bien, `[18 ; 20]` Félicitations.
     2. **Année bissextile.** Une année est bissextile si elle est multiple de 4 mais pas de 100, **ou** multiple de 400. Teste 2021, 2020, 1900, 2000.
 
     ??? warning "Correction (mention)"
@@ -268,40 +268,40 @@ else:
 
 ## Combiner les conditions : `and`, `or`, `not`
 
-On combine des booléens avec `and` (et), `or` (ou, inclusif) et `not` (non). Les tables de vérité sont dans [Les booléens](../Numération/booleens.md). Ce sont de vraies opérations : elles prennent des booléens et renvoient un booléen.
+On combine des booléens avec `and` (et), `or` (ou, inclusif) et `not` (non). Les tables de vérité sont dans [Logique booléenne](../logique/logique.md). Ce sont de vraies opérations : elles prennent des booléens et renvoient un booléen.
 
 Cela permet souvent de **remplacer des conditions imbriquées** par une seule, plus claire.
 
-!!! example "Le pass sanitaire : de l'imbriqué au booléen"
-    On peut entrer si on est vacciné, ou, à défaut, si on a un test négatif.
+!!! example "Le tarif réduit : de l'imbriqué au booléen"
+    Au cinéma, on a droit au tarif réduit si on a moins de 18 ans, ou si on est étudiant.
 
     Version imbriquée, lourde :
     ```python
-    if vaccine:
-        print("Vous pouvez entrer")
+    if moins_de_18:
+        print("Tarif réduit")
     else:
-        if test_negatif:
-            print("Vous pouvez entrer")
+        if etudiant:
+            print("Tarif réduit")
         else:
-            print("Vous ne pouvez pas entrer")
+            print("Plein tarif")
     ```
 
     Version `elif`, un peu mieux :
     ```python
-    if vaccine:
-        print("Vous pouvez entrer")
-    elif test_negatif:
-        print("Vous pouvez entrer")
+    if moins_de_18:
+        print("Tarif réduit")
+    elif etudiant:
+        print("Tarif réduit")
     else:
-        print("Vous ne pouvez pas entrer")
+        print("Plein tarif")
     ```
 
     Version booléenne, la plus claire :
     ```python
-    if vaccine or test_negatif:
-        print("Vous pouvez entrer")
+    if moins_de_18 or etudiant:
+        print("Tarif réduit")
     else:
-        print("Vous ne pouvez pas entrer")
+        print("Plein tarif")
     ```
 
 !!! tip "Tester un encadrement"
@@ -310,6 +310,21 @@ Cela permet souvent de **remplacer des conditions imbriquées** par une seule, p
     if n >= 4 and n <= 8:
         ...
     ```
+
+!!! question "Prédis avant d'exécuter : l'ordre des termes"
+    Avec `x = 0`, que fait chacune de ces deux lignes ? Python affiche-t-il `True`, `False`, ou s'arrête-t-il sur une erreur ?
+
+    ```python
+    print(x != 0 and 10 / x > 1)
+    print(10 / x > 1 and x != 0)
+    ```
+
+    ??? success "Correction"
+        La première affiche `False`. `x != 0` est faux, donc le `and` est déjà faux, et Python **n'évalue pas** `10 / x`. C'est l'évaluation séquentielle, vue dans [Les booléens](../Numération/booleens.md#le-caractere-sequentiel-des-operateurs).
+
+        La seconde s'arrête sur `ZeroDivisionError`. Python évalue d'abord `10 / x`, et la division par zéro arrive avant tout test.
+
+        Pour un `x` non nul, les deux lignes affichent la même chose. Pour `x = 0`, l'une répond et l'autre plante : l'ordre des termes d'un `and` ou d'un `or` compte. C'est le même mécanisme que pour les `elif` : Python s'arrête dès que le résultat est connu.
 
 ### Nier une condition : les lois de De Morgan
 
@@ -382,10 +397,10 @@ Le passage de l'un à l'autre suit une règle, et une seule :
     L'autre usage de l'algèbre booléenne est la **simplification**. Si tu obtiens une condition comme celle-ci :
 
     ```python
-    if vaccine or (vaccine and test_negatif):
+    if etudiant or (etudiant and moins_de_18):
     ```
 
-    elle se réduit à `if vaccine:`. En effet, si `vaccine` est vrai, le premier morceau suffit ; s'il est faux, le second l'est aussi puisqu'il commence par `vaccine`. C'est la règle $x + x.y = x$, que tu as démontrée par le calcul en logique.
+    elle se réduit à `if etudiant:`. En effet, si `etudiant` est vrai, le premier morceau suffit. S'il est faux, le second l'est aussi, puisqu'il commence par `etudiant`. C'est la règle $x + x.y = x$, que tu as démontrée par le calcul en logique.
 
     Une condition simplifiée n'est pas seulement plus courte : elle est plus facile à relire, donc plus facile à corriger.
 
@@ -435,10 +450,6 @@ Le passage de l'un à l'autre suit une règle, et une seule :
         N -- Faux --> L4[Échec : trou] --> Z
     ```
 
----
-
-Une conditionnelle combinée à une **boucle** permet de filtrer ou de compter (par exemple : compter les 6 sur 1000 lancers de dé). On y viendra juste après, avec [Les boucles](boucle-for.md).
-
 ## Avec ce qu'on sait déjà : des fonctions qui décident
 
 Tu sais écrire des fonctions : une conditionnelle se place maintenant **dans** leur corps, et chaque branche peut renvoyer sa propre valeur.
@@ -477,10 +488,8 @@ Tu sais écrire des fonctions : une conditionnelle se place maintenant **dans** 
 
 ## Point d'étape : où en es-tu vraiment ?
 
-Ce bloc (variables, entiers, chaînes, conditionnelles) est le socle de tout le reste de l'année. Il vaut donc la peine de savoir **maintenant**, et pas en février, ce qui est acquis et ce qui ne l'est pas.
-
 !!! warning "Vérification individuelle (15 minutes, seul, cours fermé)"
-    À faire seul, sans aide et sans IA. Ce n'est pas noté : c'est un instrument de mesure, et il ne sert que si tu ne triches pas avec toi-même.
+    À faire seul, sans aide et sans IA.
 
     **1. Lire.** Que s'affiche-t-il ?
     ```python
@@ -507,28 +516,30 @@ Ce bloc (variables, entiers, chaînes, conditionnelles) est le socle de tout le 
         print("bon marché")
     ```
 
-    **3. Écrire.** Depuis zéro : demande une année et affiche si elle est bissextile (multiple de 4 mais pas de 100, **ou** multiple de 400).
+    **3. Écrire.** Depuis zéro : demande deux nombres `x` et `y`, et affiche si le point de coordonnées $(x, y)$ est dans le carré dont les côtés vont de 0 à 10, bords compris.
 
     ??? success "Correction"
-        **1.** `les deux` puis `10 7`. Le point délicat est `y = x` : il a copié la valeur `7` à cet instant, et `x = x + 3` ne l'a pas suivi.
+        **1.** `les deux` puis `10 7`. `y = x` a copié la valeur `7` à cet instant, et `x = x + 3` ne l'a pas suivi.
 
         **2.** `if prix > 100:` puis `elif prix >= 50:`. L'ordre compte : le `elif` n'est atteint que si le premier test est faux, donc il est inutile d'y réécrire `prix <= 100`.
 
         **3.**
         ```python
-        annee = int(input("Année ? "))
-        if (annee % 4 == 0 and annee % 100 != 0) or annee % 400 == 0:
-            print("bissextile")
+        x = float(input("x ? "))
+        y = float(input("y ? "))
+        if x >= 0 and x <= 10 and y >= 0 and y <= 10:
+            print("dans le carré")
         else:
-            print("non bissextile")
+            print("hors du carré")
         ```
 
+        Le point est dans le carré quand **les quatre** comparaisons sont vraies à la fois, d'où les trois `and`. Teste un point sur un bord, par exemple $(0, 10)$, pour vérifier que tu as bien écrit `>=` et `<=`.
+
 !!! abstract "Comment lire ton résultat"
-    Les trois questions ne mesurent pas la même chose, et **rater la troisième en réussissant la première n'est pas un signe de faiblesse**. Lire du code, le compléter et l'écrire de zéro sont trois compétences distinctes, qui se travaillent séparément.
-
     - Tu réussis les trois : passe à la suite.
-    - Tu réussis 1 et 2 mais pas 3 : tu comprends le mécanisme, il te manque la **mise en route**. Refais des exercices d'écriture courts, pas de la relecture.
-    - Tu rates la 1 : reprends le traçage avant tout le reste. Écrire du code qu'on ne sait pas lire ne mène nulle part.
+    - Tu réussis 1 et 2 mais pas 3 : refais des exercices d'écriture courts.
+    - Tu rates la 1 : reprends les exercices « Prédis avant d'exécuter » avant tout le reste.
 
-!!! tip "Ce que ce point d'étape dit, et ce qu'il ne dit pas"
-    En programmation, réussir un concept rend le suivant plus facile, et le rater le rend plus difficile : l'écart entre deux élèves se creuse par **enchaînement**, pas parce que l'un aurait un don et l'autre non. C'est justement pour cela qu'on mesure **tôt**, quand un rattrapage coûte encore une heure et pas un trimestre. Un résultat faible aujourd'hui est une information sur ce qu'il faut retravailler, rien d'autre.
+---
+
+Une conditionnelle combinée à une **boucle** permet de filtrer ou de compter (par exemple : compter les 6 sur 1000 lancers de dé). On y viendra juste après, avec [Les boucles](boucle-for.md).
