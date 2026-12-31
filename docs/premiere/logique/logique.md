@@ -131,9 +131,10 @@ C'est l'outil fondamental pour étudier et comprendre une expression booléenne.
 
 ### Comment dresser une table de vérité ?
 
-1. **Identifier les variables** : repérer toutes les variables de l'expression (par exemple $a$ et $b$).
-2. **Lister toutes les combinaisons** : avec $n$ variables, il y a $2^n$ combinaisons. Pour 2 variables : 4 lignes. Pour 3 variables : 8 lignes.
-3. **Évaluer l'expression** pour chaque combinaison, en calculant étape par étape.
+!!! fondamental "Dresser une table de vérité en trois étapes"
+    1. **Identifier les variables** : repérer toutes les variables de l'expression (par exemple $a$ et $b$).
+    2. **Lister toutes les combinaisons** : avec $n$ variables, il y a $2^n$ combinaisons. Pour 2 variables : 4 lignes. Pour 3 variables : 8 lignes.
+    3. **Évaluer l'expression** pour chaque combinaison, en calculant étape par étape.
 
 Tu peux vérifier tes tables de vérité sur [ce site](https://www.dcode.fr/table-verite-logique).
 
@@ -202,7 +203,8 @@ Pour dresser sa table de vérité, on **décompose en sous-expressions** en ajou
 
 ### Équivalence d'expressions
 
-**Deux expressions booléennes sont équivalentes (égales) si elles ont la même table de vérité.**
+!!! fondamental "Équivalence"
+    **Deux expressions booléennes sont équivalentes (égales) si elles ont la même table de vérité.**
 
 Si on compare la dernière colonne du tableau ci-dessus avec la table de $\bar{a} + b$, on constate qu'elles sont identiques :
 
@@ -219,8 +221,8 @@ $$\bar{a} + a.b = \bar{a} + b$$
 
 Ce n'est pas évident à première vue, mais la table de vérité le prouve !
 
-!!! question "Prédire, puis dresser la table"
-    Pour chaque expression, écris d'abord sur quelles lignes elle vaut 1, **sans faire la table**. Dresse ensuite la table pour vérifier ta prédiction.
+!!! question "Dresser des tables de vérité"
+    Dresse la table de vérité de chaque expression.
 
     1. $a.\bar{b}$
     2. $(a + b).\bar{c}$
@@ -534,3 +536,55 @@ Maintenant que l'on dispose de la distributivité, il est possible de **démontr
 $$x + x.y = x.1 + x.y = x.(1 + y) = x.1 = x$$
 
 On a utilisé successivement : le fait que $x.1 = x$, la distributivité de $.$ sur $+$, puis le fait que $1 + y = 1$.
+
+!!! question "Pour les curieux : prouver par le calcul"
+    Montre chaque égalité **par le calcul**, sans table de vérité, en justifiant chaque étape par une propriété de base ou une distributivité. Tu peux ensuite vérifier ton résultat par une table.
+
+    1. $x.(x + y) = x$, la seconde absorption. *Commence par écrire $x$ sous la forme $x + 0$.*
+    2. $\bar{x} + x.y = \bar{x} + y$
+    3. $x.y + x.\bar{y} = x$
+    4. $(x + y).(x + \bar{y}) = x$
+    5. **Défi** : $x.y + \bar{x}.z + y.z = x.y + \bar{x}.z$. *Commence par écrire $y.z$ sous la forme $y.z.1$, puis remplace $1$ par $x + \bar{x}$.*
+
+    ??? success "Correction"
+        **1.** $x.(x + y) = (x + 0).(x + y) = x + 0.y = x + 0 = x$
+
+        On a utilisé : $0 + x = x$, la distributivité de $+$ sur $.$, $0.y = 0$, puis encore $x + 0 = x$.
+
+        ---
+
+        **2.** $\bar{x} + x.y = (\bar{x} + x).(\bar{x} + y) = 1.(\bar{x} + y) = \bar{x} + y$
+
+        On a utilisé : la distributivité de $+$ sur $.$, $a + \bar{a} = 1$, puis $1.a = a$.
+
+        ---
+
+        **3.** $x.y + x.\bar{y} = x.(y + \bar{y}) = x.1 = x$
+
+        On a utilisé : la distributivité de $.$ sur $+$, lue de droite à gauche (on met $x$ en facteur), $a + \bar{a} = 1$, puis $1.a = a$.
+
+        ---
+
+        **4.** $(x + y).(x + \bar{y}) = x + y.\bar{y} = x + 0 = x$
+
+        On a utilisé : la distributivité de $+$ sur $.$, lue de droite à gauche, $a.\bar{a} = 0$, puis $0 + a = a$.
+
+        ---
+
+        **5.** On développe le terme $y.z$ :
+
+        $$y.z = y.z.1 = y.z.(x + \bar{x}) = x.y.z + \bar{x}.y.z$$
+
+        L'expression de gauche devient donc $x.y + \bar{x}.z + x.y.z + \bar{x}.y.z$. On regroupe chaque terme nouveau avec celui qui l'absorbe :
+
+        $$\underbrace{x.y + x.y.z}_{= \; x.y} + \underbrace{\bar{x}.z + \bar{x}.z.y}_{= \; \bar{x}.z} = x.y + \bar{x}.z$$
+
+        Chaque accolade est une absorption, $a + a.b = a$, avec $a = x.y$ puis $a = \bar{x}.z$. Le terme $y.z$ était donc inutile : un circuit qui le calcule fait du travail pour rien.
+
+## Pour finir : simplifier, un problème difficile
+
+Tu sais maintenant prouver qu'une expression est égale à une autre, par une table ou par le calcul. Mais **trouver** l'expression la plus courte possible, celle qui fait le circuit le plus petit, est une autre affaire.
+
+La table de vérité ne suffit plus dès qu'il y a beaucoup de variables : elle a $2^n$ lignes. Avec 10 variables, cela fait 1024 lignes. Avec 64, il en faudrait environ $1{,}8 \times 10^{19}$, et un ordinateur qui en calculerait un milliard par seconde y passerait près de 600 ans.
+
+On ne connaît aucune méthode rapide pour trouver l'expression la plus simple, et personne ne sait s'il en existe une. Cette question est liée au [problème P = NP](https://fr.wikipedia.org/wiki/Probl%C3%A8me_P_%3D_NP) : un problème dont on peut **vérifier** rapidement une solution peut-il toujours être **résolu** rapidement ? Une méthode rapide pour simplifier les expressions booléennes prouverait que oui. C'est l'un des sept problèmes du prix du millénaire, posés en 2000 par l'institut Clay, et chacun est doté d'un million de dollars.

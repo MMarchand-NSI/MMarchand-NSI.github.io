@@ -480,3 +480,16 @@ Quand le LMC exécute une instruction `ADD`, c'est l'UAL qui calcule. Elle conti
         Les quatre bits du résultat valent $0000$. Chaque colonne produit une retenue qui passe à la suivante, et celle du dernier additionneur sort du circuit par son $C_{out}$, que le corrigé branche sur une sortie nommée `overflow`. Le résultat exact, $10000$, ne tient pas sur quatre bits.
 
         C'est le même débordement que dans une case du LMC, qui s'arrête à 9999 : au-delà, la valeur ne rentre plus. Un processeur le signale par un indicateur de **débordement**, exactement comme ce dernier $C_{out}$.
+
+### Un vrai processeur
+
+Voici, photographiée au microscope, la puce du **MOS 6502**, un processeur 8 bits conçu en 1975. Il équipait l'Apple II, les Commodore PET, les Atari et le BBC Micro, et une version modifiée faisait tourner la console NES de Nintendo.
+
+<figure markdown>
+![Photographie au microscope de la puce du processeur MOS 6502](mos-6502-puce.jpg){ width="600" }
+<figcaption>Puce du MOS 6502. Photographie de Pauli Rautakorpi, licence CC BY 3.0, via Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:MOS_6502_die.jpg">Voir en pleine résolution</a>.</figcaption>
+</figure>
+
+Tout ce qu'on voit sur cette puce est fait de transistors, qui jouent le même rôle d'interrupteur que celui du début du chapitre. Reliés entre eux, ils forment des portes logiques, et ces portes forment des circuits comme ton additionneur.
+
+Pour les curieux, le site [Visual 6502](http://www.visual6502.org/JSSim/index.html) a reconstruit cette puce transistor par transistor à partir de photographies. Tu peux y zoomer sur la puce, puis la lancer ou l'avancer pas à pas pendant qu'elle exécute un programme.
