@@ -2,7 +2,7 @@
 
 !!! question "Rappel d'ouverture (5 minutes, cours fermé)"
     1. Quel composant de la machine effectue les additions ?
-    2. Le LMC écrit ses instructions avec trois chiffres décimaux. Un processeur réel dispose de combien de symboles différents, et pourquoi ?
+    2. Le LMC écrit ses instructions avec quatre chiffres décimaux. Un processeur réel dispose de combien de symboles différents, et pourquoi ?
     3. Pose l'addition binaire $0110 + 0111$, en écrivant les retenues.
 
     ??? success "Correction"
