@@ -272,6 +272,40 @@ Ce n'est pas évident à première vue, mais la table de vérité le prouve !
 
         Elles diffèrent sur deux lignes, celles où $a$ et $c$ valent 1. Sur la ligne $a = 1$, $b = 0$, $c = 1$ par exemple, la première vaut 1 et la seconde 0.
 
+!!! question "Pour les curieux : soit lundi, soit mardi, soit mercredi"
+    « Marie ira au cinéma soit lundi, soit mardi, soit mercredi » veut dire qu'elle ira **un seul** de ces trois jours. On note $a$ pour « Marie va au cinéma lundi », $b$ pour mardi et $c$ pour mercredi.
+
+    1. Dresse la table de vérité de $a \oplus b \oplus c$ : calcule d'abord $a \oplus b$, puis le OU EXCLUSIF de ce résultat avec $c$.
+    2. Sur quelles lignes cette expression vaut-elle 1 ? Sur chacune de ces lignes, la phrase « soit lundi, soit mardi, soit mercredi » est-elle vraie ?
+    3. Écris une expression qui vaut 1 exactement quand Marie va au cinéma un seul des trois jours.
+
+    ??? tip "Indice pour la question 3"
+        La phrase est vraie sur trois lignes seulement. Écris pour chacune une expression qui ne vaut 1 que sur cette ligne, puis relie les trois par des OU.
+
+    ??? success "Correction"
+        **1.**
+
+        | $a$ | $b$ | $c$ | $a \oplus b$ | $a \oplus b \oplus c$ | un seul jour |
+        | --- | --- | --- | ------------ | ---------------------- | ------------ |
+        | 0   | 0   | 0   | 0            | 0                      | 0            |
+        | 0   | 0   | 1   | 0            | 1                      | 1            |
+        | 0   | 1   | 0   | 1            | 1                      | 1            |
+        | 0   | 1   | 1   | 1            | 0                      | 0            |
+        | 1   | 0   | 0   | 1            | 1                      | 1            |
+        | 1   | 0   | 1   | 1            | 0                      | 0            |
+        | 1   | 1   | 0   | 0            | 0                      | 0            |
+        | 1   | 1   | 1   | 0            | **1**                  | **0**        |
+
+        **2.** $a \oplus b \oplus c$ vaut 1 sur quatre lignes : les trois où un seul jour vaut 1, et la dernière, où **les trois** valent 1. Sur cette dernière ligne, Marie va au cinéma trois fois, et la phrase est fausse.
+
+        Avec trois termes, le OU EXCLUSIF ne veut donc plus dire « un seul ». Il vaut 1 quand le nombre de termes vrais est **impair** : un ou trois. La langue et la logique se séparent dès le troisième terme.
+
+        **3.** Une ligne par jour :
+
+        $$a.\bar{b}.\bar{c} + \bar{a}.b.\bar{c} + \bar{a}.\bar{b}.c$$
+
+        Chacun des trois termes ne vaut 1 que sur une seule ligne, celle où un jour vaut 1 et les deux autres 0.
+
 ## Ce qu'il faut retenir pour la suite
 
 Pour construire un additionneur, la page suivante a besoin de deux choses : les **tables de vérité de quatre opérateurs**, et **quatre égalités** qui permettent de remplacer une expression par une autre.
