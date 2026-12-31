@@ -540,16 +540,16 @@ On a utilisé successivement : le fait que $x.1 = x$, la distributivité de $.$ 
 !!! question "Pour les curieux : prouver par le calcul"
     Montre chaque égalité **par le calcul**, sans table de vérité, en justifiant chaque étape par une propriété de base ou une distributivité. Tu peux ensuite vérifier ton résultat par une table.
 
-    1. $x.(x + y) = x$, la seconde absorption. *Commence par écrire $x$ sous la forme $x + 0$.*
+    1. $x.(x + y) = x$, la seconde absorption. *Développe, puis remarque que $x.x = x$.*
     2. $\bar{x} + x.y = \bar{x} + y$
     3. $x.y + x.\bar{y} = x$
     4. $(x + y).(x + \bar{y}) = x$
     5. **Défi** : $x.y + \bar{x}.z + y.z = x.y + \bar{x}.z$. *Commence par écrire $y.z$ sous la forme $y.z.1$, puis remplace $1$ par $x + \bar{x}$.*
 
     ??? success "Correction"
-        **1.** $x.(x + y) = (x + 0).(x + y) = x + 0.y = x + 0 = x$
+        **1.** $x.(x + y) = x.x + x.y = x + x.y = x$
 
-        On a utilisé : $0 + x = x$, la distributivité de $+$ sur $.$, $0.y = 0$, puis encore $x + 0 = x$.
+        On a utilisé : la distributivité de $.$ sur $+$, le fait que $x.x = x$ (« $x$ ET $x$ » vaut $x$), puis la première absorption, $x + x.y = x$, démontrée juste au-dessus.
 
         ---
 
@@ -567,7 +567,7 @@ On a utilisé successivement : le fait que $x.1 = x$, la distributivité de $.$ 
 
         **4.** $(x + y).(x + \bar{y}) = x + y.\bar{y} = x + 0 = x$
 
-        On a utilisé : la distributivité de $+$ sur $.$, lue de droite à gauche, $a.\bar{a} = 0$, puis $0 + a = a$.
+        On a utilisé : la distributivité de $+$ sur $.$, lue de droite à gauche. On reconnaît la forme $(x + a).(x + b) = x + a.b$, avec $a = y$ et $b = \bar{y}$. Puis $a.\bar{a} = 0$, et enfin $0 + a = a$.
 
         ---
 
