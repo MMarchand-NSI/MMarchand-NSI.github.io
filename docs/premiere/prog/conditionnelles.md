@@ -66,7 +66,7 @@ flowchart TD
     E -- Faux --> G{"age >= 65 ?"}
     G -- Vrai --> T3["tarif = 6"] --> F
     G -- Faux --> T4["tarif = 10"] --> F
-    F -- Vrai --> R1["tarif = max(0, tarif - 2)"] --> O["Afficher tarif"]
+    F -- Vrai --> R1["tarif = tarif - 2"] --> O["Afficher tarif"]
     F -- Faux --> R2["tarif inchangé"] --> O
     O --> Z
 ```
@@ -151,28 +151,111 @@ Une condition se construit avec des comparaisons :
 
     Dans une condition, on **teste**, donc on écrit `==`. C'est une source de bugs très fréquente chez les débutants.
 
+!!! info "Où écrire tes exercices"
+    Toutes les fonctions de cette page vont dans `python/conditionnelles.py`, et leurs tests dans `python/conditionnelles_test.py`, comme dans [Spécification et tests](../prog-bases/specification-tests.md). Lance `uv run pytest` après chaque fonction.
+
+    Une fonction **calcule et renvoie** : elle ne contient ni `input` ni `print`. Ce qui demande quelque chose à l'utilisateur, ou lui affiche une réponse, va dans un **programme** : un fichier à part, qui importe la fonction.
+
+    ```python
+    from conditionnelles import peut_entrer
+    ```
+
+    Ce partage n'est pas qu'une affaire de rangement. Si `conditionnelles.py` contenait un `input`, `pytest` s'arrêterait sur une erreur en important le fichier, et ne jouerait aucun test.
+
 !!! question "Exercices (deux branches)"
-    1. **Parc.** Il faut mesurer au moins 1m30 pour entrer. Demande la taille en cm et indique si l'accès est autorisé.
-    2. **Plus grand.** Demande deux nombres et affiche le plus grand.
-    3. **Valeur absolue.** Demande un nombre et affiche sa valeur absolue (sans `abs`).
-    4. **Mot de passe.** Le mot de passe est `"azerty"`. Demande-le et indique si l'accès est autorisé.
+    Pour chaque fonction : la docstring, les tests, puis le code.
 
-    ??? warning "Correction (3 et 4)"
+    1. **Parc.** Il faut mesurer au moins 1,30 m pour entrer. Écris `peut_entrer(taille: int) -> bool`, la taille étant en cm. Puis écris le programme `parc.py`, qui demande la taille et affiche « Accès autorisé » ou « Accès refusé ».
+    2. **Plus grand.** Écris `plus_grand(a: int, b: int) -> int`, qui renvoie le plus grand des deux entiers.
+    3. **Valeur absolue.** Écris `valeur_absolue(x: float) -> float`, sans utiliser `abs`.
+    4. **Mot de passe.** Le mot de passe est `"azerty"`. Écris `mot_de_passe_correct(mdp: str) -> bool`. Puis écris le programme `mot_de_passe.py`, qui demande le mot de passe et indique si l'accès est autorisé.
+
+    ??? warning "Correction"
+        Dans `conditionnelles.py` :
+
         ```python
-        # 3. Valeur absolue
-        x = int(input("Un nombre : "))
-        if x < 0:
-            print(-x)
-        else:
-            print(x)
+        def peut_entrer(taille: int) -> bool:
+            """Renvoie True si la taille, en cm, vaut au moins 130, False sinon."""
+            return taille >= 130
 
-        # 4. Mot de passe
-        mdp = input("Mot de passe : ")
-        if mdp == "azerty":
+
+        def plus_grand(a: int, b: int) -> int:
+            """Renvoie le plus grand des deux entiers a et b."""
+            if a > b:
+                return a
+            else:
+                return b
+
+
+        def valeur_absolue(x: float) -> float:
+            """Renvoie la valeur absolue de x."""
+            if x < 0:
+                return -x
+            else:
+                return x
+
+
+        def mot_de_passe_correct(mdp: str) -> bool:
+            """Renvoie True si mdp est le mot de passe "azerty", False sinon."""
+            return mdp == "azerty"
+        ```
+
+        Dans `conditionnelles_test.py` :
+
+        ```python
+        from conditionnelles import peut_entrer, plus_grand, valeur_absolue, mot_de_passe_correct
+
+
+        def test_peut_entrer() -> None:
+            assert peut_entrer(150) == True
+            assert peut_entrer(129) == False
+            assert peut_entrer(130) == True
+
+
+        def test_plus_grand() -> None:
+            assert plus_grand(3, 8) == 8
+            assert plus_grand(8, 3) == 8
+            assert plus_grand(5, 5) == 5
+            assert plus_grand(-2, -7) == -2
+
+
+        def test_valeur_absolue() -> None:
+            assert valeur_absolue(4.5) == 4.5
+            assert valeur_absolue(-4.5) == 4.5
+            assert valeur_absolue(0) == 0
+
+
+        def test_mot_de_passe_correct() -> None:
+            assert mot_de_passe_correct("azerty") == True
+            assert mot_de_passe_correct("Azerty") == False
+            assert mot_de_passe_correct("") == False
+        ```
+
+        `parc.py` :
+
+        ```python
+        from conditionnelles import peut_entrer
+
+        taille = int(input("Ta taille en cm ? "))
+        if peut_entrer(taille):
             print("Accès autorisé")
         else:
             print("Accès refusé")
         ```
+
+        `mot_de_passe.py` :
+
+        ```python
+        from conditionnelles import mot_de_passe_correct
+
+        mdp = input("Mot de passe : ")
+        if mot_de_passe_correct(mdp):
+            print("Accès autorisé")
+        else:
+            print("Accès refusé")
+        ```
+
+        `peut_entrer` et `mot_de_passe_correct` n'ont pas de `if` : `taille >= 130` vaut déjà `True` ou `False`, et la fonction le renvoie tel quel. Le `if` est dans le programme, qui choisit quoi afficher. La section suivante revient sur ce point.
 
 ## Une condition est un booléen
 
@@ -200,6 +283,19 @@ if majeur:
     ```python
     if majeur:        # et non : if majeur == True
     ```
+
+!!! tip "Renvoyer la condition, pas `True` ou `False`"
+    ```python
+    # Correct, mais lourd
+    if n > 0:
+        return True
+    else:
+        return False
+
+    # La même chose, écrite directement
+    return n > 0
+    ```
+    `n > 0` vaut déjà `True` ou `False` : on le renvoie tel quel.
 
 !!! question "Exercice : type et valeur"
     On exécute ces lignes dans l'ordre. Donne le **type** et la **valeur** de chaque variable.
@@ -244,27 +340,130 @@ else:
     Résultat : `"passable"` ! Car `15 >= 10` est vrai en premier, et Python s'arrête là. Il faut tester **du cas le plus exigeant au moins exigeant**.
 
 !!! question "Exercices (`elif`)"
-    1. **Mention au bac.** À partir d'une moyenne sur 20 : `[0 ; 8)` Recalé, `[8 ; 10)` Rattrapage, `[10 ; 12)` Sans mention, `[12 ; 14)` Assez bien, `[14 ; 16)` Bien, `[16 ; 18)` Très bien, `[18 ; 20]` Félicitations.
-    2. **Année bissextile.** Une année est bissextile si elle est multiple de 4 mais pas de 100, **ou** multiple de 400. Teste 2021, 2020, 1900, 2000.
+    1. **Mention au bac.** Écris `mention(moyenne: float) -> str`, qui renvoie la mention : `[0 ; 8)` Recalé, `[8 ; 10)` Rattrapage, `[10 ; 12)` Sans mention, `[12 ; 14)` Assez bien, `[14 ; 16)` Bien, `[16 ; 18)` Très bien, `[18 ; 20]` Félicitations. Précondition : la moyenne est entre 0 et 20. Vérifie-la par un `assert` avec un message.
+    2. **Année bissextile.** Une année est bissextile si elle est multiple de 4 mais pas de 100, **ou** multiple de 400. Écris `est_bissextile(annee: int) -> bool` avec des `elif`, et teste 2021, 2020, 1900 et 2000.
+    3. **IMC.** Écris `imc(poids: float, taille: float) -> float`, qui renvoie l'indice de masse corporelle (formule sur [Wikipédia](https://fr.wikipedia.org/wiki/Indice_de_masse_corporelle)). Écris ensuite `interpretation_imc(valeur: float) -> str`, qui renvoie l'interprétation donnée par Wikipédia : en dessous de 16,5 « dénutrition », puis « maigreur » jusqu'à 18,5, « poids normal » jusqu'à 25, « surpoids » jusqu'à 30, « obésité modérée » jusqu'à 35, « obésité sévère » jusqu'à 40, et au-delà « obésité morbide ou massive ». Enfin, écris le programme `imc_programme.py`, qui demande le poids et la taille, affiche l'IMC et son interprétation, puis une réserve claire : cette information ne doit pas servir à un autodiagnostic, il faut préférer l'avis d'un médecin.
 
-    ??? warning "Correction (mention)"
+    ??? tip "Indice léger (IMC)"
+        Deux fonctions et un programme, qui ne font pas la même chose. Les fonctions **calculent et renvoient**, elles n'affichent rien et ne demandent rien. Tout ce qui est saisie et affichage se passe dans le programme.
+
+    ??? tip "Indice plus précis (IMC)"
+        `imc` renvoie `poids / (taille * taille)`, avec la taille en mètres. `interpretation_imc` enchaîne des `elif` du plus petit seuil au plus grand. Le programme appelle `imc`, range le résultat dans une variable, puis le donne à `interpretation_imc`. Si tu as mis un `print` dans une fonction, relis le piège `return` contre `print`.
+
+    ??? warning "Correction"
+        Dans `conditionnelles.py` :
+
         ```python
-        moyenne = float(input("Moyenne : "))
-        if moyenne >= 18:
-            print("Félicitations")
-        elif moyenne >= 16:
-            print("Très bien")
-        elif moyenne >= 14:
-            print("Bien")
-        elif moyenne >= 12:
-            print("Assez bien")
-        elif moyenne >= 10:
-            print("Sans mention")
-        elif moyenne >= 8:
-            print("Rattrapage")
-        else:
-            print("Recalé")
+        def mention(moyenne: float) -> str:
+            """Renvoie la mention au bac correspondant à moyenne.
+
+            Précondition : moyenne est entre 0 et 20.
+            """
+            assert moyenne >= 0 and moyenne <= 20, "la moyenne doit être entre 0 et 20"
+            if moyenne >= 18:
+                return "Félicitations"
+            elif moyenne >= 16:
+                return "Très bien"
+            elif moyenne >= 14:
+                return "Bien"
+            elif moyenne >= 12:
+                return "Assez bien"
+            elif moyenne >= 10:
+                return "Sans mention"
+            elif moyenne >= 8:
+                return "Rattrapage"
+            else:
+                return "Recalé"
+
+
+        def est_bissextile(annee: int) -> bool:
+            """Renvoie True si annee est bissextile, False sinon."""
+            if annee % 400 == 0:
+                return True
+            elif annee % 100 == 0:
+                return False
+            elif annee % 4 == 0:
+                return True
+            else:
+                return False
+
+
+        def imc(poids: float, taille: float) -> float:
+            """Renvoie l'indice de masse corporelle, le poids en kg et la taille en m.
+
+            Précondition : taille est strictement positive.
+            """
+            assert taille > 0, "la taille doit être strictement positive"
+            return poids / (taille * taille)
+
+
+        def interpretation_imc(valeur: float) -> str:
+            """Renvoie l'interprétation de l'IMC valeur, d'après le tableau de Wikipédia."""
+            if valeur < 16.5:
+                return "dénutrition"
+            elif valeur < 18.5:
+                return "maigreur"
+            elif valeur < 25:
+                return "poids normal"
+            elif valeur < 30:
+                return "surpoids"
+            elif valeur < 35:
+                return "obésité modérée"
+            elif valeur < 40:
+                return "obésité sévère"
+            else:
+                return "obésité morbide ou massive"
         ```
+
+        Dans `conditionnelles_test.py` :
+
+        ```python
+        from conditionnelles import mention, est_bissextile, imc, interpretation_imc
+
+
+        def test_mention() -> None:
+            assert mention(7.9) == "Recalé"
+            assert mention(8) == "Rattrapage"
+            assert mention(10) == "Sans mention"
+            assert mention(13.5) == "Assez bien"
+            assert mention(14) == "Bien"
+            assert mention(17) == "Très bien"
+            assert mention(20) == "Félicitations"
+
+
+        def test_est_bissextile() -> None:
+            assert est_bissextile(2021) == False
+            assert est_bissextile(2020) == True
+            assert est_bissextile(1900) == False
+            assert est_bissextile(2000) == True
+
+
+        def test_imc() -> None:
+            assert imc(80, 2) == 20
+            assert imc(45, 1.5) == 20
+
+
+        def test_interpretation_imc() -> None:
+            assert interpretation_imc(16) == "dénutrition"
+            assert interpretation_imc(18.5) == "poids normal"
+            assert interpretation_imc(24.9) == "poids normal"
+            assert interpretation_imc(25) == "surpoids"
+            assert interpretation_imc(42) == "obésité morbide ou massive"
+        ```
+
+        `imc_programme.py` :
+
+        ```python
+        from conditionnelles import imc, interpretation_imc
+
+        poids = float(input("Ton poids en kg ? "))
+        taille = float(input("Ta taille en m ? "))
+        valeur = imc(poids, taille)
+        print("Ton IMC vaut", valeur, ":", interpretation_imc(valeur))
+        print("Cette information ne remplace pas l'avis d'un médecin, et ne doit pas servir à un autodiagnostic.")
+        ```
+
+        Chaque branche de `est_bissextile` renvoie `True` ou `False`. Tu la réécriras en une seule expression dans les exercices booléens, et les mêmes tests vérifieront que rien n'a changé.
 
 ## Combiner les conditions : `and`, `or`, `not`
 
@@ -405,28 +604,114 @@ Le passage de l'un à l'autre suit une règle, et une seule :
     Une condition simplifiée n'est pas seulement plus courte : elle est plus facile à relire, donc plus facile à corriger.
 
 !!! question "Exercices (booléens)"
-    1. **Triangle.** Demande trois longueurs entières `a`, `b`, `c`. Si elles ne peuvent pas former un triangle (chaque côté doit être inférieur à la somme des deux autres), affiche `pas un triangle`. Sinon, affiche `equilateral`, `isocele` ou `scalene`.
-    2. **Cinéma.** Implémente en Python le calcul de tarif du diagramme d'activité du début de la page.
-    3. **Bissextile, version booléenne.** Reprends l'année bissextile avec **un seul calcul booléen**.
+    1. **Triangle.** Écris `nature_triangle(a: int, b: int, c: int) -> str`. Si les trois longueurs ne peuvent pas former un triangle (chaque côté doit être inférieur à la somme des deux autres), elle renvoie `"pas un triangle"`. Sinon, elle renvoie `"équilatéral"`, `"isocèle"` ou `"scalène"`.
+    2. **Cinéma.** Écris `tarif(age: int, promo: bool) -> int`, qui calcule le prix de la place d'après le diagramme d'activité du début de la page. Précondition : l'âge est positif, vérifié par un `assert` avec un message. Puis écris le programme `cinema.py`, qui demande l'âge et le code promo, affiche « Âge invalide » si l'âge est négatif, et le prix sinon.
+    3. **Bissextile, version booléenne.** Réécris le corps de `est_bissextile` en un seul `return`, sans `if`. Relance `uv run pytest` : les tests de l'exercice `elif` doivent passer sans que tu en changes une ligne.
+    4. **Même signe.** Écris `meme_signe(a: int, b: int) -> bool`, sans `if`. Elle renvoie `True` si `a` et `b` sont tous les deux positifs, ou tous les deux négatifs. En France, `0` est à la fois positif et négatif. `meme_signe(3, 7)`, `meme_signe(-2, -5)` et `meme_signe(0, 4)` valent `True`, `meme_signe(3, -7)` vaut `False`.
 
     ??? tip "Indice léger (triangle)"
-        Il y a **deux décisions successives**, pas une seule : d'abord « est-ce un triangle ? », et seulement ensuite « lequel ? ». N'essaie pas de tout écrire dans un seul enchaînement de `elif`.
+        Il y a **deux décisions successives**, pas une seule : d'abord « est-ce un triangle ? », et seulement ensuite « lequel ? ».
 
     ??? tip "Indice plus précis (triangle)"
-        La première décision est un `if / else` dont la condition combine **trois** comparaisons avec `and`. La seconde décision, dans le `else`, est un `elif` à trois branches : combien de côtés sont égaux ? Attention à l'ordre, l'équilatéral est le cas **le plus exigeant**.
+        La première décision est un `if` dont la condition nie trois comparaisons combinées par `and` : si ce n'est pas un triangle, la fonction renvoie tout de suite. Les `elif` qui suivent ne sont atteints que si c'en est un : combien de côtés sont égaux ? Attention à l'ordre, l'équilatéral est le cas **le plus exigeant**.
 
     ??? tip "Indice léger (cinéma)"
-        Suis le diagramme dans l'ordre où il est dessiné : il te donne déjà la structure du programme. Chaque losange est un test, chaque rectangle une affectation.
+        Suis le diagramme dans l'ordre où il est dessiné : il te donne déjà la structure. Le premier losange, `age < 0`, reste dans le programme, et la fonction commence au losange `age < 12`. Chaque losange est un test, chaque rectangle une affectation.
 
     ??? tip "Indice plus précis (cinéma)"
-        Le diagramme se lit en deux temps. Un premier bloc `if / elif / else` fixe le tarif selon l'âge, du plus exigeant au moins exigeant. Puis, **après** ce bloc et une seule fois, un second `if` applique la promotion. Ne recopie pas la promotion dans chaque branche.
+        La fonction se lit en deux temps. Un premier bloc `if / elif / else` fixe le prix selon l'âge, du plus exigeant au moins exigeant. Puis, **après** ce bloc et une seule fois, un second `if` applique la promotion, et la fonction renvoie le prix. Ne recopie pas la promotion dans chaque branche.
 
-    ??? warning "Correction (bissextile booléenne)"
+    ??? warning "Correction"
+        Dans `conditionnelles.py` :
+
         ```python
-        annee = int(input("Année : "))
-        bissextile = (annee % 4 == 0 and annee % 100 != 0) or (annee % 400 == 0)
-        print(bissextile)
+        def nature_triangle(a: int, b: int, c: int) -> str:
+            """Renvoie "pas un triangle", "équilatéral", "isocèle" ou "scalène"."""
+            if not (a < b + c and b < a + c and c < a + b):
+                return "pas un triangle"
+            elif a == b and b == c:
+                return "équilatéral"
+            elif a == b or b == c or a == c:
+                return "isocèle"
+            else:
+                return "scalène"
+
+
+        def tarif(age: int, promo: bool) -> int:
+            """Renvoie le prix de la place de cinéma, en euros.
+
+            Précondition : age est positif.
+            """
+            assert age >= 0, "l'âge ne peut pas être négatif"
+            if age < 12:
+                prix = 5
+            elif age < 18:
+                prix = 7
+            elif age >= 65:
+                prix = 6
+            else:
+                prix = 10
+            if promo:
+                prix = prix - 2
+            return prix
+
+
+        def est_bissextile(annee: int) -> bool:
+            """Renvoie True si annee est bissextile, False sinon."""
+            return (annee % 4 == 0 and annee % 100 != 0) or annee % 400 == 0
+
+
+        def meme_signe(a: int, b: int) -> bool:
+            """Renvoie True si a et b sont tous deux positifs, ou tous deux négatifs."""
+            return (a >= 0 and b >= 0) or (a <= 0 and b <= 0)
         ```
+
+        Dans `conditionnelles_test.py`, les tests de `est_bissextile` ne changent pas :
+
+        ```python
+        from conditionnelles import nature_triangle, tarif, meme_signe
+
+
+        def test_nature_triangle() -> None:
+            assert nature_triangle(1, 2, 5) == "pas un triangle"
+            assert nature_triangle(1, 2, 3) == "pas un triangle"
+            assert nature_triangle(4, 4, 4) == "équilatéral"
+            assert nature_triangle(4, 4, 6) == "isocèle"
+            assert nature_triangle(6, 4, 4) == "isocèle"
+            assert nature_triangle(3, 4, 5) == "scalène"
+
+
+        def test_tarif() -> None:
+            assert tarif(8, False) == 5
+            assert tarif(12, False) == 7
+            assert tarif(18, False) == 10
+            assert tarif(65, False) == 6
+            assert tarif(40, True) == 8
+            assert tarif(8, True) == 3
+
+
+        def test_meme_signe() -> None:
+            assert meme_signe(3, 7) == True
+            assert meme_signe(-2, -5) == True
+            assert meme_signe(3, -7) == False
+            assert meme_signe(0, 4) == True
+            assert meme_signe(0, -4) == True
+        ```
+
+        `cinema.py` :
+
+        ```python
+        from conditionnelles import tarif
+
+        age = int(input("Ton âge ? "))
+        reponse = input("As-tu un code promo ? (o/n) ")
+        if age < 0:
+            print("Âge invalide")
+        else:
+            print("Ta place coûte", tarif(age, reponse == "o"), "euros")
+        ```
+
+        Pour `meme_signe`, positif veut dire `>= 0`, et négatif `<= 0`. Avec `>` et `<`, `meme_signe(0, 4)` vaudrait `False`, alors que `0` et `4` sont tous les deux positifs.
 
 !!! question "Projet : une nuit au lycée"
     Tu vas écrire un petit jeu dont le joueur choisit la suite. Chaque choix est un `input`, et chaque embranchement une conditionnelle.
@@ -455,13 +740,13 @@ Le passage de l'un à l'autre suit une règle, et une seule :
 
     **Ce que tu dois écrire.**
 
-    1. Affiche le début de l'histoire, demande au joueur s'il prend la lampe (`o` ou `n`), et range la réponse dans un **booléen** `lampe`.
-    2. Demande le chemin (`1`, `2` ou `3`), et écris les trois branches avec `if`, `elif` et `else`.
-    3. Dans chaque branche, affiche ce qui arrive, avec une nouvelle question si le schéma en pose une.
+    1. Dans `conditionnelles.py`, les trois fonctions qui renvoient la fin de chaque chemin : `fin_fenetre(lampe: bool) -> str`, `fin_couloir(appel: bool) -> str` et `fin_salle_info(lampe: bool, code: str) -> str`. Chaque fin contient « Gagné » ou « Perdu ».
+    2. Leurs tests. `"Gagné" in fin_fenetre(True)` vaut `True` : c'est l'opérateur `in` des [chaînes de caractères](../prog-bases/caracteres.md).
+    3. Le programme `nuit.py`. Il affiche le début de l'histoire, demande au joueur s'il prend la lampe (`o` ou `n`), et range la réponse dans un **booléen** `lampe`. Puis il demande le chemin (`1`, `2` ou `3`), et dans chaque branche affiche ce qui arrive, avec une nouvelle question si le schéma en pose une, puis la fin que renvoie la fonction.
 
     La lampe est choisie au tout début, et elle ne sert que plus tard, sur deux des trois chemins. C'est pour cela qu'on la range dans une variable.
 
-    Tu peux écrire tes propres textes, mais garde les mêmes chemins. Il y a **sept** fins possibles : teste-les toutes.
+    Tu peux écrire tes propres textes, mais garde les mêmes chemins. Il y a **sept** fins possibles, et les tests les vérifient toutes sans que tu aies à rejouer l'histoire sept fois.
 
     ??? tip "Indice"
         Le début du programme :
@@ -469,13 +754,69 @@ Le passage de l'un à l'autre suit une règle, et une seule :
         reponse = input("Prends-tu la lampe ? (o/n) ")
         lampe = reponse == "o"
         ```
-        `reponse == "o"` est une condition, donc un booléen : `lampe` vaut `True` ou `False`.
+        `reponse == "o"` est une condition, donc un booléen : `lampe` vaut `True` ou `False`. Plus loin, `fin_fenetre(lampe)` renvoie une chaîne, que le programme affiche avec `print`.
 
     ??? tip "Indice plus précis"
-        Les branches 1 et 2 contiennent chacune un `if ... else` **à l'intérieur** de la branche. La branche 3 demande le code, puis teste dans l'ordre : `lampe and code == "4815"`, puis `not lampe`, puis le reste. L'ordre compte : le `elif not lampe` n'est atteint que si le premier test est faux.
+        `fin_fenetre` et `fin_couloir` sont chacune un `if ... else`. `fin_salle_info` teste dans l'ordre `lampe and code == "4815"`, puis `not lampe`, puis le reste. L'ordre compte : le `elif not lampe` n'est atteint que si le premier test est faux. Dans le programme, la réponse du couloir se transforme en booléen au moment de l'appel : `fin_couloir(choix == "a")`.
 
     ??? success "Correction"
+        Dans `conditionnelles.py` :
+
         ```python
+        def fin_fenetre(lampe: bool) -> str:
+            """Renvoie la fin de l'histoire quand le joueur sort par la fenêtre."""
+            if lampe:
+                return "Ta lampe éclaire une gouttière solide. Tu descends, et te voilà dehors. Gagné !"
+            else:
+                return "Il fait trop noir pour voir où poser les pieds. Tu passes la nuit sur un pouf. Perdu."
+
+
+        def fin_couloir(appel: bool) -> str:
+            """Renvoie la fin de l'histoire dans le couloir, selon que le joueur appelle le gardien ou non."""
+            if appel:
+                return "Il sursaute, puis te raccompagne à la sortie en soupirant. Gagné, mais tes parents seront prévenus."
+            else:
+                return "Tu te caches derrière un casier. Le gardien ferme le couloir à clé en partant. Perdu."
+
+
+        def fin_salle_info(lampe: bool, code: str) -> str:
+            """Renvoie la fin de l'histoire devant le digicode de la salle info."""
+            if lampe and code == "4815":
+                return "La porte s'ouvre sur la cour. Gagné !"
+            elif not lampe:
+                return "Dans le noir, tes doigts ratent les touches. L'alarme se déclenche. Perdu."
+            else:
+                return "Mauvais code. L'alarme se déclenche. Perdu."
+        ```
+
+        Dans `conditionnelles_test.py` :
+
+        ```python
+        from conditionnelles import fin_fenetre, fin_couloir, fin_salle_info
+
+
+        def test_fin_fenetre() -> None:
+            assert "Gagné" in fin_fenetre(True)
+            assert "Perdu" in fin_fenetre(False)
+
+
+        def test_fin_couloir() -> None:
+            assert "Gagné" in fin_couloir(True)
+            assert "Perdu" in fin_couloir(False)
+
+
+        def test_fin_salle_info() -> None:
+            assert "Gagné" in fin_salle_info(True, "4815")
+            assert "Perdu" in fin_salle_info(False, "4815")
+            assert "Perdu" in fin_salle_info(True, "1234")
+            assert fin_salle_info(False, "4815") != fin_salle_info(True, "1234")
+        ```
+
+        `nuit.py` :
+
+        ```python
+        from conditionnelles import fin_fenetre, fin_couloir, fin_salle_info
+
         print("Tu as fait une sieste au fond du CDI. Quand tu rouvres les yeux, il est 22 h, et le lycée est fermé.")
         print("Les lumières de secours éclairent faiblement la salle.")
         print("Sur le bureau, il y a une lampe de poche, et un post-it où quelqu'un a écrit : 4815.")
@@ -488,75 +829,18 @@ Le passage de l'un à l'autre suit une règle, et une seule :
 
         if sortie == "1":
             print("Le CDI est au premier étage.")
-            if lampe:
-                print("Ta lampe éclaire une gouttière solide. Tu descends, et te voilà dehors. Gagné !")
-            else:
-                print("Il fait trop noir pour voir où poser les pieds. Tu passes la nuit sur un pouf. Perdu.")
+            print(fin_fenetre(lampe))
         elif sortie == "2":
             print("Des pas approchent : c'est le gardien qui fait sa ronde.")
             choix = input("L'appelles-tu, ou te caches-tu ? (a/c) ")
-            if choix == "a":
-                print("Il sursaute, puis te raccompagne à la sortie en soupirant. Gagné, mais tes parents seront prévenus.")
-            else:
-                print("Tu te caches derrière un casier. Le gardien ferme le couloir à clé en partant. Perdu.")
+            print(fin_couloir(choix == "a"))
         else:
             print("La porte de secours de la salle info donne sur la cour. Elle est fermée par un digicode.")
             code = input("Quel code tapes-tu ? ")
-            if lampe and code == "4815":
-                print("La porte s'ouvre sur la cour. Gagné !")
-            elif not lampe:
-                print("Dans le noir, tes doigts ratent les touches. L'alarme se déclenche. Perdu.")
-            else:
-                print("Mauvais code. L'alarme se déclenche. Perdu.")
+            print(fin_salle_info(lampe, code))
         ```
 
     **Pour aller plus loin.** Le post-it est sur le bureau, dans la pénombre : fais en sorte que le joueur ne puisse lire le code **que s'il a pris la lampe**. Puis invente un quatrième chemin.
-
-## Avec ce qu'on sait déjà : des fonctions qui décident
-
-Tu sais écrire des fonctions. Une fonction qui répond par oui ou par non renvoie un **booléen**, et ce booléen est le résultat d'une condition : il n'y a pas besoin de `if` pour le calculer.
-
-!!! tip "Renvoyer la condition, pas `True` ou `False`"
-    ```python
-    # Correct, mais lourd
-    if n > 0:
-        return True
-    else:
-        return False
-
-    # La même chose, écrite directement
-    return n > 0
-    ```
-    `n > 0` vaut déjà `True` ou `False` : on le renvoie tel quel.
-
-!!! question "Automatismes"
-    Écris la docstring **puis** le code de ces deux fonctions, **sans `if`** :
-
-    1. `est_pair(n: int) -> bool` : renvoie `True` si l'entier `n` est pair, `False` sinon.
-    2. `meme_signe(a: int, b: int) -> bool` : renvoie `True` si les entiers `a` et `b` sont tous les deux positifs, ou tous les deux négatifs. En France, `0` est à la fois positif et négatif. `meme_signe(3, 7)`, `meme_signe(-2, -5)` et `meme_signe(0, 4)` valent `True`, `meme_signe(3, -7)` vaut `False`.
-
-    ??? warning "Correction"
-        ```python
-        def est_pair(n: int) -> bool:
-            """Renvoie True si n est pair"""
-            return n % 2 == 0
-
-        def meme_signe(a: int, b: int) -> bool:
-            """Renvoie True si a et b sont tous deux positifs, ou tous deux négatifs"""
-            return (a >= 0 and b >= 0) or (a <= 0 and b <= 0)
-        ```
-        Positif veut dire `>= 0`, et négatif `<= 0`. Avec `>` et `<`, `meme_signe(0, 4)` vaudrait `False`, alors que `0` et `4` sont tous les deux positifs.
-
-!!! question "IMC"
-    1. Écris `imc(poids: float, taille: float) -> float`, qui renvoie l'indice de masse corporelle (formule sur [Wikipédia](https://fr.wikipedia.org/wiki/Indice_de_masse_corporelle)).
-    2. Écris un programme qui demande poids et taille, puis affiche l'IMC et un message d'interprétation.
-    3. Affiche une réserve claire : cette information ne doit pas servir à un autodiagnostic, il faut préférer l'avis d'un médecin.
-
-    ??? tip "Indice léger"
-        La question 1 et la question 2 ne demandent pas la même chose. La fonction **calcule et renvoie**, elle n'affiche rien et ne demande rien à l'utilisateur. Tout ce qui est saisie et affichage se passe **en dehors** d'elle.
-
-    ??? tip "Indice plus précis"
-        `imc` renvoie `poids / (taille * taille)`, avec la taille en mètres. Le programme de la question 2 appelle cette fonction, range le résultat dans une variable, puis enchaîne des `elif` sur cette variable. Si tu as mis un `print` dans `imc`, relis le piège `return` contre `print`.
 
 ## Point d'étape : où en es-tu vraiment ?
 
@@ -577,35 +861,47 @@ Tu sais écrire des fonctions. Une fonction qui répond par oui ou par non renvo
     print(x, y)
     ```
 
-    **2. Compléter.** Remplis les trous pour que le programme affiche `"cher"` si le prix dépasse 100, `"correct"` entre 50 et 100 inclus, et `"bon marché"` en dessous.
+    **2. Compléter.** Remplis les trous pour que la fonction renvoie `"cher"` si le prix dépasse 100, `"correct"` entre 50 et 100 inclus, et `"bon marché"` en dessous.
     ```python
-    prix = int(input("Prix ? "))
-    if ...:
-        print("cher")
-    elif ...:
-        print("correct")
-    else:
-        print("bon marché")
+    def gamme(prix: int) -> str:
+        """Renvoie "cher" si prix dépasse 100, "correct" entre 50 et 100 inclus, "bon marché" en dessous."""
+        if ...:
+            return "cher"
+        elif ...:
+            return "correct"
+        else:
+            return "bon marché"
     ```
 
-    **3. Écrire.** Depuis zéro : demande deux nombres `x` et `y`, et affiche si le point de coordonnées $(x, y)$ est dans le carré dont les côtés vont de 0 à 10, bords compris.
+    **3. Écrire.** Depuis zéro : la docstring, une fonction `test_dans_carre` avec au moins **trois `assert`**, dont un point sur un bord, puis le code de `dans_carre(x: float, y: float) -> bool`. Elle renvoie `True` si le point de coordonnées $(x, y)$ est dans le carré dont les côtés vont de 0 à 10, bords compris.
 
     ??? success "Correction"
         **1.** `les deux` puis `10 7`. `y = x` a copié la valeur `7` à cet instant, et `x = x + 3` ne l'a pas suivi.
 
         **2.** `if prix > 100:` puis `elif prix >= 50:`. L'ordre compte : le `elif` n'est atteint que si le premier test est faux, donc il est inutile d'y réécrire `prix <= 100`.
 
-        **3.**
+        **3.** Dans `conditionnelles.py` :
+
         ```python
-        x = float(input("x ? "))
-        y = float(input("y ? "))
-        if x >= 0 and x <= 10 and y >= 0 and y <= 10:
-            print("dans le carré")
-        else:
-            print("hors du carré")
+        def dans_carre(x: float, y: float) -> bool:
+            """Renvoie True si le point (x, y) est dans le carré dont les côtés vont de 0 à 10, bords compris."""
+            return x >= 0 and x <= 10 and y >= 0 and y <= 10
         ```
 
-        Le point est dans le carré quand **les quatre** comparaisons sont vraies à la fois, d'où les trois `and`. Teste un point sur un bord, par exemple $(0, 10)$, pour vérifier que tu as bien écrit `>=` et `<=`.
+        Dans `conditionnelles_test.py` :
+
+        ```python
+        from conditionnelles import dans_carre
+
+
+        def test_dans_carre() -> None:
+            assert dans_carre(5, 5) == True
+            assert dans_carre(0, 10) == True
+            assert dans_carre(-1, 5) == False
+            assert dans_carre(5, 11) == False
+        ```
+
+        Le point est dans le carré quand **les quatre** comparaisons sont vraies à la fois, d'où les trois `and`, et la fonction renvoie cette condition sans `if`. Le point sur un bord, $(0, 10)$, vérifie que tu as bien écrit `>=` et `<=`.
 
 !!! abstract "Comment lire ton résultat"
     - Tu réussis les trois : passe à la suite.
