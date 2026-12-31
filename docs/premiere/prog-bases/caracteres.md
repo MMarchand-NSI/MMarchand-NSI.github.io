@@ -261,7 +261,7 @@ Les indices 0, 1 et 2 de `"NSI"`, ce sont les cases n°7, n°8 et n°9 du simula
 !!! note "Et pour parcourir tous les caractères ?"
     Accéder à un caractère par son indice est une chose. Parcourir automatiquement **tous** les caractères d'une chaîne en est une autre : c'est le rôle de la boucle `for`.
 
-    Ce mécanisme de parcours est étudié à part entière dans le cours [La boucle for](boucle-for.md), car ce qui se passe à chaque tour de boucle mérite d'être déroulé pas à pas. On y reprend justement le parcours de chaînes de caractères.
+    Ce mécanisme de parcours est étudié à part entière dans le cours [La boucle for](../prog/boucle-for.md), car ce qui se passe à chaque tour de boucle mérite d'être déroulé pas à pas. On y reprend justement le parcours de chaînes de caractères.
 
 ## Immutabilité
 

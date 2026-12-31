@@ -12,7 +12,7 @@
         2. **128**, de 0 à 127.
         3. Parce que le `€` n'a pas de code dans la norme qu'emploie le simulateur, laquelle n'en connaît que 256.
 
-Tu sais déjà qu'une chaîne de caractères est une suite de nombres, et que la table ASCII donne ces nombres : c'est la page [Les chaînes de caractère](../prog/caracteres.md). Cette page part de là et répond à la question suivante : 128 codes, puis 256, cela ne suffit pas au monde entier, alors que fait-on ?
+Tu sais déjà qu'une chaîne de caractères est une suite de nombres, et que la table ASCII donne ces nombres : c'est la page [Les chaînes de caractère](../prog-bases/caracteres.md). Cette page part de là et répond à la question suivante : 128 codes, puis 256, cela ne suffit pas au monde entier, alors que fait-on ?
 
 ## ISO-8859-1 : les 256 cases d'un octet
 
@@ -111,4 +111,4 @@ UTF-8 est la norme employée par défaut à peu près partout aujourd'hui, et el
 Le site de la norme Unicode : <https://home.unicode.org/>
 
 !!! note "Et la manipulation des textes en Python ?"
-    Créer, découper, parcourir des chaînes de caractères (`str`) en Python est traité dans le chapitre Programmation, à la page [Les chaînes de caractère](../prog/caracteres.md).
+    Créer, découper, parcourir des chaînes de caractères (`str`) en Python est traité dans le chapitre Programmation, à la page [Les chaînes de caractère](../prog-bases/caracteres.md).

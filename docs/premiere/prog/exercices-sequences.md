@@ -3,7 +3,7 @@
 !!! abstract "Comment travailler cette page"
     Chaque exercice est donné en **deux blocs** : les squelettes, avec leur signature typée et leur docstring, et les **tests** qui disent ce qu'on attend. Tu n'as donc jamais à deviner le contrat, il est écrit.
 
-    Tes fonctions vont dans `sequences.py`, leurs tests dans `sequences_test.py` posé à côté. C'est la convention de la page [Spécification et tests](specification-tests.md), avec un autre nom de module.
+    Tes fonctions vont dans `sequences.py`, leurs tests dans `sequences_test.py` posé à côté. C'est la convention de la page [Spécification et tests](../prog-bases/specification-tests.md), avec un autre nom de module.
 
     L'ordre de travail est toujours le même :
 

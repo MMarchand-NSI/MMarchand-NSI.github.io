@@ -3,16 +3,26 @@
 !!! question "Rappel d'ouverture (5 minutes, cours fermé)"
     1. Quel composant de la machine effectue les additions ?
     2. Le LMC écrit ses instructions avec trois chiffres décimaux. Un processeur réel dispose de combien de symboles différents, et pourquoi ?
-    3. Une case mémoire contient un nombre et ne peut en contenir qu'un. Qu'est-ce qui limite la valeur qu'on peut y ranger ?
+    3. Pose l'addition binaire $0110 + 0111$, en écrivant les retenues.
 
-??? success "Correction"
-    1. L'**unité arithmétique et logique** (UAL), à l'intérieur de l'unité centrale.
-    2. **Deux**, parce que ses circuits ne savent distinguer que deux états, par exemple le passage ou non du courant. C'est le point de départ de cette page.
-    3. Sa **taille**, c'est-à-dire le nombre de symboles qu'elle peut contenir. Une case de trois chiffres décimaux s'arrête à 999 ; au-delà, la valeur ne rentre plus.
+    ??? success "Correction"
+        1. L'**unité arithmétique et logique** (UAL), à l'intérieur de l'unité centrale.
+        2. **Deux**, parce que ses circuits ne savent distinguer que deux états, par exemple le passage ou non du courant. C'est le point de départ de cette page.
+        3. On additionne colonne par colonne, de droite à gauche. $1 + 1$ donne $10$ en binaire : on pose $0$ et on retient $1$.
+
+            ```
+              1 1        (retenues)
+              0 1 1 0
+            + 0 1 1 1
+            ---------
+              1 1 0 1
+            ```
+
+            Pour vérifier en décimal : $6 + 7 = 13$, et l'écriture binaire $1101$ représente bien $13$. Garde cette addition en tête, c'est elle que la machine va devoir faire.
 
 ## Introduction
 
-Dans le cours sur l'architecture de Von Neumann, nous avons vu de quoi est composé un ordinateur : une unité centrale (CPU), de la mémoire, et des bus de communication. Nous avons aussi vu comment parler directement au CPU grâce au langage machine (LCM).
+Dans le cours sur l'architecture de von Neumann, nous avons vu de quoi est composé un ordinateur : une unité centrale (CPU), de la mémoire, et des bus de communication. Nous avons aussi vu comment parler directement au CPU grâce au langage machine (LMC).
 
 Nous avons vu que le CPU était capable d'effectuer des calculs, par exemple avec l'opération `ADD`. Mais comment cela fonctionne-t-il réellement à l'intérieur du processeur ?
 
@@ -22,21 +32,20 @@ Nous avons vu que le CPU était capable d'effectuer des calculs, par exemple ave
 
 ![alt text](image-2.png)
 
-En 1703, [Gottfried Wilhelm Leibniz](https://fr.wikipedia.org/wiki/Gottfried_Wilhelm_Leibniz) fut le premier occidental à formaliser un
-système d'opérations à partir de 0 et de 1, le binaire, dans son article "Explication de l'Arithmétique Binaire". On retrouve des traces de précédentes tentatives en Chine dans le [Yi Jing](https://fr.wikipedia.org/wiki/Yi_Jing), le livre des mutations, au 9ème siècle avant notre ère.
+En 1703, [Gottfried Wilhelm Leibniz](https://fr.wikipedia.org/wiki/Gottfried_Wilhelm_Leibniz) publie un système d'opérations à partir de 0 et de 1, le binaire, dans son article "Explication de l'Arithmétique Binaire". Il n'est pas le premier à y penser. On retrouve des traces de précédentes tentatives en Chine dans le [Yi Jing](https://fr.wikipedia.org/wiki/Yi_Jing), le livre des mutations, au 9ème siècle avant notre ère. Et l'Anglais Thomas Harriot calculait déjà en binaire vers 1600, dans des manuscrits restés inconnus jusqu'en 1922.
 
-Les nombres binaires étaient au centre de la théologie de Leibniz. Il croyait que les nombres binaires étaient symboliques de l'idée chrétienne de creatio ex ni-hilo ou de création à partir de rien. Leibniz essayait de trouver un système qui convertisse les déclarations verbales de la logique en un système purement mathématique.
+Les nombres binaires étaient au centre de la théologie de Leibniz. Il croyait que les nombres binaires étaient symboliques de l'idée chrétienne de creatio ex nihilo ou de création à partir de rien. Leibniz essayait de trouver un système qui convertisse les déclarations verbales de la logique en un système purement mathématique.
 
 ![alt text](image-3.png)
 
-A partir de 1847, [George Boole](https://fr.wikipedia.org/wiki/George_Boole) propose un mode de calcul permettant de
+À partir de 1847, [George Boole](https://fr.wikipedia.org/wiki/George_Boole) propose un mode de calcul permettant de
 traduire des raisonnements logiques par des opérations mathématiques.
-Il créé ainsi une branche des mathématiques qui définit des opérations dans
+Il crée ainsi une branche des mathématiques qui définit des opérations dans
 un ensemble qui ne contient que 2 éléments.
 
 ![alt text](image-7.png)
 
-En 1938, [Claude Shannon](https://fr.wikipedia.org/wiki/Claude_Shannon) prouve que des circuits électroniques peuvent résoudre tous les problèmes que la logique de Boole peut résoudre.
+En 1938, [Claude Shannon](https://fr.wikipedia.org/wiki/Claude_Shannon) montre que les circuits à relais, c'est-à-dire des interrupteurs commandés électriquement, se décrivent et se simplifient avec la logique de Boole.
 
 ![alt text](image-8.png)
 
@@ -48,7 +57,7 @@ Les booléens sont au nombre de 2 : au choix, $\{ Vrai, Faux\}$ ou $\{0, 1\}$.
 
 On peut utiliser l'une ou l'autre des représentations, c'est justement le principe de modélisation.
 
-D'ailleurs, en python, ces 2 opérations valent True:
+D'ailleurs, en Python, ces deux comparaisons valent `True` :
 
 ```python
 0 == False
@@ -86,7 +95,8 @@ En logique, cela revient à dire : si la porte est NON fermée, alors le voyant 
 ### OU EXCLUSIF
 **Répond à la question "Est-ce que les deux sont différents?"**
 
-Deux interrupteur dans une pièce actionnent la même lampe.
+Deux interrupteurs dans une pièce actionnent la même lampe.
+
 - S'ils sont dans la même position, alors la lampe sera éteinte.
 - S'ils sont dans une position différente, alors la lampe sera allumée.
 
@@ -104,10 +114,10 @@ En logique booléenne, on utilise une notation mathématique précise pour écri
 | OU EXCLUSIF | $\oplus$ | $a \oplus b$ |
 | NON | $\bar{\ }$ (barre) | $\bar{a}$ |
 
-Ainsi, une expression booléenne comme "NON a ET b OU c" s'écrit : $\bar{a}.b + c$
+Comme en calcul, où la multiplication passe avant l'addition, les opérations ont un ordre : **NON d'abord, puis ET, puis OU**. Ainsi, "NON a ET b OU c" s'écrit $\bar{a}.b + c$ et se lit « (NON a ET b) OU c ». Pour changer cet ordre, on met des parenthèses : $\bar{a}.(b + c)$ est une autre expression.
 
 !!! warning "Attention"
-    Le point $a.b$ n'est **pas** une multiplication classique, et le $+$ n'est **pas** une addition classique. Ce sont des opérations logiques. Ne les confondez pas avec l'arithmétique habituelle.
+    Sur $\{0, 1\}$, le point $a.b$ donne le même résultat que la multiplication : $0 \times 1 = 0$ et $1 \times 1 = 1$. C'est le $+$ qui piège : en logique, $1 + 1$ vaut $1$, et non $2$. Le $+$ est un OU, pas une addition.
 
 ## Tables de vérité
 
@@ -125,7 +135,7 @@ C'est l'outil fondamental pour étudier et comprendre une expression booléenne.
 2. **Lister toutes les combinaisons** : avec $n$ variables, il y a $2^n$ combinaisons. Pour 2 variables : 4 lignes. Pour 3 variables : 8 lignes.
 3. **Évaluer l'expression** pour chaque combinaison, en calculant étape par étape.
 
-Vous pouvez vérifier la table de vérité de vos expressions sur [Ce site](https://www.dcode.fr/table-verite-logique)
+Tu peux vérifier tes tables de vérité sur [ce site](https://www.dcode.fr/table-verite-logique).
 
 
 ### Tables de vérité des opérateurs
@@ -208,11 +218,61 @@ On peut donc conclure que :
 $$\bar{a} + a.b = \bar{a} + b$$
 
 Ce n'est pas évident à première vue, mais la table de vérité le prouve !
+
+!!! question "Prédire, puis dresser la table"
+    Pour chaque expression, écris d'abord sur quelles lignes elle vaut 1, **sans faire la table**. Dresse ensuite la table pour vérifier ta prédiction.
+
+    1. $a.\bar{b}$
+    2. $(a + b).\bar{c}$
+    3. $\bar{a}.b + c$ et $\bar{a}.(b + c)$. Ces deux expressions ont-elles la même table ? Si non, donne une ligne où elles diffèrent.
+
+    ??? success "Correction"
+        **1. $a.\bar{b}$** vaut 1 sur une seule ligne, celle où $a$ vaut 1 et $b$ vaut 0.
+
+        | $a$ | $b$ | $\bar{b}$ | $a.\bar{b}$ |
+        | --- | --- | --------- | ----------- |
+        | 0   | 0   | 1         | 0           |
+        | 0   | 1   | 0         | 0           |
+        | 1   | 0   | 1         | 1           |
+        | 1   | 1   | 0         | 0           |
+
+        ---
+
+        **2. $(a + b).\bar{c}$** vaut 1 quand au moins une des entrées $a$ ou $b$ vaut 1 **et** que $c$ vaut 0. Cela fait trois lignes sur huit.
+
+        | $a$ | $b$ | $c$ | $a+b$ | $\bar{c}$ | $(a+b).\bar{c}$ |
+        | --- | --- | --- | ----- | --------- | --------------- |
+        | 0   | 0   | 0   | 0     | 1         | 0               |
+        | 0   | 0   | 1   | 0     | 0         | 0               |
+        | 0   | 1   | 0   | 1     | 1         | 1               |
+        | 0   | 1   | 1   | 1     | 0         | 0               |
+        | 1   | 0   | 0   | 1     | 1         | 1               |
+        | 1   | 0   | 1   | 1     | 0         | 0               |
+        | 1   | 1   | 0   | 1     | 1         | 1               |
+        | 1   | 1   | 1   | 1     | 0         | 0               |
+
+        ---
+
+        **3. Les deux expressions n'ont pas la même table.** Dans $\bar{a}.b + c$, le ET passe avant le OU : dès que $c$ vaut 1, l'expression vaut 1. Dans $\bar{a}.(b + c)$, tout est soumis à $\bar{a}$ : dès que $a$ vaut 1, l'expression vaut 0.
+
+        | $a$ | $b$ | $c$ | $\bar{a}$ | $\bar{a}.b$ | $\bar{a}.b + c$ | $b+c$ | $\bar{a}.(b+c)$ |
+        | --- | --- | --- | --------- | ----------- | --------------- | ----- | --------------- |
+        | 0   | 0   | 0   | 1         | 0           | 0               | 0     | 0               |
+        | 0   | 0   | 1   | 1         | 0           | 1               | 1     | 1               |
+        | 0   | 1   | 0   | 1         | 1           | 1               | 1     | 1               |
+        | 0   | 1   | 1   | 1         | 1           | 1               | 1     | 1               |
+        | 1   | 0   | 0   | 0         | 0           | 0               | 0     | 0               |
+        | 1   | 0   | 1   | 0         | 0           | **1**           | 1     | **0**           |
+        | 1   | 1   | 0   | 0         | 0           | 0               | 1     | 0               |
+        | 1   | 1   | 1   | 0         | 0           | **1**           | 1     | **0**           |
+
+        Elles diffèrent sur deux lignes, celles où $a$ et $c$ valent 1. Sur la ligne $a = 1$, $b = 0$, $c = 1$ par exemple, la première vaut 1 et la seconde 0.
+
 ## Ce qu'il faut retenir pour la suite
 
-Pour construire un additionneur, la page suivante n'a besoin que de **quatre opérateurs et de leurs tables de vérité** : **ET**, **OU**, **NON** et **OU EXCLUSIF**. Si vous savez remplir ces quatre tables sans hésiter, vous pouvez passer aux circuits.
+Pour construire un additionneur, la page suivante a besoin de deux choses : les **tables de vérité de quatre opérateurs**, et **quatre égalités** qui permettent de remplacer une expression par une autre.
 
-!!! abstract "Le strict nécessaire"
+!!! abstract "Les quatre tables"
     | $a$ | $b$ | $a.b$ (ET) | $a+b$ (OU) | $a \oplus b$ (XOR) |
     | :-: | :-: | :-: | :-: | :-: |
     | 0 | 0 | 0 | 0 | 0 |
@@ -222,27 +282,86 @@ Pour construire un additionneur, la page suivante n'a besoin que de **quatre op�
 
     Et $\bar{a}$ (NON) vaut 1 quand $a$ vaut 0, et 0 quand $a$ vaut 1.
 
-    Retenez surtout la ligne qui distingue le OU du OU EXCLUSIF : quand les deux entrées valent 1, le OU vaut **1** et le XOR vaut **0**. C'est exactement ce qui fera la différence entre un bit de somme et une retenue.
+    Retiens surtout la ligne qui distingue le OU du OU EXCLUSIF : quand les deux entrées valent 1, le OU vaut **1** et le XOR vaut **0**. C'est exactement ce qui fera la différence entre un bit de somme et une retenue.
 
-## Exercices d'algèbre de Boole
+!!! abstract "Les quatre égalités"
+    | Égalité | Où elle sert |
+    | --- | --- |
+    | $\bar{\bar{x}} = x$ (double négation) | Construire les portes à partir de la porte NAND, page suivante |
+    | $\overline{x + y} = \bar{x}.\bar{y}$ (loi de De Morgan) | Les portes, puis nier un `or` en Python |
+    | $\overline{x.y} = \bar{x} + \bar{y}$ (loi de De Morgan) | Les portes, puis nier un `and` en Python |
+    | $x \oplus y = \bar{x}.y + x.\bar{y}$ | Reconnaître un OU EXCLUSIF dans un circuit |
 
-!!! info "Ces exercices ne sont pas nécessaires aux circuits"
-    Ce qui suit fait **calculer sur les expressions booléennes** au lieu de simplement les évaluer : propriétés, égalités remarquables, distributivité, preuve par le calcul. C'est de l'**algèbre**, et rien de tout cela n'est requis pour construire l'additionneur de la page suivante.
+    Les deux lois de De Morgan reviennent dans [Les conditionnelles](../prog/conditionnelles.md#nier-une-condition-les-lois-de-de-morgan), sur des conditions écrites en Python : `not (a and b)` équivaut à `not a or not b`.
 
-    Ces outils servent en revanche pleinement quand vous écrirez des **conditions en Python** : savoir que `not (a and b)` équivaut à `not a or not b` évite des tests faux et des `if` inutilement compliqués. Ils sont donc **repris à ce moment-là**, sur des exemples de code, dans [Les conditionnelles](../prog/conditionnelles.md#nier-une-condition-les-lois-de-de-morgan).
+!!! question "Démontrer les quatre égalités"
+    Montre chacune des quatre égalités par une table de vérité.
 
-    Traitez-les ici si le temps le permet, ou gardez-les pour la reprise. Dans les deux cas, ils ne bloquent pas la suite.
+    1. $\bar{\bar{x}} = x$
+    2. $\overline{x + y} = \bar{x} . \bar{y}$
+    3. $\overline{x . y} = \bar{x} + \bar{y}$
+    4. $x \oplus y = \bar{x}.y + x.\bar{y}$
+
+    ??? success "Correction"
+        **1. $\bar{\bar{x}} = x$**
+
+        | $x$ | $\bar{x}$ | $\bar{\bar{x}}$ |
+        | --- | --------- | --------------- |
+        | 0   | 1         | 0               |
+        | 1   | 0         | 1               |
+
+        La colonne $\bar{\bar{x}}$ est identique à la colonne $x$. ✓
+
+        ---
+
+        **2. $\overline{x + y} = \bar{x}.\bar{y}$** (1ère loi de De Morgan)
+
+        | $x$ | $y$ | $x+y$ | $\overline{x+y}$ | $\bar{x}$ | $\bar{y}$ | $\bar{x}.\bar{y}$ |
+        | --- | --- | ------ | ---------------- | --------- | --------- | ----------------- |
+        | 0   | 0   | 0      | 1                | 1         | 1         | 1                 |
+        | 0   | 1   | 1      | 0                | 1         | 0         | 0                 |
+        | 1   | 0   | 1      | 0                | 0         | 1         | 0                 |
+        | 1   | 1   | 1      | 0                | 0         | 0         | 0                 |
+
+        Les colonnes $\overline{x+y}$ et $\bar{x}.\bar{y}$ sont identiques. ✓
+
+        ---
+
+        **3. $\overline{x.y} = \bar{x} + \bar{y}$** (2ème loi de De Morgan)
+
+        | $x$ | $y$ | $x.y$ | $\overline{x.y}$ | $\bar{x}$ | $\bar{y}$ | $\bar{x}+\bar{y}$ |
+        | --- | --- | ------ | ---------------- | --------- | --------- | ----------------- |
+        | 0   | 0   | 0      | 1                | 1         | 1         | 1                 |
+        | 0   | 1   | 0      | 1                | 1         | 0         | 1                 |
+        | 1   | 0   | 0      | 1                | 0         | 1         | 1                 |
+        | 1   | 1   | 1      | 0                | 0         | 0         | 0                 |
+
+        Les colonnes $\overline{x.y}$ et $\bar{x}+\bar{y}$ sont identiques. ✓
+
+        ---
+
+        **4. $x \oplus y = \bar{x}.y + x.\bar{y}$**
+
+        | $x$ | $y$ | $\bar{x}$ | $\bar{y}$ | $\bar{x}.y$ | $x.\bar{y}$ | $\bar{x}.y + x.\bar{y}$ | $x \oplus y$ |
+        | --- | --- | --------- | --------- | ----------- | ----------- | ----------------------- | ------------ |
+        | 0   | 0   | 1         | 1         | 0           | 0           | 0                       | 0            |
+        | 0   | 1   | 1         | 0         | 1           | 0           | 1                       | 1            |
+        | 1   | 0   | 0         | 1         | 0           | 1           | 1                       | 1            |
+        | 1   | 1   | 0         | 0         | 0           | 0           | 0                       | 0            |
+
+        Les colonnes $\bar{x}.y + x.\bar{y}$ et $x \oplus y$ sont identiques. ✓
+
+## S'entraîner à calculer sur les expressions
+
+Les exercices qui suivent n'apportent rien de neuf. Ils servent à rendre le calcul sur les expressions booléennes rapide et sûr, pour qu'il ne te coûte plus d'effort quand tu en auras besoin dans un circuit ou dans une condition.
 
 !!! question "Propriétés de base"
+    Que valent les expressions suivantes ?
 
-    Que valent les expressions suivantes?
+    Calcule chaque résultat deux fois :
 
-    Vous devez calculer le résultat 2 fois:
-
-    - Une fois en français d'après les définitions de ET, OU, NON
-    - Une fois par table de vérité
-
-
+    - une fois en français, d'après les définitions de ET, OU, NON
+    - une fois par table de vérité
 
     1. $1+a$
     2. $1.a$
@@ -251,219 +370,162 @@ Pour construire un additionneur, la page suivante n'a besoin que de **quatre op�
     5. $a.\bar{a}$
     6. $a+\bar{a}$
 
-??? success "Correction : Propriétés de base"
+    ??? success "Correction : Propriétés de base"
 
-    **1. $1 + a = 1$**
+        **1. $1 + a = 1$**
 
-    En français : "1 OU a" — le OU est vrai dès qu'au moins une entrée est vraie. 1 est toujours vrai, donc le résultat est toujours 1.
+        En français : "1 OU a". Le OU est vrai dès qu'au moins une entrée est vraie. 1 est toujours vrai, donc le résultat est toujours 1.
 
-    | $a$ | $1 + a$ |
-    | --- | ------- |
-    | 0   | 1       |
-    | 1   | 1       |
+        | $a$ | $1 + a$ |
+        | --- | ------- |
+        | 0   | 1       |
+        | 1   | 1       |
 
-    ---
+        ---
 
-    **2. $1.a = a$**
+        **2. $1.a = a$**
 
-    En français : "1 ET a" — le ET est vrai seulement si les deux sont vrais. 1 est toujours vrai, donc le résultat dépend uniquement de $a$.
+        En français : "1 ET a". Le ET est vrai seulement si les deux sont vrais. 1 est toujours vrai, donc le résultat dépend uniquement de $a$.
 
-    | $a$ | $1.a$ |
-    | --- | ----- |
-    | 0   | 0     |
-    | 1   | 1     |
+        | $a$ | $1.a$ |
+        | --- | ----- |
+        | 0   | 0     |
+        | 1   | 1     |
 
-    ---
+        ---
 
-    **3. $0 + a = a$**
+        **3. $0 + a = a$**
 
-    En français : "0 OU a" — 0 est toujours faux, donc le résultat dépend uniquement de $a$.
+        En français : "0 OU a". 0 est toujours faux, donc le résultat dépend uniquement de $a$.
 
-    | $a$ | $0 + a$ |
-    | --- | ------- |
-    | 0   | 0       |
-    | 1   | 1       |
+        | $a$ | $0 + a$ |
+        | --- | ------- |
+        | 0   | 0       |
+        | 1   | 1       |
 
-    ---
+        ---
 
-    **4. $0.a = 0$**
+        **4. $0.a = 0$**
 
-    En français : "0 ET a" — le ET exige que les deux soient vrais. 0 est toujours faux, donc le résultat est toujours 0.
+        En français : "0 ET a". Le ET exige que les deux soient vrais. 0 est toujours faux, donc le résultat est toujours 0.
 
-    | $a$ | $0.a$ |
-    | --- | ----- |
-    | 0   | 0     |
-    | 1   | 0     |
+        | $a$ | $0.a$ |
+        | --- | ----- |
+        | 0   | 0     |
+        | 1   | 0     |
 
-    ---
+        ---
 
-    **5. $a.\bar{a} = 0$**
+        **5. $a.\bar{a} = 0$**
 
-    En français : "$a$ ET (NON $a$)" — $a$ et $\bar{a}$ sont toujours opposés, ils ne peuvent jamais être vrais simultanément.
+        En français : "$a$ ET (NON $a$)". $a$ et $\bar{a}$ sont toujours opposés, ils ne peuvent jamais être vrais simultanément.
 
-    | $a$ | $\bar{a}$ | $a.\bar{a}$ |
-    | --- | --------- | ----------- |
-    | 0   | 1         | 0           |
-    | 1   | 0         | 0           |
+        | $a$ | $\bar{a}$ | $a.\bar{a}$ |
+        | --- | --------- | ----------- |
+        | 0   | 1         | 0           |
+        | 1   | 0         | 0           |
 
-    ---
+        ---
 
-    **6. $a + \bar{a} = 1$**
+        **6. $a + \bar{a} = 1$**
 
-    En français : "$a$ OU (NON $a$)" — l'un des deux est toujours vrai, donc le résultat est toujours 1.
+        En français : "$a$ OU (NON $a$)". L'un des deux est toujours vrai, donc le résultat est toujours 1.
 
-    | $a$ | $\bar{a}$ | $a + \bar{a}$ |
-    | --- | --------- | ------------- |
-    | 0   | 1         | 1             |
-    | 1   | 0         | 1             |
+        | $a$ | $\bar{a}$ | $a + \bar{a}$ |
+        | --- | --------- | ------------- |
+        | 0   | 1         | 1             |
+        | 1   | 0         | 1             |
 
-!!! question "Egalités remarquables"
+!!! question "Absorption"
+    Montre que :
 
-    Montrer que:
-    
-    1. $\bar{x}.y + x.\bar{y} = x \oplus y$
-    2. $$\overline{x + y} = \bar{x} . \bar{y}$$
-    3. $$\overline{x . y} = \bar{x} + \bar{y}$$
-    4. $$x + x.y = x$$
-    5. $$x.(x + y) = x$$
-    6. $$\bar{x} + x.y = \bar{x} + y$$
+    1. $x + x.y = x$
+    2. $x.(x + y) = x$
 
-??? success "Correction : Égalités remarquables"
+    ??? success "Correction : Absorption"
 
-    **1. $\bar{x}.y + x.\bar{y} = x \oplus y$**
+        **1. $x + x.y = x$**
 
-    | $x$ | $y$ | $\bar{x}$ | $\bar{y}$ | $\bar{x}.y$ | $x.\bar{y}$ | $\bar{x}.y + x.\bar{y}$ | $x \oplus y$ |
-    | --- | --- | --------- | --------- | ----------- | ----------- | ----------------------- | ------------ |
-    | 0   | 0   | 1         | 1         | 0           | 0           | 0                       | 0            |
-    | 0   | 1   | 1         | 0         | 1           | 0           | 1                       | 1            |
-    | 1   | 0   | 0         | 1         | 0           | 1           | 1                       | 1            |
-    | 1   | 1   | 0         | 0         | 0           | 0           | 0                       | 0            |
+        | $x$ | $y$ | $x.y$ | $x + x.y$ |
+        | --- | --- | ------ | --------- |
+        | 0   | 0   | 0      | 0         |
+        | 0   | 1   | 0      | 0         |
+        | 1   | 0   | 0      | 1         |
+        | 1   | 1   | 1      | 1         |
 
-    Les colonnes $\bar{x}.y + x.\bar{y}$ et $x \oplus y$ sont identiques. ✓
+        La colonne $x + x.y$ est identique à la colonne $x$. ✓
 
-    ---
+        ---
 
-    **2. $\overline{x + y} = \bar{x}.\bar{y}$** (1ère loi de De Morgan)
+        **2. $x.(x + y) = x$**
 
-    | $x$ | $y$ | $x+y$ | $\overline{x+y}$ | $\bar{x}$ | $\bar{y}$ | $\bar{x}.\bar{y}$ |
-    | --- | --- | ------ | ---------------- | --------- | --------- | ----------------- |
-    | 0   | 0   | 0      | 1                | 1         | 1         | 1                 |
-    | 0   | 1   | 1      | 0                | 1         | 0         | 0                 |
-    | 1   | 0   | 1      | 0                | 0         | 1         | 0                 |
-    | 1   | 1   | 1      | 0                | 0         | 0         | 0                 |
+        | $x$ | $y$ | $x+y$ | $x.(x+y)$ |
+        | --- | --- | ------ | --------- |
+        | 0   | 0   | 0      | 0         |
+        | 0   | 1   | 1      | 0         |
+        | 1   | 0   | 1      | 1         |
+        | 1   | 1   | 1      | 1         |
 
-    Les colonnes $\overline{x+y}$ et $\bar{x}.\bar{y}$ sont identiques. ✓
-
-    ---
-
-    **3. $\overline{x.y} = \bar{x} + \bar{y}$** (2ème loi de De Morgan)
-
-    | $x$ | $y$ | $x.y$ | $\overline{x.y}$ | $\bar{x}$ | $\bar{y}$ | $\bar{x}+\bar{y}$ |
-    | --- | --- | ------ | ---------------- | --------- | --------- | ----------------- |
-    | 0   | 0   | 0      | 1                | 1         | 1         | 1                 |
-    | 0   | 1   | 0      | 1                | 1         | 0         | 1                 |
-    | 1   | 0   | 0      | 1                | 0         | 1         | 1                 |
-    | 1   | 1   | 1      | 0                | 0         | 0         | 0                 |
-
-    Les colonnes $\overline{x.y}$ et $\bar{x}+\bar{y}$ sont identiques. ✓
-
-    ---
-
-    **4. $x + x.y = x$**
-
-    | $x$ | $y$ | $x.y$ | $x + x.y$ |
-    | --- | --- | ------ | --------- |
-    | 0   | 0   | 0      | 0         |
-    | 0   | 1   | 0      | 0         |
-    | 1   | 0   | 0      | 1         |
-    | 1   | 1   | 1      | 1         |
-
-    La colonne $x + x.y$ est identique à la colonne $x$. ✓
-
-    ---
-
-    **5. $x.(x + y) = x$**
-
-    | $x$ | $y$ | $x+y$ | $x.(x+y)$ |
-    | --- | --- | ------ | --------- |
-    | 0   | 0   | 0      | 0         |
-    | 0   | 1   | 1      | 0         |
-    | 1   | 0   | 1      | 1         |
-    | 1   | 1   | 1      | 1         |
-
-    La colonne $x.(x+y)$ est identique à la colonne $x$. ✓
-
-    ---
-
-    **6. $\bar{x} + x.y = \bar{x} + y$**
-
-    | $x$ | $y$ | $\bar{x}$ | $x.y$ | $\bar{x} + x.y$ | $\bar{x} + y$ |
-    | --- | --- | --------- | ----- | --------------- | ------------- |
-    | 0   | 0   | 1         | 0     | 1               | 1             |
-    | 0   | 1   | 1         | 0     | 1               | 1             |
-    | 1   | 0   | 0         | 0     | 0               | 0             |
-    | 1   | 1   | 0         | 1     | 1               | 1             |
-
-    Les colonnes $\bar{x} + x.y$ et $\bar{x} + y$ sont identiques. ✓
+        La colonne $x.(x+y)$ est identique à la colonne $x$. ✓
 
 !!! question "Distributivité"
 
-    Montrer que :
+    Montre que :
 
-    1. $x.(y + z) = x.y + x.z$ — autrement dit, $.$ est distributif sur $+$
-    2. $x + y.z = (x + y).(x + z)$ — autrement dit, $+$ est distributif sur $.$
-    3. $x.(y \oplus z) = x.y \oplus x.z$ — autrement dit, $.$ est distributif sur $\oplus$
+    1. $x.(y + z) = x.y + x.z$, autrement dit $.$ est distributif sur $+$
+    2. $x + y.z = (x + y).(x + z)$, autrement dit $+$ est distributif sur $.$
+    3. $x.(y \oplus z) = x.y \oplus x.z$, autrement dit $.$ est distributif sur $\oplus$
 
-??? success "Correction : Distributivité"
+    ??? success "Correction : Distributivité"
 
-    **1. $x.(y + z) = x.y + x.z$**
+        **1. $x.(y + z) = x.y + x.z$**
 
-    | $x$ | $y$ | $z$ | $y+z$ | $x.(y+z)$ | $x.y$ | $x.z$ | $x.y+x.z$ |
-    | --- | --- | --- | ----- | --------- | ----- | ----- | --------- |
-    | 0   | 0   | 0   | 0     | 0         | 0     | 0     | 0         |
-    | 0   | 0   | 1   | 1     | 0         | 0     | 0     | 0         |
-    | 0   | 1   | 0   | 1     | 0         | 0     | 0     | 0         |
-    | 0   | 1   | 1   | 1     | 0         | 0     | 0     | 0         |
-    | 1   | 0   | 0   | 0     | 0         | 0     | 0     | 0         |
-    | 1   | 0   | 1   | 1     | 1         | 0     | 1     | 1         |
-    | 1   | 1   | 0   | 1     | 1         | 1     | 0     | 1         |
-    | 1   | 1   | 1   | 1     | 1         | 1     | 1     | 1         |
+        | $x$ | $y$ | $z$ | $y+z$ | $x.(y+z)$ | $x.y$ | $x.z$ | $x.y+x.z$ |
+        | --- | --- | --- | ----- | --------- | ----- | ----- | --------- |
+        | 0   | 0   | 0   | 0     | 0         | 0     | 0     | 0         |
+        | 0   | 0   | 1   | 1     | 0         | 0     | 0     | 0         |
+        | 0   | 1   | 0   | 1     | 0         | 0     | 0     | 0         |
+        | 0   | 1   | 1   | 1     | 0         | 0     | 0     | 0         |
+        | 1   | 0   | 0   | 0     | 0         | 0     | 0     | 0         |
+        | 1   | 0   | 1   | 1     | 1         | 0     | 1     | 1         |
+        | 1   | 1   | 0   | 1     | 1         | 1     | 0     | 1         |
+        | 1   | 1   | 1   | 1     | 1         | 1     | 1     | 1         |
 
-    Les colonnes $x.(y+z)$ et $x.y+x.z$ sont identiques. ✓
+        Les colonnes $x.(y+z)$ et $x.y+x.z$ sont identiques. ✓
 
-    ---
+        ---
 
-    **2. $x + y.z = (x + y).(x + z)$**
+        **2. $x + y.z = (x + y).(x + z)$**
 
-    | $x$ | $y$ | $z$ | $y.z$ | $x+y.z$ | $x+y$ | $x+z$ | $(x+y).(x+z)$ |
-    | --- | --- | --- | ----- | ------- | ----- | ----- | ------------- |
-    | 0   | 0   | 0   | 0     | 0       | 0     | 0     | 0             |
-    | 0   | 0   | 1   | 0     | 0       | 0     | 1     | 0             |
-    | 0   | 1   | 0   | 0     | 0       | 1     | 0     | 0             |
-    | 0   | 1   | 1   | 1     | 1       | 1     | 1     | 1             |
-    | 1   | 0   | 0   | 0     | 1       | 1     | 1     | 1             |
-    | 1   | 0   | 1   | 0     | 1       | 1     | 1     | 1             |
-    | 1   | 1   | 0   | 0     | 1       | 1     | 1     | 1             |
-    | 1   | 1   | 1   | 1     | 1       | 1     | 1     | 1             |
+        | $x$ | $y$ | $z$ | $y.z$ | $x+y.z$ | $x+y$ | $x+z$ | $(x+y).(x+z)$ |
+        | --- | --- | --- | ----- | ------- | ----- | ----- | ------------- |
+        | 0   | 0   | 0   | 0     | 0       | 0     | 0     | 0             |
+        | 0   | 0   | 1   | 0     | 0       | 0     | 1     | 0             |
+        | 0   | 1   | 0   | 0     | 0       | 1     | 0     | 0             |
+        | 0   | 1   | 1   | 1     | 1       | 1     | 1     | 1             |
+        | 1   | 0   | 0   | 0     | 1       | 1     | 1     | 1             |
+        | 1   | 0   | 1   | 0     | 1       | 1     | 1     | 1             |
+        | 1   | 1   | 0   | 0     | 1       | 1     | 1     | 1             |
+        | 1   | 1   | 1   | 1     | 1       | 1     | 1     | 1             |
 
-    Les colonnes $x+y.z$ et $(x+y).(x+z)$ sont identiques. ✓
+        Les colonnes $x+y.z$ et $(x+y).(x+z)$ sont identiques. ✓
 
-    ---
+        ---
 
-    **3. $x.(y \oplus z) = x.y \oplus x.z$**
+        **3. $x.(y \oplus z) = x.y \oplus x.z$**
 
-    | $x$ | $y$ | $z$ | $y \oplus z$ | $x.(y \oplus z)$ | $x.y$ | $x.z$ | $x.y \oplus x.z$ |
-    | --- | --- | --- | ------------ | ---------------- | ----- | ----- | ---------------- |
-    | 0   | 0   | 0   | 0            | 0                | 0     | 0     | 0                |
-    | 0   | 0   | 1   | 1            | 0                | 0     | 0     | 0                |
-    | 0   | 1   | 0   | 1            | 0                | 0     | 0     | 0                |
-    | 0   | 1   | 1   | 0            | 0                | 0     | 0     | 0                |
-    | 1   | 0   | 0   | 0            | 0                | 0     | 0     | 0                |
-    | 1   | 0   | 1   | 1            | 1                | 0     | 1     | 1                |
-    | 1   | 1   | 0   | 1            | 1                | 1     | 0     | 1                |
-    | 1   | 1   | 1   | 0            | 0                | 1     | 1     | 0                |
+        | $x$ | $y$ | $z$ | $y \oplus z$ | $x.(y \oplus z)$ | $x.y$ | $x.z$ | $x.y \oplus x.z$ |
+        | --- | --- | --- | ------------ | ---------------- | ----- | ----- | ---------------- |
+        | 0   | 0   | 0   | 0            | 0                | 0     | 0     | 0                |
+        | 0   | 0   | 1   | 1            | 0                | 0     | 0     | 0                |
+        | 0   | 1   | 0   | 1            | 0                | 0     | 0     | 0                |
+        | 0   | 1   | 1   | 0            | 0                | 0     | 0     | 0                |
+        | 1   | 0   | 0   | 0            | 0                | 0     | 0     | 0                |
+        | 1   | 0   | 1   | 1            | 1                | 0     | 1     | 1                |
+        | 1   | 1   | 0   | 1            | 1                | 1     | 0     | 1                |
+        | 1   | 1   | 1   | 0            | 0                | 1     | 1     | 0                |
 
-    Les colonnes $x.(y \oplus z)$ et $x.y \oplus x.z$ sont identiques. ✓
+        Les colonnes $x.(y \oplus z)$ et $x.y \oplus x.z$ sont identiques. ✓
 
 ### Preuve calculatoire
 
@@ -471,5 +533,4 @@ Maintenant que l'on dispose de la distributivité, il est possible de **démontr
 
 $$x + x.y = x.1 + x.y = x.(1 + y) = x.1 = x$$
 
-On a utilisé successivement : l'élément neutre du $.$, la distributivité de $.$ sur $+$, puis le fait que $1 + y = 1$.
-
+On a utilisé successivement : le fait que $x.1 = x$, la distributivité de $.$ sur $+$, puis le fait que $1 + y = 1$.

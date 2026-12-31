@@ -50,7 +50,7 @@ r
         2. Une `TypeError` : une chaîne est **immuable**, on ne peut pas en changer un caractère. Retiens bien cette réponse, la page d'aujourd'hui introduit précisément le type qui, lui, le permet.
         3. `res = ""` avant la boucle, puis `res = c + res` à chaque tour.
 
-Une **liste** est une [séquence](caracteres.md), au même titre qu'une chaîne : des éléments ordonnés, numérotés de `0` à `len(...) - 1`. Ce qui est **nouveau**, et qui fait tout l'intérêt de cette page, c'est qu'on peut la **modifier** : elle est *mutable*. C'est le type de collection le plus utilisé.
+Une **liste** est une [séquence](../prog-bases/caracteres.md), au même titre qu'une chaîne : des éléments ordonnés, numérotés de `0` à `len(...) - 1`. Ce qui est **nouveau**, et qui fait tout l'intérêt de cette page, c'est qu'on peut la **modifier** : elle est *mutable*. C'est le type de collection le plus utilisé.
 
 ```python
 notes = [16, 12, 18]      # une liste de 3 entiers

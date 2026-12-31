@@ -38,7 +38,7 @@ b
         2. Cinq tours, et la dernière valeur de `i` est `7`. L'intervalle est **semi-ouvert** : `3` est inclus, `8` est exclu.
         3. Elle le peut, et c'est précisément l'objet de cette page. Sans le tuple, on s'en tirerait en renvoyant une liste de deux éléments.
 
-Un **tuple** (ou p-uplet) est une [séquence](caracteres.md) **immuable** : une fois créé, on ne peut plus le modifier, exactement comme une chaîne de caractères. On le crée avec des **parenthèses**.
+Un **tuple** (ou p-uplet) est une [séquence](../prog-bases/caracteres.md) **immuable** : une fois créé, on ne peut plus le modifier, exactement comme une chaîne de caractères. On le crée avec des **parenthèses**.
 
 ```python
 point = (3, 7)
@@ -88,7 +88,7 @@ print(dernier)  # 5
 
 ## Retour multiple d'une fonction
 
-La déstructuration rend un service très courant : une [fonction](fonctions.md) peut **renvoyer plusieurs valeurs** en les regroupant dans un tuple, qu'on déstructure à l'appel.
+La déstructuration rend un service très courant : une [fonction](../prog-bases/fonctions.md) peut **renvoyer plusieurs valeurs** en les regroupant dans un tuple, qu'on déstructure à l'appel.
 
 ```python
 def min_max(lst: list[int]) -> tuple[int, int]:

@@ -426,7 +426,7 @@ for i in range(len(mot), 0, -1):
             assert take(n, "") + drop(n, "") == ""
     ```
 
-    C'est une **spécification** que tes deux fonctions doivent respecter ensemble, au sens de [Spécification et tests](specification-tests.md) : si l'égalité casse sur un `n`, l'une des deux a un bug, même si chacune passait ses propres tests. Un test peut donc porter sur une **relation** entre deux fonctions, et pas seulement sur une valeur attendue.
+    C'est une **spécification** que tes deux fonctions doivent respecter ensemble, au sens de [Spécification et tests](../prog-bases/specification-tests.md) : si l'égalité casse sur un `n`, l'une des deux a un bug, même si chacune passait ses propres tests. Un test peut donc porter sur une **relation** entre deux fonctions, et pas seulement sur une valeur attendue.
 
 ## Avec ce qu'on sait déjà : des fonctions qui répètent
 

@@ -76,7 +76,7 @@ def test_carre() -> None:
     assert carre(-4) == 16
 ```
 
-La première ligne du fichier de test va **chercher** la fonction dans l'autre fichier. C'est le partage que tu connais déjà, les fonctions d'un côté et le fichier qui les utilise de l'autre : un fichier de test n'est rien de plus qu'un fichier qui utilise tes fonctions, pour les vérifier au lieu de s'en servir. La forme est toujours la même, `from <nom du fichier sans le .py> import <nom de la fonction>`, et le mécanisme est détaillé dans [Modules Python](modules.md).
+La première ligne du fichier de test va **chercher** la fonction dans l'autre fichier. C'est le partage que tu connais déjà, les fonctions d'un côté et le fichier qui les utilise de l'autre : un fichier de test n'est rien de plus qu'un fichier qui utilise tes fonctions, pour les vérifier au lieu de s'en servir. La forme est toujours la même, `from <nom du fichier sans le .py> import <nom de la fonction>`, et le mécanisme est détaillé dans [Modules Python](../prog/modules.md).
 
 !!! note "Lancer les tests"
     Depuis la racine de ton dépôt :
@@ -174,7 +174,7 @@ Ici, la précondition « la liste n'est pas vide » est nécessaire : le minimum
     | dans `test_...` | « le résultat n'est pas celui du contrat » | non, `pytest` affiche déjà les valeurs |
 
 !!! note "Une liste, déjà ?"
-    Les listes ne sont étudiées que plus loin, dans [Les listes](listes.md). Elles servent ici uniquement d'exemple de donnée sur laquelle une **précondition** a un sens évident. Retiens le contrat, pas la manipulation : `len(lst) > 0` se lit « la liste contient au moins un élément ».
+    Les listes ne sont étudiées que plus loin, dans [Les listes](../prog/listes.md). Elles servent ici uniquement d'exemple de donnée sur laquelle une **précondition** a un sens évident. Retiens le contrat, pas la manipulation : `len(lst) > 0` se lit « la liste contient au moins un élément ».
 
 ## 6. Deviner le contrat en lisant les tests
 
@@ -530,7 +530,7 @@ Ces fonctions renvoient un booléen, et **aucune n'a besoin de plus qu'une compa
 
 ### Série D : avec une répétition
 
-Ces quatre fonctions **répètent** une opération. La forme dont tu as besoin, tu la connais déjà : `for _ in range(0, n):` répète `n` fois ce qui est indenté en dessous. Les boucles sont étudiées pour elles-mêmes plus loin, dans [La boucle `for`](boucle-for.md). Ici, elles ne sont qu'un outil.
+Ces quatre fonctions **répètent** une opération. La forme dont tu as besoin, tu la connais déjà : `for _ in range(0, n):` répète `n` fois ce qui est indenté en dessous. Les boucles sont étudiées pour elles-mêmes plus loin, dans [La boucle `for`](../prog/boucle-for.md). Ici, elles ne sont qu'un outil.
 
 La première est écrite ci-dessous. Elle multiplie deux entiers **sans utiliser** `*`, par additions répétées.
 

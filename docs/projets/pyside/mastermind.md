@@ -10,8 +10,8 @@ Dans ce projet, l'interface est **entièrement fournie** : tu n'écris pas une l
     Il suppose en plus :
 
     - les **boucles** `for` avec `range(0, n)` et le parcours d'une chaîne ([boucle-for.md](../../premiere/prog/boucle-for.md))
-    - les **fonctions qui renvoient une valeur**, et leurs tests ([specification-tests.md](../../premiere/prog/specification-tests.md))
-    - la portée des variables et `global` ([scope.md](../../premiere/prog/scope.md))
+    - les **fonctions qui renvoient une valeur**, et leurs tests ([specification-tests.md](../../premiere/prog-bases/specification-tests.md))
+    - la portée des variables et `global` ([scope.md](../../premiere/prog-bases/scope.md))
     - le module `random` ([modules.md](../../premiere/prog/modules.md))
     - le partage en deux fichiers, `from <fichier> import <fonction>` ([modules.md](../../premiere/prog/modules.md)).
 
@@ -139,7 +139,7 @@ Un projet PySide6 tient déjà en deux fichiers, l'interface et le programme. Ce
 Les quatre sont dans le même répertoire.
 
 !!! abstract "C'est la convention de l'année, pas une invention du projet"
-    Les tests vivent dans un fichier `<module>_test.py` posé à côté du module, une fonction par test, nommée `test_` suivi du nom testé, et `pytest` les joue. Relis [Spécification et tests](../../premiere/prog/specification-tests.md) si cette forme ne te dit rien encore.
+    Les tests vivent dans un fichier `<module>_test.py` posé à côté du module, une fonction par test, nommée `test_` suivi du nom testé, et `pytest` les joue. Relis [Spécification et tests](../../premiere/prog-bases/specification-tests.md) si cette forme ne te dit rien encore.
 
 ### `mastermind.py`, les calculs
 
@@ -423,7 +423,7 @@ C'est la première fonction qui touche l'interface. Elle ne calcule presque rien
     7. selon le cas, annoncer la victoire, la défaite, ou allumer la ligne suivante et afficher le numéro d'essai.
 
     ??? tip "Indice léger"
-        Deux variables doivent survivre à la fin de la fonction, `essai` et `finie`. Relis [scope.md](../../premiere/prog/scope.md) : il faut les déclarer `global` en première ligne.
+        Deux variables doivent survivre à la fin de la fonction, `essai` et `finie`. Relis [scope.md](../../premiere/prog-bases/scope.md) : il faut les déclarer `global` en première ligne.
 
     ??? tip "Indice plus précis"
         La victoire se teste par `bien == TAILLE`, la défaite par `essai == ESSAIS` **après** avoir incrémenté `essai`. Dans les deux cas, on dévoile la combinaison avec `secret.setProperty("combinaison", combinaison)` puis `secret.setProperty("cachee", False)`, et on met `finie` à `True`.

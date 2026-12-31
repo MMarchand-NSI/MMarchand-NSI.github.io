@@ -272,7 +272,7 @@ def randint(a: int, b: int) -> int:
     !!! hint "Aide sur les types, dont un que tu n'as pas encore vu"
         Une liste de quelque chose est de type `list`. Une liste d'entiers se note `list[int]`, une liste de chaînes `list[str]`, une liste de listes d'entiers `list[list[int]]`.
 
-        Les listes sont étudiées plus loin, dans [Les listes](listes.md) : ici, tu n'as **pas** à savoir les manipuler, seulement à écrire le type dans la signature. C'est justement l'intérêt de l'exercice : on peut énoncer un contrat sur une donnée dont on ne sait pas encore programmer le traitement.
+        Les listes sont étudiées plus loin, dans [Les listes](../prog/listes.md) : ici, tu n'as **pas** à savoir les manipuler, seulement à écrire le type dans la signature. C'est justement l'intérêt de l'exercice : on peut énoncer un contrat sur une donnée dont on ne sait pas encore programmer le traitement.
 
 ## 2. Le corps de la fonction et `return`
 
