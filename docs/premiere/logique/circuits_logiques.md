@@ -479,7 +479,9 @@ Quand le LMC exécute une instruction `ADD`, c'est l'UAL qui calcule. Elle conti
     ??? success "Correction"
         Les quatre bits du résultat valent $0000$. Chaque colonne produit une retenue qui passe à la suivante, et celle du dernier additionneur sort du circuit par son $C_{out}$, que le corrigé branche sur une sortie nommée `overflow`. Le résultat exact, $10000$, ne tient pas sur quatre bits.
 
-        C'est le même débordement que dans une case du LMC, qui s'arrête à 9999 : au-delà, la valeur ne rentre plus. Un processeur le signale par un indicateur de **débordement**, exactement comme ce dernier $C_{out}$.
+        C'est le même débordement que dans une case du LMC, qui s'arrête à 9999 : au-delà, la valeur ne rentre plus. Pour des **entiers naturels**, un processeur le signale exactement comme ce dernier $C_{out}$.
+
+        En complément à deux, la retenue qui sort ne dit rien. $1111 + 0001$, c'est $-1 + 1$ : le résultat $0000$ est juste, malgré la retenue perdue. Le débordement se voit alors au signe, quand deux nombres de même signe donnent un résultat de signe opposé, comme $0111 + 0001 = 1000$ dans l'[exercice de l'an 2038](../Numération/an-2038.md) : aucune retenue ne sort, et pourtant $7 + 1$ y devient $-8$.
 
 ### Un vrai processeur
 
